@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local data (downloads, SQLite databases)
+/data/
+
+# Local configuration
+.env
+mise.local.toml
+.claude/settings.local.json

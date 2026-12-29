@@ -1,0 +1,14 @@
+# Tool versions for this project. mise owns the runtimes and CLIs;
+# uv owns the Python dependencies and the virtualenv.
+
+[tools]
+node = "24" # only needed to run OpenSpec
+python = "3.13"
+uv = "latest"
+"npm:@fission-ai/openspec" = "2.5.0"
+
+[settings]
+python.uv_venv_auto = "source"
+
+[env]
+OPENSPEC_TELEMETRY = "0"
