@@ -1,0 +1,55 @@
+# Spec Delta
+
+## Purpose
+
+Définit ce qu'est un modèle de prédiction, ce qu'il a le droit de voir et comment on en ajoute un, en commençant par le modèle aléatoire qui sert de repère.
+
+## ADDED Requirements
+
+### Requirement: Découverte automatique des modèles
+Le système SHALL proposer tout modèle valide présent dans le dossier des modèles au démarrage, et seulement avec les jeux dont il sait remplir les grilles.
+
+#### Scenario: Ajout d'un modèle
+- **WHEN** un fichier de modèle valide est déposé et que l'appli redémarre
+- **THEN** le modèle est proposé dans l'écran Tester avec ses paramètres
+
+#### Scenario: Modèle incompatible
+- **WHEN** un modèle ne sait pas remplir les grilles du jeu choisi
+- **THEN** il est affiché comme incompatible avec ce jeu, avec la raison
+
+### Requirement: Aucun accès au futur
+Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages strictement antérieurs à celui-ci.
+
+#### Scenario: Modèle espion
+- **WHEN** un modèle de test tente d'utiliser le tirage qu'il joue ou un tirage postérieur
+- **THEN** ces données lui sont inaccessibles
+
+### Requirement: Grilles valides
+Le système SHALL vérifier que chaque grille produite par un modèle est autorisée par le jeu, et MUST arrêter le réglage concerné dans le cas contraire.
+
+#### Scenario: Grille invalide
+- **WHEN** un modèle produit une grille avec deux fois le même numéro
+- **THEN** le réglage est marqué en échec avec le nom du modèle et la cause
+- **AND** les autres réglages du test continuent
+
+### Requirement: Modèle aléatoire
+Le système SHALL fournir un modèle qui choisit chaque grille au hasard, de façon indépendante et avec la même probabilité pour toutes les grilles permises.
+
+#### Scenario: Tirage équitable
+- **WHEN** le modèle produit un grand nombre de grilles
+- **THEN** la fréquence de chaque numéro ne s'écarte de la valeur attendue que dans la limite du hasard
+
+### Requirement: Numéros jouables
+Le modèle aléatoire SHALL permettre de limiter les numéros utilisés à une plage : tous, 1 à 31, ou 32 au dernier numéro du jeu.
+
+#### Scenario: Plage limitée
+- **WHEN** le réglage utilise les numéros 32 à 49
+- **THEN** aucune grille ne contient un numéro inférieur à 32
+- **AND** le numéro Chance reste choisi parmi tous les numéros Chance
+
+### Requirement: Résultats reproductibles
+Un modèle qui utilise le hasard SHALL tirer ses choix d'une graine enregistrée avec le test.
+
+#### Scenario: Même graine
+- **WHEN** deux tests identiques utilisent la même graine et la même version de l'historique
+- **THEN** leurs résultats sont identiques

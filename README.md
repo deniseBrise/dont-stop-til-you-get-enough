@@ -1,9 +1,16 @@
 # dont-stop-til-you-get-enough
 
-Exploration, analyse et simulation des jeux de hasard.
+Compare les réglages d'un jeu de hasard sur ses vrais tirages, puis prédit les
+prochains avec les meilleurs.
 
 Le projet est en cours de reconstruction. L'ancienne application Vue 2 reste
 disponible sous le tag `vue-legacy`.
+
+## Documentation
+
+- [Cadrage](docs/cadrage.md) : but, principes, périmètre et vocabulaire
+- [Feuille de route](docs/feuille-de-route.md) : jalons et état d'avancement
+- [Guide des contributeurs](AGENTS.md)
 
 ## Outillage
 

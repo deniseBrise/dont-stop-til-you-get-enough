@@ -1,0 +1,71 @@
+# Spec Delta
+
+## Purpose
+
+Définit les indicateurs calculés pour chaque réglage, avec leur marge d'erreur, pour décrire un résultat sous plusieurs angles et sans fausse précision.
+
+## ADDED Requirements
+
+### Requirement: Retour par euro joué
+Le système SHALL calculer le total des gains divisé par le total des mises, sur tous les essais.
+
+#### Scenario: Lecture du retour
+- **WHEN** un réglage rend 0,56 € par euro joué
+- **THEN** l'appli indique aussi la perte moyenne de 0,44 € par euro joué
+
+### Requirement: Finir gagnant
+Le système SHALL calculer la part des essais dont les gains dépassent strictement la mise réelle.
+
+#### Scenario: Mise tout juste récupérée
+- **WHEN** un essai rapporte exactement sa mise
+- **THEN** il ne compte pas comme gagnant
+
+### Requirement: Gros gain
+Le système SHALL calculer la part des essais où au moins un tirage rapporte un montant total égal ou supérieur à un seuil, fixé à 1 000 € par défaut et modifiable.
+
+#### Scenario: Gains cumulés sur un tirage
+- **WHEN** les grilles et options d'un même tirage rapportent 600 € et 400 €
+- **THEN** ce tirage atteint le seuil de 1 000 €
+
+#### Scenario: Gains de deux tirages
+- **WHEN** deux tirages d'un essai rapportent chacun 600 €
+- **THEN** l'essai n'atteint pas le seuil
+
+### Requirement: Part récupérée médiane
+Le système SHALL calculer la médiane des gains rapportés à la mise réelle, et l'afficher aussi en euros.
+
+#### Scenario: Affichage
+- **WHEN** la médiane est de 33,6 % pour une mise de 330 €
+- **THEN** l'appli affiche 111 €
+
+### Requirement: Marge d'erreur
+Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tient compte du hasard des essais et de celui des tirages de l'historique.
+
+#### Scenario: Beaucoup d'essais, peu de gros lots
+- **WHEN** le nombre de passages est multiplié par 10
+- **THEN** la part de la marge due aux essais diminue
+- **AND** celle due à l'historique reste
+
+#### Scenario: Contrôle de l'intervalle
+- **WHEN** la méthode est appliquée à de nombreux historiques fictifs dont le résultat est connu
+- **THEN** l'intervalle contient la vraie valeur dans au moins 90 % des cas
+- **AND** cela vaut pour des essais de 10 et de 110 tirages, avec des grilles aléatoires, limitées à une plage ou toujours identiques
+
+#### Scenario: Grille chanceuse
+- **WHEN** une grille fixe doit son bon résultat à un seul gros gain
+- **THEN** sa marge est assez large pour ne pas la distinguer du hasard
+
+### Requirement: Indicateurs propres à un jeu
+Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux.
+
+#### Scenario: Jeu avec un indicateur propre
+- **WHEN** un jeu de test déclare un cinquième indicateur
+- **THEN** il apparaît dans la comparaison de ses réglages avec sa marge et son poids
+
+### Requirement: Indicateurs fixés d'avance
+Le système SHALL fixer la liste des indicateurs et le seuil de gros gain avant le lancement d'un test, et les enregistrer avec lui.
+
+#### Scenario: Changement de seuil
+- **WHEN** l'utilisateur change le seuil de gros gain après un test
+- **THEN** le test enregistré garde ses résultats et son seuil d'origine
+- **AND** l'appli propose de lancer un nouveau test avec le nouveau seuil

@@ -1,0 +1,66 @@
+# Spec Delta
+
+## Purpose
+
+Donne à l'utilisateur une appli locale simple à lancer, claire en cas de problème, et respectueuse de ses données.
+
+## ADDED Requirements
+
+### Requirement: Lancement local
+Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le navigateur et n'être accessible que depuis la machine de l'utilisateur.
+
+#### Scenario: Démarrage
+- **WHEN** l'utilisateur lance la commande de l'appli
+- **THEN** l'interface s'ouvre dans le navigateur en moins de 10 secondes
+- **AND** elle n'est pas joignable depuis une autre machine du réseau
+
+#### Scenario: Appli déjà lancée
+- **WHEN** la commande est lancée une seconde fois
+- **THEN** l'interface existante s'ouvre et aucun second moteur de calcul ne démarre
+
+### Requirement: Navigation
+L'interface SHALL donner accès aux écrans Tester, Comparer et Prédire depuis chaque page, avec l'état du calcul en cours.
+
+#### Scenario: Calcul en cours
+- **WHEN** un test est en cours
+- **THEN** chaque page affiche son avancement et un accès à son suivi
+
+### Requirement: Écrans vides utiles
+Un écran sans donnée SHALL expliquer quoi faire ensuite, avec un accès direct à cette action.
+
+#### Scenario: Aucun test
+- **WHEN** l'utilisateur ouvre Comparer sans avoir lancé de test
+- **THEN** l'écran l'explique et mène à l'écran Tester
+
+### Requirement: Messages compréhensibles
+En cas d'erreur, l'interface SHALL dire en français ce qui s'est passé et quoi faire. Elle MUST NOT afficher de détail technique brut, qui est écrit dans un journal local.
+
+#### Scenario: Erreur imprévue
+- **WHEN** une erreur non prévue survient
+- **THEN** l'utilisateur lit une phrase claire et l'emplacement du journal
+- **AND** l'appli reste utilisable
+
+### Requirement: Données locales
+Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont l'emplacement est affiché. Il MUST NOT envoyer de données d'usage.
+
+#### Scenario: Échanges réseau
+- **WHEN** l'appli est utilisée avec l'accord de téléchargement
+- **THEN** ses seules requêtes vers l'extérieur vont au site de la FDJ
+
+#### Scenario: Coupure pendant une écriture
+- **WHEN** la machine s'éteint pendant un enregistrement
+- **THEN** les données déjà enregistrées restent lisibles au redémarrage
+
+### Requirement: Utilisation au clavier et lisibilité
+L'interface SHALL être utilisable au clavier, avec un contraste de texte d'au moins 4,5 pour 1, et ne jamais transmettre une information par la seule couleur.
+
+#### Scenario: Lancer un test au clavier
+- **WHEN** l'utilisateur n'emploie que le clavier
+- **THEN** il peut cocher des réglages, lancer un test et lire son résultat
+
+### Requirement: Jeu responsable
+L'interface SHALL afficher la perte moyenne à côté de tout retour par euro joué, et donner sur chaque page un accès à Joueurs Info Service.
+
+#### Scenario: Aide
+- **WHEN** l'utilisateur consulte n'importe quelle page
+- **THEN** il y trouve l'adresse joueurs-info-service.fr et le numéro 09 74 75 13 13

@@ -1,0 +1,52 @@
+# Spec Delta
+
+## Purpose
+
+Permet d'ajouter un jeu de hasard à l'appli en déposant un fichier, et garantit que tous les jeux se décrivent, se testent et se comparent de la même façon.
+
+## ADDED Requirements
+
+### Requirement: Découverte automatique des jeux
+Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au démarrage, sans modification d'un autre fichier.
+
+#### Scenario: Ajout d'un jeu
+- **WHEN** un fichier de jeu valide est déposé dans le dossier des jeux et que l'appli redémarre
+- **THEN** le jeu apparaît dans la liste des jeux
+- **AND** ses options sont cochables dans l'écran Tester
+
+#### Scenario: Jeu invalide
+- **WHEN** un fichier de jeu ne respecte pas le contrat
+- **THEN** l'appli démarre avec les autres jeux
+- **AND** un message nomme le fichier et l'élément manquant ou faux
+
+### Requirement: Contrat d'un jeu
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, les combinaisons autorisées, le coût d'un tirage pour un réglage, le calcul des gains, sa source de données, la loi de ses tirages, son calendrier et ses indicateurs propres éventuels.
+
+#### Scenario: Contrôle du contrat
+- **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
+- **THEN** chaque élément obligatoire est présent
+- **AND** le coût et le gain sont calculables pour chaque combinaison autorisée
+
+### Requirement: Règles datées
+Un jeu SHALL associer ses prix et ses gains fixes à une période de validité, et le système MUST appliquer à chaque tirage les règles en vigueur à sa date.
+
+#### Scenario: Changement de prix
+- **WHEN** un jeu déclare un nouveau prix à partir d'une date
+- **THEN** les tirages antérieurs sont joués à l'ancien prix
+- **AND** les tirages à partir de cette date sont joués au nouveau prix
+
+### Requirement: Source de données réelle ou générée
+Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés.
+
+#### Scenario: Jeu à données générées
+- **WHEN** un jeu déclare des données générées
+- **THEN** ses résultats sont calculés comme ceux des autres jeux
+- **AND** la mention « données générées » accompagne ses résultats
+
+### Requirement: Option non évaluable expliquée
+Quand une option d'un jeu ne peut pas être évaluée, le système SHALL la garder visible avec la raison, et MUST NOT la masquer.
+
+#### Scenario: Gains inconnus
+- **WHEN** le jeu ne connaît pas les gains d'une option sur la période
+- **THEN** l'option est affichée comme « non évaluable pour l'instant » avec sa raison
+- **AND** elle ne peut pas être cochée
