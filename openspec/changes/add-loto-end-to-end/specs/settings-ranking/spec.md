@@ -97,11 +97,15 @@ La marge combinée de deux réglages SHALL être la racine carrée de la somme d
 - **THEN** leur marge combinée est 1,2
 
 ### Requirement: Réglages classés
-Le système SHALL classer séparément les réglages de chaque mise demandée. Seuls ceux dont les marges sont calculées et fiables reçoivent un rang et comptent dans le rang ou la mention « battu » des autres. Un réglage « affiché » est un réglage réuni dans la comparaison, même masqué par un filtre : masquer des lignes MUST NOT changer un rang ni une mention.
+Le système SHALL classer séparément les réglages de chaque mise demandée. Seuls ceux dont les marges sont calculées et fiables reçoivent un rang et comptent dans le rang ou la mention « battu » des autres. Dans une réunion de tests, ceux calculés avec une ancienne version de leur modèle n'en reçoivent pas et ne comptent pas non plus. Un réglage « affiché » est un réglage réuni dans la comparaison, même masqué par un filtre : masquer des lignes MUST NOT changer un rang ni une mention.
 
 #### Scenario: Grille chanceuse non fiable
 - **WHEN** un réglage à « marge non fiable » a la meilleure note
 - **THEN** il est affiché sans rang et le meilleur réglage fiable est 1er
+
+#### Scenario: Ancienne version d'un modèle
+- **WHEN** une réunion de tests contient un réglage calculé avec une ancienne version de son modèle, et qu'il a la meilleure note
+- **THEN** il est affiché sans rang et le meilleur réglage à jour est 1er
 
 #### Scenario: Lignes masquées
 - **WHEN** l'utilisateur masque les réglages battus ou filtre une option
