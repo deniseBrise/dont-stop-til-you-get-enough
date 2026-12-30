@@ -18,19 +18,27 @@ Le système SHALL proposer tout modèle valide présent dans le dossier des mod�
 - **THEN** il est affiché comme incompatible avec ce jeu, avec la raison
 
 ### Requirement: Aucun accès au futur
-Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages strictement antérieurs à celui-ci.
+Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages strictement antérieurs à celui-ci. Il SHALL refuser un modèle dont les grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents.
 
 #### Scenario: Modèle espion
 - **WHEN** un modèle de test tente d'utiliser le tirage qu'il joue ou un tirage postérieur, en produisant des grilles ou en décrivant leur loi
 - **THEN** ces données lui sont inaccessibles dans les deux cas
 
+#### Scenario: Modèle qui garde l'historique en mémoire
+- **WHEN** un modèle de test retient les tirages reçus, puis s'en sert pour jouer un tirage plus ancien
+- **THEN** le contrôle échoue au premier test lancé avec ce modèle, et ses réglages sont marqués « en échec » avec la cause
+
 ### Requirement: Loi des grilles
 Un modèle SHALL pouvoir déclarer la loi de ses grilles seulement si elles sont choisies indépendamment les unes des autres. Le système SHALL refuser une loi qui ne correspond pas aux grilles réellement produites. Ce contrôle MUST NOT avoir lieu au démarrage : il est fait quand un test lancé par l'utilisateur a besoin de cette loi.
 
 #### Scenario: Grilles liées
-- **WHEN** un modèle de test déclare une loi uniforme mais garde la même grille pendant tout un essai
+- **WHEN** un modèle de test déclare une loi uniforme mais garde la même grille pendant tout un essai, et que le premier test ne joue qu'un tirage par essai
 - **THEN** le contrôle échoue au premier test lancé avec ce modèle, et ses réglages sont marqués « en échec » avec la cause
 - **AND** le modèle est signalé comme invalide jusqu'à sa prochaine version
+
+#### Scenario: Loi juste
+- **WHEN** un modèle dont la loi est juste est contrôlé pour toutes les formes de grille du Loto et trois valeurs de paramètre
+- **THEN** aucun de ces contrôles ne le refuse
 
 #### Scenario: Modèle bloqué au démarrage
 - **WHEN** un modèle présent dans le dossier ne rend jamais ses grilles ni leur loi

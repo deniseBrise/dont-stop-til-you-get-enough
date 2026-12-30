@@ -21,7 +21,7 @@
 ## 3. Historique et stockage
 
 - [ ] 3.1 Créer la base SQLite, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
-- [ ] 3.2 Lire et contrôler le fichier officiel ; vérifier avec des fichiers fictifs valides, un numéro 50, un gain manquant, une date en double, une colonne absente, un fichier plus ancien, un fichier d'avant novembre 2019, un fichier de la période suivante, un tirage de la nouvelle formule, un tirage disparu, un tirage corrigé et un fichier importé de même date
+- [ ] 3.2 Lire et contrôler le fichier officiel ; vérifier avec des fichiers fictifs valides, un numéro 50, un gain manquant, une date en double, une colonne absente, un fichier plus ancien importé puis téléchargé, un fichier d'avant novembre 2019, un fichier de la période suivante, un tirage de la nouvelle formule, un tirage disparu, un tirage corrigé et un fichier importé de même date
 - [ ] 3.3 Implémenter l'import manuel en ZIP et en CSV ; vérifier que les deux donnent la même version d'historique
 - [ ] 3.4 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture ; vérifier qu'un jeu fictif dérivé la réutilise telle quelle ; vérifier avec un serveur de test (succès, échecs répétés, page modifiée, deux fichiers dont un refusé) et l'absence de toute requête sans action de l'utilisateur
 - [ ] 3.5 Implémenter les versions d'historique et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un ancien test retrouve sa version et devient « à actualiser »
@@ -29,8 +29,8 @@
 
 ## 4. Modèles
 
-- [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle de la loi, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, et un qui ne répond jamais, sans effet sur la découverte
-- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique
+- [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle du modèle, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, un dont la loi est juste sur toutes les formes de grille, et un qui ne répond jamais, sans effet sur la découverte
+- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi, en déclarant à tort qu'elle ne dépend pas de l'historique et en gardant en mémoire l'historique des appels précédents
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 
 ## 5. Moteur d'évaluation
@@ -50,7 +50,7 @@
 
 ## 7. Tâches de fond
 
-- [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants, le contrôle de la loi au premier test d'un modèle et les quatre indicateurs identiques avec 1 et 2 cœurs et des découpages différents
+- [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants, le contrôle au premier test d'un modèle et les quatre indicateurs identiques avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'un essai au plus par cœur
 - [ ] 7.3 Implémenter la reprise après plantage ; vérifier que le résultat final est identique après avoir tué le processus, et après une pause au milieu d'une unité, pendant le test comme pendant les marges, que l'ajout d'un tirage n'y change rien, que rien ne démarre seul après un redémarrage et qu'un test n'est pas repris si la version de calcul a changé
 - [ ] 7.4 Isoler les échecs et les modèles trop lents ; vérifier avec trois modèles fictifs, l'un en erreur, l'un bloqué et l'un qui fait planter son processus, que leur réglage est en échec sans être relancé, comme tous ceux qui partagent l'étape bloquée, que le modèle est abandonné après 3 blocages, que les autres calculs continuent, et qu'un modèle à 0,5 seconde par tirage n'est pas jugé bloqué à grosse mise
@@ -72,7 +72,7 @@
 - [ ] 9.3 Vérifier l'écran Comparer avec 20 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur le tri, des filtres combinés, la conservation des colonnes choisies, et moins de 3 secondes pour trier ou filtrer 400 000 résultats fictifs
 - [ ] 9.5 Créer la vue de couverture, « Calculer les manquants » et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
-- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué et un calcul estimé à plus de 10 secondes
+- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai et un calcul estimé à plus de 10 secondes
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 

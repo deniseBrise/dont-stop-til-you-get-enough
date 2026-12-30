@@ -59,7 +59,12 @@ Un jeu fournit notamment :
 
 Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Un modèle ne peut déclarer une loi que si ses grilles sont choisies indépendamment les unes des autres, d'une grille à l'autre comme d'un tirage à l'autre. Elle ne reçoit rien d'autre : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi. Le modèle ne reçoit jamais le tirage joué : c'est le jeu qui en déduit la probabilité des issues.
 
-**Contrôle de la loi.** Le moteur demande au modèle les grilles de quelques essais entiers sur un court historique fictif. Il compare à la loi déclarée leurs issues et la fréquence des grilles répétées, qui trahit des grilles liées entre elles. Ce contrôle n'a pas lieu au démarrage, où rien ne doit être calculé et où rien n'arrêterait un modèle bloqué. Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par version du modèle, paramètres et forme de grille, quand un test en a besoin pour la première fois. S'il échoue, les réglages du modèle sont « en échec » et le modèle est signalé comme invalide. Le modèle aléatoire en est dispensé, car les tests du projet le contrôlent.
+**Contrôle du modèle.** Avant le premier test qui utilise un modèle, le moteur le fait jouer sur un historique fictif de 50 tirages et vérifie deux choses :
+
+- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le contrat demande donc les mêmes grilles et la même loi pour un même réglage, un même contexte et une même graine, quels que soient les appels précédents. Le moteur fait un tour complet de l'historique fictif en partant du milieu, puis redemande 20 de ces tirages, du plus ancien au plus récent, à un processus neuf. Toute différence est un échec.
+- **Sa loi est juste**, s'il en déclare une. Le moteur demande 20 grilles pour chacun des 50 tirages, quelle que soit la mise du test. Il compare à la loi déclarée la fréquence des numéros et celle des grilles répétées, qui trahit des grilles liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance.
+
+Ce contrôle n'a pas lieu au démarrage, où rien ne doit être calculé et où rien n'arrêterait un modèle bloqué. Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par version du modèle, paramètres et forme de grille. S'il échoue, les réglages du modèle sont « en échec » et le modèle est signalé comme invalide. Le modèle aléatoire en est dispensé, car les tests du projet le contrôlent.
 
 Le contexte reçu par un modèle est une vue de l'historique coupée avant le tirage joué. Le tirage joué et les suivants n'y figurent pas, ni pour `tickets`, ni pour `ticket_law`.
 
@@ -164,7 +169,7 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 
 | Nature | Repérée par | Résultat conservé |
 |--------|-------------|-------------------|
-| Contrôle de la loi | modèle et ses paramètres, forme de grille | loi conforme ou refusée |
+| Contrôle du modèle | modèle et ses paramètres, forme de grille | conforme ou refusé |
 | Loi des grilles | modèle et ses paramètres, forme de grille, et si elle en dépend : historique et tirage | la loi déclarée par le modèle |
 | Test | test, réglage, mise, grains | les répartitions décrites ci-dessous |
 | Historique refait | test, réglage, mise, numéro de l'historique, passage, grains | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
@@ -186,7 +191,7 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 
 Les deux compteurs sont nécessaires : le gain total d'un essai ne dit ni s'il vient d'une seule grille, ni ce que l'essai a coûté quand le prix a changé.
 
-**Ordre.** Le contrôle des lois encore jamais contrôlées, le repère s'il manque, sans lequel aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
+**Ordre.** Le contrôle des modèles encore jamais contrôlés, le repère s'il manque, sans lequel aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
 
 Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat. Un processus transmet chaque grain dès qu'il est fini : si le processus est tué, le superviseur enregistre les grains déjà reçus.
 
@@ -228,7 +233,7 @@ Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau peut c
 
 ### 14. Prédictions
 
-Les grilles sont produites en arrière-plan, par le même mécanisme que les tests, avec la même limite de 5 minutes par appel et la possibilité d'arrêter. La demande prend le premier cœur libre, avant les unités du test en cours.
+Les grilles sont produites en arrière-plan, par le même mécanisme que les tests, avec la même limite de 5 minutes par appel et la possibilité d'arrêter. Un processus leur est réservé, en plus de ceux des tests. Sans lui, la demande attendrait la fin de l'essai en cours, soit 9 minutes pour 1 090 tirages à 0,5 seconde.
 
 Une prédiction n'est acceptée que jusqu'à l'heure limite de prise de jeu, 20 h 15 pour le Loto, à l'heure de Paris quel que soit le réglage de la machine. Le paquet `tzdata` fournit les fuseaux horaires là où le système n'en a pas, comme sous Windows.
 
