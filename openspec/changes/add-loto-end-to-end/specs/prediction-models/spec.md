@@ -25,16 +25,24 @@ Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages st
 - **THEN** ces données lui sont inaccessibles dans les deux cas
 
 #### Scenario: Modèle qui garde l'historique en mémoire
-- **WHEN** un modèle de test retient les tirages reçus, puis s'en sert pour jouer un tirage plus ancien
+- **WHEN** un modèle de test retient les tirages reçus, puis s'en sert pour jouer un tirage plus ancien, même s'il ne le fait qu'à partir de 100 tirages connus
 - **THEN** le contrôle échoue au premier test lancé avec ce modèle, et ses réglages sont marqués « en échec » avec la cause
 
 ### Requirement: Loi des grilles
-Un modèle SHALL pouvoir déclarer la loi de ses grilles seulement si elles sont choisies indépendamment les unes des autres. Le système SHALL refuser une loi qui ne correspond pas aux grilles réellement produites. Ce contrôle MUST NOT avoir lieu au démarrage : il est fait quand un test lancé par l'utilisateur a besoin de cette loi.
+Un modèle SHALL pouvoir déclarer la loi de ses grilles seulement si elles sont choisies indépendamment les unes des autres. Le système SHALL refuser une loi nettement contredite par les grilles réellement produites : fréquence des numéros, des paires de numéros ou des grilles répétées. Ce contrôle MUST NOT avoir lieu au démarrage : il est fait quand un test lancé par l'utilisateur a besoin de cette loi.
 
 #### Scenario: Grilles liées
 - **WHEN** un modèle de test déclare une loi uniforme mais garde la même grille pendant tout un essai, et que le premier test ne joue qu'un tirage par essai
 - **THEN** le contrôle échoue au premier test lancé avec ce modèle, et ses réglages sont marqués « en échec » avec la cause
 - **AND** le modèle est signalé comme invalide jusqu'à sa prochaine version
+
+#### Scenario: Numéros liés dans une grille
+- **WHEN** un modèle de test déclare une loi uniforme mais ne joue que des grilles toutes paires ou toutes impaires
+- **THEN** le contrôle échoue, même si chaque numéro sort aussi souvent que prévu
+
+#### Scenario: Contrôle interrompu
+- **WHEN** le modèle se bloque ou plante pendant ce contrôle pour une forme de grille
+- **THEN** seuls les réglages de cette forme sont en échec, les autres sont calculés et le modèle n'est pas signalé comme invalide
 
 #### Scenario: Loi juste
 - **WHEN** un modèle dont la loi est juste est contrôlé pour toutes les formes de grille du Loto et trois valeurs de paramètre

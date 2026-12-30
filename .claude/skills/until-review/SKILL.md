@@ -12,8 +12,10 @@ commit**, et pas avant.
 
 ## Préparer
 
-1. Travailler sur une branche, jamais directement sur `master`, avec un dépôt
-   sans modification en attente. Lancer `git fetch origin master`.
+1. Travailler sur la branche à relire, jamais directement sur `master`, avec un
+   dépôt sans modification en attente. Si la cible désigne une autre branche, y
+   passer d'abord : les corrections vont sur la branche courante. Lancer
+   `git fetch origin master`.
 2. Lire les arguments, tous deux facultatifs :
    - **la cible**, sinon `origin/master...HEAD`. Si elle est vide, le dire et
      s'arrêter ;
@@ -34,7 +36,7 @@ commit**, et pas avant.
    | Classement | Quand | Suite |
    |------------|-------|-------|
    | Déjà vu | Il a été écarté dans une passe précédente et n'apporte pas d'argument nouveau | Ne pas le compter |
-   | Nit | La revue lui donne la gravité `nit`, ou il ne mène ni à un résultat faux, ni à une perte de données, ni à un blocage, ni à une contradiction | L'écarter sans l'étudier |
+   | Nit | La revue lui donne la gravité `nit`, ou il ne mène ni à un résultat faux, ni à une perte de données, ni à un blocage, ni à une contradiction, ni à un problème de sécurité ou de confidentialité | L'écarter sans l'étudier |
    | Rejeté | Le dépôt montre qu'il est faux ou déjà traité | Noter la raison |
    | Non prouvé | Aucune preuve n'a été obtenue | L'écarter |
    | À trancher | Il est prouvé, mais le corriger contredirait `docs/cadrage.md` ou un choix de l'utilisateur | Ne pas corriger, le garder pour le bilan |

@@ -6,6 +6,7 @@
 - [ ] 1.2 Configurer ruff et pytest avec les marqueurs `history` et `e2e` ; vérifier que `uv run ruff check .` et `uv run pytest` passent
 - [ ] 1.3 Ajouter une vérification automatique sur GitHub (lint, tests, `openspec validate --all --strict`) ; vérifier qu'elle passe sur la branche
 - [ ] 1.4 Ajouter le test qui interdit au moteur d'importer `ui` ; vérifier qu'il échoue sur un import ajouté exprès
+- [ ] 1.5 Demander au propriétaire du projet de trancher les « Open Questions » de `design.md`, puis aligner le cadrage ou les specs ; ne pas commencer le groupe 2 sans ses réponses, et vérifier qu'aucune question ne reste ouverte
 
 ## 2. Jeux et règles du Loto
 
@@ -29,7 +30,7 @@
 
 ## 4. Modèles
 
-- [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle du modèle, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, un dont la loi est juste sur toutes les formes de grille, et un qui ne répond jamais, sans effet sur la découverte
+- [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle du modèle, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, un dont les numéros d'une grille sont liés, un qui se bloque pour une seule forme de grille, un dont la loi est juste sur toutes les formes de grille, et un qui ne répond jamais, sans effet sur la découverte
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi, en déclarant à tort qu'elle ne dépend pas de l'historique et en gardant en mémoire l'historique des appels précédents
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 
