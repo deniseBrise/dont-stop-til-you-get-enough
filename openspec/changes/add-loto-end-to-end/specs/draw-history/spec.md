@@ -76,12 +76,16 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 - **THEN** l'appli montre la différence et demande quelle valeur garder
 
 ### Requirement: Contrôle des tirages
-Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide et unique, numéros dans les bornes et sans doublon, gains présents pour chaque rang. Un fichier non conforme MUST être refusé en entier.
+Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide et unique, numéros dans les bornes et sans doublon, gains présents pour chaque rang, ainsi que toute autre donnée dont le calcul du jeu a besoin. Un fichier non conforme MUST être refusé en entier.
 
 #### Scenario: Ligne invalide
 - **WHEN** un fichier contient un tirage avec un numéro 50 ou un gain manquant
 - **THEN** le fichier est refusé et l'historique précédent est conservé
 - **AND** le message indique la date du tirage et l'anomalie
+
+#### Scenario: Nombre de gagnants manquant
+- **WHEN** un tirage du Loto n'indique pas le nombre de codes gagnants ou de gagnants aux rangs 6, 8 et 9, qui servent à estimer la chance de gagner un code, ou n'a aucun gagnant à ces trois rangs
+- **THEN** le fichier est refusé, comme pour un gain manquant
 
 #### Scenario: Format modifié
 - **WHEN** une colonne attendue est absente

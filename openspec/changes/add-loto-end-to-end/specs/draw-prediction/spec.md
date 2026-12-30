@@ -21,7 +21,7 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 #### Scenario: Tirage déjà passé
 - **WHEN** l'historique n'est pas à jour et que l'heure limite d'un tirage est passée
 - **THEN** l'appli le signale et propose de mettre à jour l'historique avant de prédire
-- **AND** si l'utilisateur continue sans mise à jour, seuls les tirages à venir sont prédits
+- **AND** si l'utilisateur continue sans mise à jour, les N tirages sont comptés à partir du prochain à venir : le 5 janvier 2027, 3 tirages sont ceux des 6, 9 et 11 janvier, même si le dernier connu est celui du 28 décembre
 
 #### Scenario: Fin des règles connues
 - **WHEN** l'utilisateur demande 3 tirages le 1er octobre 2027, alors que la nouvelle formule du Loto commence le 4

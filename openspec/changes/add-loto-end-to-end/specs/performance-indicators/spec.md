@@ -112,3 +112,4 @@ Le système SHALL fixer la liste des indicateurs avant le lancement d'un test, e
 #### Scenario: Indicateur ajouté plus tard
 - **WHEN** une nouvelle version d'un jeu déclare un indicateur de plus
 - **THEN** les tests déjà enregistrés gardent leurs indicateurs d'origine
+- **AND** leurs résultats sont « à actualiser » et ne sont pas classés avec les nouveaux, car leur note n'a pas la même composition

@@ -25,6 +25,11 @@ Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre 
 - **THEN** seules les lignes remplissant les deux conditions restent, avec leur nombre
 - **AND** une action retire tous les filtres
 
+#### Scenario: Résultat commun à plusieurs choix
+- **WHEN** un résultat à 330 € vaut à la fois pour « Oui » et « Uniquement », et que l'utilisateur filtre l'une de ces deux valeurs
+- **THEN** il reste affiché, même si cette valeur n'était pas cochée dans son test
+- **AND** la couverture le compte comme testé pour chacune des deux
+
 #### Scenario: Colonnes choisies
 - **WHEN** l'utilisateur masque ou déplace une colonne
 - **THEN** son choix est conservé à la prochaine ouverture
@@ -62,6 +67,10 @@ Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL mo
 - **AND** l'appli propose de reprendre ce test, sans rejouer ce qui a déjà été calculé
 - **AND** si l'une de ces versions a changé depuis, le réglage est « à actualiser » et la reprise n'est pas proposée ici
 
+#### Scenario: Calcul déjà prévu
+- **WHEN** un test en cours, en pause ou en attente doit encore calculer des réglages ou leurs marges, sur la dernière version de l'historique et avec la version de calcul actuelle
+- **THEN** ces réglages sont comptés à part, « déjà prévus », et ne sont pas repris par « Calculer les manquants »
+
 #### Scenario: Réglage en échec
 - **WHEN** le calcul d'un réglage ou de ses marges a échoué
 - **THEN** ce réglage est compté à part, « en échec », et n'est pas repris par « Calculer les manquants »
@@ -86,5 +95,5 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 - **THEN** l'appli annonce 14 247 réglages, dont 11 à actualiser
 
 #### Scenario: Rien à calculer
-- **WHEN** tous les réglages jouables, hors ceux en échec, ont été testés sur la dernière version de l'historique et avec la version de calcul actuelle
+- **WHEN** tous les réglages jouables, hors ceux en échec ou déjà prévus, ont été testés sur la dernière version de l'historique et avec la version de calcul actuelle
 - **THEN** l'écran l'indique et n'affiche pas l'action

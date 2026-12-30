@@ -14,6 +14,10 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 - **THEN** l'interface s'ouvre dans le navigateur en moins de 10 secondes
 - **AND** elle n'est pas joignable depuis une autre machine du réseau
 
+#### Scenario: Page d'un autre site
+- **WHEN** une page d'un autre site, ouverte sur la même machine, envoie une requête à l'appli, même par un nom de domaine qui désigne cette machine
+- **THEN** la requête est refusée, et rien n'est lu, calculé ni téléchargé
+
 #### Scenario: Appli déjà lancée
 - **WHEN** la commande est lancée une seconde fois
 - **THEN** l'interface existante s'ouvre et aucun second moteur de calcul ne démarre

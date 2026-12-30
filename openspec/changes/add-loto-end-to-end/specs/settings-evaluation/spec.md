@@ -48,7 +48,7 @@ Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la d
 - **AND** le réglage est affiché avec la mention « mise différente », car l'écart dépasse 5 %
 
 ### Requirement: Réglages identiques
-Quand des réglages cochés jouent exactement les mêmes grilles, avec les mêmes options, à une mise donnée, le système SHALL n'en faire qu'un seul : compté, calculé et classé une fois, et présenté avec toutes les valeurs concernées.
+Quand des réglages cochés jouent exactement les mêmes grilles, avec les mêmes options, à une mise donnée, le système SHALL n'en faire qu'un seul : compté, calculé et classé une fois, et présenté avec toutes les valeurs qui donnent ce même jeu, cochées ou non.
 
 #### Scenario: Rien à compléter
 - **WHEN** un réglage à 184,80 € par tirage est testé avec une mise de 924 €, soit exactement 5 tirages

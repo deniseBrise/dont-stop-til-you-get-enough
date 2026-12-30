@@ -37,6 +37,8 @@ Le paquet `dontstop` sépare le moteur (`games`, `models`, `history`, `evaluatio
 
 Dash reste en Python, sert localement, gère les mises à jour partielles et accepte une feuille de style propre, nécessaire pour respecter la maquette. Le tableau de comparaison utilise AG Grid Community, qui n'affiche que les lignes visibles et tient donc 35 000 réglages.
 
+Dash répond à une requête adressée à n'importe quel nom d'hôte (vérifié). Une page piégée pourrait donc piloter l'appli depuis le navigateur de l'utilisateur. Le serveur refuse toute requête dont l'en-tête `Host` n'est pas `127.0.0.1` ou `localhost` avec son port, ou dont l'en-tête `Origin`, s'il est présent, désigne un autre site.
+
 *Écartés :* Streamlit, qui réexécute la page à chaque action et se prête mal aux calculs longs. Une API avec une interface JavaScript séparée, qui imposerait un second langage et une seconde chaîne d'outils.
 
 ### 3. Contrat et découverte
@@ -89,7 +91,7 @@ Pour le Loto, l'option « Grilles multiples » décide du complément :
 | Oui | multiples | oui | 6 639 |
 | Uniquement | multiples | non | 7 068 |
 
-Deux réglages peuvent jouer exactement la même chose. C'est le cas de « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €. C'est aussi le cas, sous 100 €, de réglages « Non » que le complément amène au même nombre de grilles : à 10 €, 153 n'en font que 114. Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions. Elle change avec la mise dès que le complément change. Pour suivre un réglage d'une mise à l'autre, l'écran Comparer part donc des valeurs choisies : à chaque mise, il calcule ce qu'elles font jouer et prend, parmi les résultats affichés, celui de même identité, même si ces valeurs n'étaient pas cochées dans son test. Un résultat qui réunit plusieurs choix donne une évolution par choix. Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 330 €. Sans lui, c'est le cas de 4 830 réglages « Uniquement » : ils portent la mention « mise différente », et leur note se rapporte au repère à leur mise réelle.
+Deux réglages peuvent jouer exactement la même chose. C'est le cas de « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €. C'est aussi le cas, sous 100 €, de réglages « Non » que le complément amène au même nombre de grilles : à 10 €, 153 n'en font que 114. Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions. Elle change avec la mise dès que le complément change. Pour suivre un réglage d'une mise à l'autre, l'écran Comparer part donc des valeurs choisies : à chaque mise, il calcule ce qu'elles font jouer et prend, parmi les résultats affichés, celui de même identité, même si ces valeurs n'étaient pas cochées dans son test. Un résultat qui réunit plusieurs choix donne une évolution par choix, et répond aux filtres et à la couverture de chacun. Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 330 €. Sans lui, c'est le cas de 4 830 réglages « Uniquement » : ils portent la mention « mise différente », et leur note se rapporte au repère à leur mise réelle.
 
 Un réglage qui demanderait plus de tirages que l'historique n'en compte est injouable. À grosse mise, il faut donc jouer plusieurs grilles par tirage.
 
@@ -187,7 +189,7 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 | Prédiction | réglage, complément par tirage, date du tirage, version de l'historique | les grilles à jouer |
 | Chance sur N tirages | réglage, complément par tirage, N, version de l'historique, numéro de l'historique refait s'il y en a un, grains | les mêmes répartitions que pour un test |
 
-Chaque clé comprend aussi une **version de calcul**, faite de trois numéros : moteur, jeu et modèle. Chacun augmente quand une correction change les résultats. Corriger un modèle ne périme que ses réglages, corriger le moteur ou le jeu périme tout. Pour réunir deux tests, seuls les numéros du moteur et du jeu doivent être identiques. Un réglage calculé avec une ancienne version de son modèle y figure « à actualiser », sans rang.
+Chaque clé comprend aussi une **version de calcul**, faite de trois numéros : moteur, jeu et modèle. Chacun augmente quand une correction change les résultats, et celui du jeu aussi quand la liste de ses indicateurs change. Corriger un modèle ne périme que ses réglages, corriger le moteur ou le jeu périme tout. Pour réunir deux tests, seuls les numéros du moteur et du jeu doivent être identiques. Un réglage calculé avec une ancienne version de son modèle y figure « à actualiser », sans rang.
 
 Les répartitions s'additionnent sans perte, ce qui permet de reprendre n'importe quel calcul interrompu :
 
