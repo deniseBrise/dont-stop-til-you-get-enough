@@ -148,7 +148,7 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 **Grains.** Le grain est le plus petit travail indivisible, avec sa propre graine. Il ne dépend jamais de la vitesse de la machine, sinon les résultats en dépendraient :
 
 - un essai, si le modèle fournit ses grilles ;
-- un passage, si le modèle déclare la loi de ses grilles. Cette loi est demandée au modèle une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Le passage lui-même est alors un calcul du moteur, en quelques millisecondes.
+- un passage, si le modèle déclare la loi de ses grilles. Cette loi est demandée au modèle une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Une loi déclarée indépendante de l'historique est demandée avec un historique vide : le modèle ne peut donc pas s'en servir sans le dire. Le passage lui-même est alors un calcul du moteur, en quelques millisecondes.
 
 **Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a quatre natures :
 
@@ -157,9 +157,13 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 | Loi des grilles | modèle et ses paramètres, forme de grille, et si elle en dépend : historique et tirage | la loi déclarée par le modèle |
 | Test | test, réglage, mise, grains | les répartitions décrites ci-dessous |
 | Historique refait | test, réglage, mise, numéro de l'historique, passage, grains | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
-| Repère | version de l'historique, nombre de grilles, seuil, longueur couverte, passages | les répartitions pour chaque nombre de tirages jusqu'à cette longueur |
+| Repère | version de l'historique, nombre de grilles, seuil, longueur couverte | la valeur de chaque indicateur et le nombre d'essais au-dessus de la mise et du seuil, pour chaque nombre de tirages jusqu'à cette longueur |
 
-Les répartitions s'additionnent sans perte :
+Chaque clé comprend aussi une **version de calcul**, augmentée quand une correction du moteur, du jeu ou du modèle change les résultats. Un ancien repère ou une ancienne loi n'est alors plus réutilisé, et les anciens résultats passent « à actualiser ».
+
+Le repère n'est enregistré qu'une fois complet, car ses répartitions détaillées pèseraient des millions de lignes. Interrompu, il est recommencé : il ne dure que quelques secondes, moins d'une minute dans le pire des cas.
+
+Les répartitions du test et des historiques refaits s'additionnent sans perte :
 
 - le nombre d'essais par montant total de gain, en centimes, pour la médiane ;
 - le nombre d'essais dont les gains dépassent leur coût réel, pour « finir gagnant » ;
@@ -169,12 +173,12 @@ Les répartitions s'additionnent sans perte :
 
 Les deux compteurs sont nécessaires : le gain total d'un essai ne dit ni s'il vient d'un seul tirage, ni ce que l'essai a coûté quand le prix a changé.
 
-**Ordre.** Les passages de tous les réglages d'abord, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
+**Ordre.** La partie manquante du repère d'abord, sans laquelle aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
 
-Chaque unité terminée est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat.
+Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat. Un processus transmet chaque grain dès qu'il est fini : si le processus est tué, le superviseur enregistre les grains déjà reçus.
 
 - **Pause et arrêt** : plus aucune unité n'est distribuée, et celles en cours s'arrêtent après leur grain. Les grains faits sont enregistrés comme une unité plus courte. Un processus encore occupé après 3 secondes est tué et remplacé, pour tenir les 5 secondes de la spec. Seul son grain en cours est perdu, et les autres processus ne sont pas touchés.
-- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes fait tuer son processus et marque le réglage « en échec ». Il n'est pas relancé. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise.
+- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes fait tuer son processus et marque « en échec » tous les réglages qui dépendent de cet appel : un seul pour une grille, tous ceux qui partagent la loi pour une loi. Rien n'est relancé. Si l'échec survient pendant les marges, les résultats déjà calculés sont gardés. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise.
 - **Reprise** : les grains absents de la base sont calculés, et eux seuls.
 - **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant une section Paramètres.
 - **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise et grain, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits et le repère partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
@@ -210,11 +214,11 @@ Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilis
 
 ### 14. Prédictions
 
-Une prédiction n'est acceptée que jusqu'à l'heure limite de prise de jeu, 20 h 15 pour le Loto, à l'heure de Paris quel que soit le réglage de la machine.
+Une prédiction n'est acceptée que jusqu'à l'heure limite de prise de jeu, 20 h 15 pour le Loto, à l'heure de Paris quel que soit le réglage de la machine. Le paquet `tzdata` fournit les fuseaux horaires là où le système n'en a pas, comme sous Windows.
 
 La graine d'une prédiction dérive du réglage, de la date du tirage et de la version de l'historique : la même demande redonne la même grille, sans doublon. Après une mise à jour, une nouvelle prédiction peut donc s'ajouter pour un tirage déjà prédit. Toutes sont gardées, mais le total n'en compte qu'une par réglage et par tirage, la dernière enregistrée avant l'heure limite. Si la FDJ corrige un tirage déjà vérifié, la vérification est refaite et signalée.
 
-La chance de finir gagnant sur `N` tirages vient d'un petit test du réglage, avec une mise égale au prix de `N` tirages, 100 passages et la graine de la prédiction. Elle est affichée avec sa marge, comme tout résultat.
+La chance de finir gagnant sur `N` tirages vient du même moteur, à qui l'on demande directement des essais de `N` tirages au lieu de passer par une mise. Les bornes de mise ne s'appliquent donc pas. Le calcul utilise 100 passages et la graine de la prédiction, et s'affiche avec sa marge. Il n'est lancé d'office que s'il est estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoire. Sinon, l'utilisateur décide, et il passe par la file d'attente comme un autre test.
 
 Le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mise comprise, et les codes, puisqu'aucune vraie grille n'a été jouée. Le retour attendu affiché à côté est calculé sur la même base.
 
@@ -230,6 +234,7 @@ Le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mi
 - [Trois nouveaux tirages par semaine rendent les résultats « à actualiser » en permanence] → les résultats restent consultables, un tirage de plus sur 1 119 les change peu, et l'utilisateur choisit quand recalculer.
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
+- [Pour une grille toujours identique, un gros gain est trop rare pour apparaître dans 60 historiques refaits] → « marge non fiable » pour le retour et le gros gain, réglage « incertain ». Le modèle aléatoire n'est pas concerné, car la loi de ses grilles est connue.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée, pause et reprise.
 - [Les gains repris au hasard perdent le lien entre numéros populaires et petits gains] → effet limité à la marge, le résultat affiché vient toujours du vrai historique.

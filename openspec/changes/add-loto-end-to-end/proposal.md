@@ -46,6 +46,6 @@ Aucune : il n'existe pas encore de spec.
 ## Impact
 
 - **Code** : tout est nouveau. Le dépôt ne contient que l'outillage et la documentation.
-- **Dépendances** : Python 3.13, Dash, dash-ag-grid, NumPy et platformdirs. Pour le développement : pytest, ruff et Playwright pour les tests dans un navigateur. Toutes sont libres.
+- **Dépendances** : Python 3.13, Dash, dash-ag-grid, NumPy, platformdirs et tzdata, nécessaire sous Windows pour l'heure de Paris. Pour le développement : pytest, ruff et Playwright pour les tests dans un navigateur. Toutes sont libres.
 - **Réseau** : lecture du seul site de la FDJ, à la demande de l'utilisateur.
 - **Machine de l'utilisateur** : un dossier de données local pour l'historique, les tests et les prédictions.

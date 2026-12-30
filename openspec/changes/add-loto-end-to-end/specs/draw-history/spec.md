@@ -39,7 +39,8 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 
 #### Scenario: Fichier plus ancien
 - **WHEN** l'utilisateur importe un fichier qui s'arrête avant le dernier tirage connu
-- **THEN** les tirages plus récents sont conservés et l'appli indique que le fichier n'apporte rien de nouveau
+- **THEN** les tirages plus récents sont conservés, et seules les dates encore inconnues sont ajoutées
+- **AND** en cas de différence sur un tirage connu, la valeur connue est gardée
 
 #### Scenario: Fichier d'une période suivante
 - **WHEN** la FDJ publie les nouveaux tirages dans un fichier qui commence après ceux déjà connus
@@ -51,7 +52,7 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 - **THEN** l'appli montre la différence et demande s'il faut le garder ou suivre le fichier
 
 #### Scenario: Tirage corrigé par la FDJ
-- **WHEN** un nouveau fichier donne un résultat différent pour un tirage déjà connu
+- **WHEN** un fichier au moins aussi récent que l'historique donne un résultat différent pour un tirage déjà connu
 - **THEN** il est accepté comme une nouvelle version et l'appli signale les tirages modifiés
 - **AND** les résultats calculés sur l'ancienne version passent « à actualiser »
 
@@ -85,7 +86,7 @@ Le système SHALL proposer la mise à jour du jeu sélectionné quand son calend
 - **THEN** l'appli affiche la date de la dernière mise à jour, sans affirmer qu'un tirage a eu lieu
 
 ### Requirement: Résultats à actualiser
-Après l'ajout ou la correction de tirages, le système SHALL garder les résultats existants et les signaler comme « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
+Après l'ajout, la correction ou le retrait de tirages, le système SHALL garder les résultats existants et les signaler comme « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
 
 #### Scenario: Nouveau tirage
 - **WHEN** un tirage est ajouté alors que 11 réglages ont été testés

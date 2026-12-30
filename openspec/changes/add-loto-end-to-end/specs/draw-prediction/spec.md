@@ -32,7 +32,11 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **WHEN** l'utilisateur demande une prédiction pour N tirages
 - **THEN** cette chance est calculée pour des essais de N tirages sur tout l'historique, et non reprise du test
 - **AND** elle est affichée avec sa marge, ou la mention « marge en attente »
-- **AND** les grilles s'affichent sans attendre la fin de ce calcul
+- **AND** les grilles s'affichent sans attendre ce calcul
+
+#### Scenario: Calcul long
+- **WHEN** le calcul de cette chance est estimé à plus de 10 secondes
+- **THEN** il n'est pas lancé, et l'appli propose de le lancer en indiquant sa durée
 
 #### Scenario: Chiffres affichés
 - **WHEN** 3 tirages sont prédits avec un réglage à 3 € qui rend 0,56 € par euro joué
@@ -72,6 +76,7 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 #### Scenario: Tirage corrigé
 - **WHEN** la FDJ corrige un tirage déjà vérifié
 - **THEN** la vérification et le total sont recalculés, et l'appli signale la correction
+- **AND** si le tirage est retiré, la prédiction repasse en attente et sort du total
 
 #### Scenario: Lecture des bons numéros
 - **WHEN** un numéro prédit est sorti

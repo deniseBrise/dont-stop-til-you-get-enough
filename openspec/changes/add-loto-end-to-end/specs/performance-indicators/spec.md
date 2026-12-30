@@ -54,11 +54,20 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 #### Scenario: Contrôle de l'intervalle
 - **WHEN** la méthode est appliquée à de nombreux historiques fictifs dont le résultat est connu
 - **THEN** l'intervalle contient la vraie valeur dans au moins 90 % des cas
-- **AND** cela vaut avec 1 et 100 passages, pour des essais de 10 et de 110 tirages, avec des grilles aléatoires, limitées à une plage ou toujours identiques
+- **AND** cela vaut avec 1 et 100 passages, et pour des essais de 10 et de 110 tirages, pour les quatre indicateurs du modèle aléatoire, avec ou sans plage de numéros
+- **AND** pour une grille toujours identique, cela vaut pour « finir gagnant » et la part récupérée
 
 #### Scenario: Grille chanceuse
 - **WHEN** une grille fixe doit son bon résultat à un seul gros gain
 - **THEN** sa marge est assez large pour ne pas la distinguer du hasard
+
+### Requirement: Marge non fiable
+Quand la loi des grilles d'un modèle n'est pas connue et que moins de 5 historiques refaits sur 60 contiennent un gros gain, le système SHALL afficher « marge non fiable » pour le retour et le gros gain, et classer le réglage « incertain ».
+
+#### Scenario: Grille toujours identique
+- **WHEN** un modèle joue toujours la même grille simple
+- **THEN** l'appli indique que les gros gains sont trop rares pour mesurer ces deux indicateurs
+- **AND** « finir gagnant » et la part récupérée gardent leur marge
 
 ### Requirement: Marge en attente
 Le système SHALL rendre les indicateurs d'un réglage consultables avant que leurs marges soient calculées, avec la mention « marge en attente ». Un réglage sans marge MUST NOT recevoir de rang ni être signalé comme battu.
@@ -67,6 +76,10 @@ Le système SHALL rendre les indicateurs d'un réglage consultables avant que le
 - **WHEN** les passages du test d'un réglage sont terminés et que ses marges restent à calculer
 - **THEN** ses indicateurs et sa note sont affichés avec « marge en attente »
 - **AND** l'utilisateur peut arrêter le test sans perdre ces résultats
+
+#### Scenario: Échec pendant les marges
+- **WHEN** un modèle échoue ou se bloque pendant le calcul des marges d'un réglage déjà calculé
+- **THEN** ses indicateurs et sa note restent affichés, avec la mention « marge impossible à calculer »
 
 ### Requirement: Indicateurs propres à un jeu
 Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux.

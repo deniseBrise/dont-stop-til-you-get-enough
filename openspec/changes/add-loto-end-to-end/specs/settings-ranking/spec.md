@@ -93,7 +93,7 @@ La marge combinée de deux réglages SHALL être la racine carrée de la somme d
 - **THEN** leur marge combinée est 1,2
 
 ### Requirement: Rangs et égalités
-Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Les réglages de même rang sont « ex æquo ».
+Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Il MUST NOT être meilleur que celui d'un réglage mieux noté. Les réglages de même rang sont « ex æquo ».
 
 #### Scenario: Écart trop faible
 - **WHEN** deux réglages ont 56,0 et 55,2 avec une marge combinée de 0,85
@@ -106,6 +106,17 @@ Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meille
 #### Scenario: Trois réglages proches
 - **WHEN** trois réglages ont 56,0, 55,5 et 55,0 avec une marge combinée de 0,8 pour chaque paire
 - **THEN** les deux premiers sont 1ers ex æquo et le troisième est 2e
+
+#### Scenario: Marges combinées différentes
+- **WHEN** A et B, sur tous les numéros, ont 56,0 et 55,1, que X, sur les numéros 1 à 31, a 55,0, et que toutes les marges valent 0,6
+- **THEN** A est 1er, et B et X sont 2es ex æquo, bien que X ne soit pas nettement derrière A
+
+### Requirement: Classement provisoire
+Tant que des réglages affichés attendent leur marge, le système SHALL présenter les rangs comme provisoires et indiquer combien de réglages ne sont pas encore classés.
+
+#### Scenario: Test arrêté avant les marges
+- **WHEN** 5 réglages sur 8 ont leur marge et que le test est arrêté
+- **THEN** le classement porte la mention « provisoire, 3 réglages non classés »
 
 ### Requirement: Réglage incertain
 Le système SHALL afficher « incertain » à la place du rang quand la marge d'un réglage laisse possibles plus de 40 % des places, et au moins 3 places.

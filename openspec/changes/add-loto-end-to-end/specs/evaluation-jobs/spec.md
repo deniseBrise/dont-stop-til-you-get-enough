@@ -67,6 +67,10 @@ Le système SHALL interrompre un réglage dont le modèle met plus de 5 minutes 
 - **WHEN** un modèle répond en 0,5 seconde par tirage et qu'un essai compte 1 090 tirages
 - **THEN** le réglage n'est pas considéré comme bloqué
 
+#### Scenario: Modèle bloqué pour plusieurs réglages
+- **WHEN** le modèle se bloque sur une étape commune à 180 réglages
+- **THEN** les 180 réglages sont marqués « en échec » aussitôt, sans attendre 5 minutes pour chacun
+
 ### Requirement: Échec isolé
 Si un réglage échoue, le système SHALL poursuivre les autres et afficher la cause de l'échec.
 
@@ -77,7 +81,7 @@ Si un réglage échoue, le système SHALL poursuivre les autres et afficher la c
 
 #### Scenario: Processus interrompu
 - **WHEN** un modèle fait planter le processus qui le calcule
-- **THEN** seul le réglage concerné est en échec et les calculs des autres cœurs continuent
+- **THEN** seuls les réglages qui dépendent de ce calcul sont en échec et les calculs des autres cœurs continuent
 
 ### Requirement: Nombre de cœurs réglable
 Le système SHALL utiliser par défaut tous les cœurs sauf un, au minimum un, et permettre de changer ce nombre pour les calculs suivants.

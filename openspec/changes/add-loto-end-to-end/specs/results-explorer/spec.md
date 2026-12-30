@@ -40,6 +40,10 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 - **WHEN** des tirages ont été ajoutés ou corrigés depuis un test
 - **THEN** ses réglages sont comptés « à actualiser », à part des réglages jamais testés
 
+#### Scenario: Calcul corrigé
+- **WHEN** une mise à jour de l'appli ou d'un modèle change la version de calcul
+- **THEN** les résultats antérieurs sont comptés « à actualiser »
+
 #### Scenario: Marge en attente
 - **WHEN** un test a été arrêté avant le calcul des marges d'un réglage
 - **THEN** ce réglage compte comme manquant, car il ne peut pas être classé
