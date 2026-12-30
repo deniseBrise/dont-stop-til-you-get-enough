@@ -7,7 +7,7 @@ Donne accès à tous les résultats calculés, au-delà du classement, et montre
 ## ADDED Requirements
 
 ### Requirement: Tableau de toutes les données
-Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, le seuil de gros gain, la date et la version de l'historique.
+Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, la date et la version de l'historique.
 
 #### Scenario: Résultats de plusieurs tests
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests
@@ -37,7 +37,7 @@ Le tableau SHALL rester utilisable avec 400 000 résultats, l'ordre de grandeur 
 - **THEN** les lignes affichées sont à jour en moins de 3 secondes
 
 ### Requirement: Couverture des tests
-Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gain, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
+Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
 
 #### Scenario: Valeur peu testée
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5
@@ -65,7 +65,7 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 - **AND** il redevient « manquant » après une correction du calcul ou un changement de l'historique
 
 #### Scenario: Conditions différentes
-- **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages ou un autre seuil que ceux choisis dans cette vue
+- **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages que celui choisi dans cette vue
 - **THEN** il compte comme manquant, car ses résultats ne pourraient pas être réunis avec les autres dans l'écran Comparer
 
 ### Requirement: Calculer les réglages manquants

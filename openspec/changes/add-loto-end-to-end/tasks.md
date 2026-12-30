@@ -46,7 +46,7 @@
 
 ## 6. Note et classement
 
-- [ ] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les valeurs 50 et 94 de la spec, le plafond, l'indicateur trop rare, une marge qui diminue avec les passages et la stabilité à l'ajout d'un réglage
+- [ ] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les valeurs 50 et 94 de la spec, le plafond, l'indicateur propre jamais atteint, une marge qui diminue avec les passages et la stabilité à l'ajout d'un réglage
 - [ ] 6.2 Implémenter marge combinée, rangs provisoires ou définitifs, ex æquo, « incertain » et « battu » ; vérifier par des tests couvrant chaque scénario de la spec `settings-ranking`
 
 ## 7. Tâches de fond
@@ -62,7 +62,7 @@
 - [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier l'écoute sur la seule machine locale, le double lancement et le nombre de cœurs utilisés
 - [ ] 8.2 Créer la feuille de style de la maquette ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer la proposition de téléchargement ou de mise à jour et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part au démarrage ni au changement de jeu
-- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, seuil de gros gain, résumé et durée ; vérifier dans un navigateur le comptage, dont les 15 formules de Numéro7, « Tout cocher » et le lancement, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
+- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, résumé et durée ; vérifier dans un navigateur le comptage, dont les 15 formules de Numéro7, « Tout cocher » et le lancement, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
 - [ ] 8.5 Créer l'aide, sa recherche, les définitions affichées sur place et l'explication des façons de jouer non proposées ; vérifier que chaque terme du cadrage y est défini
 - [ ] 8.6 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise, l'arrêt et le rejeu, avec son avertissement quand la version de calcul a changé
 
@@ -72,7 +72,7 @@
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles et le réglage présent dans deux tests
 - [ ] 9.3 Vérifier l'écran Comparer avec 20 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur le tri, des filtres combinés, la conservation des colonnes choisies, et moins de 3 secondes pour trier ou filtrer 400 000 résultats fictifs
-- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
+- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage, et qu'aucun calcul ne part sans confirmation
 - [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai, un calcul estimé à plus de 10 secondes et un modèle corrigé depuis le test
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf

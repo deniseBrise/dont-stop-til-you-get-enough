@@ -86,7 +86,7 @@ Le système SHALL calculer le repère à la mise demandée et à la mise réelle
 - **THEN** il joue plusieurs grilles simples par tirage, le plus petit nombre qui convienne
 
 #### Scenario: Repère commun aux tests
-- **WHEN** deux tests utilisent la même version de l'historique, la même version de calcul, la même mise réelle et le même seuil de gros gain
+- **WHEN** deux tests utilisent la même version de l'historique, la même version de calcul et la même mise réelle
 - **THEN** ils utilisent exactement les mêmes valeurs de repère
 
 ### Requirement: Retour exact quand il est calculable
@@ -105,7 +105,7 @@ Le système SHALL fournir un contrôle qui compare les résultats du moteur aux 
 - **THEN** le retour d'une grille simple est 0,539 € par euro joué à 0,001 près
 - **AND** celui d'une grille avec 2nd tirage est 0,562 € à 0,001 près
 - **AND** la part de grilles simples gagnantes est 16,7 % à 0,1 point près
-- **AND** le gros gain d'une grille simple par tirage, à 330 € et au seuil de 1 000 €, est 0,122 % à 0,001 point près
+- **AND** le gros gain d'une grille simple par tirage, à 330 €, est 0,122 % à 0,001 point près
 
 #### Scenario: Codes et Numéro7
 - **WHEN** le contrôle porte sur un réglage avec Numéro7, codes compris
@@ -119,7 +119,7 @@ Le système SHALL terminer le test de référence du Loto en moins de 60 seconde
 - **THEN** le test se termine en moins de 60 secondes, sans repère calculé auparavant
 
 ### Requirement: Test rejouable
-Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, son seuil de gros gain, sa graine, la version de l'historique, celle du calcul et celle de l'appli.
+Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, sa graine, la version de l'historique, celle du calcul et celle de l'appli.
 
 #### Scenario: Relance à l'identique
 - **WHEN** l'utilisateur rejoue un test enregistré avec la même version de calcul

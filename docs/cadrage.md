@@ -43,8 +43,9 @@ Deux garde-fous complètent ces principes :
 
 - **Pas de triche avec le futur.** Pour jouer un tirage, un modèle ne voit que
   les tirages antérieurs.
-- **Une marge d'erreur est toujours affichée.** Multiplier les essais efface la
-  chance du modèle, pas celle de l'historique.
+- **Un résultat est toujours donné avec sa marge d'erreur**, ou avec une mention
+  qui dit pourquoi elle manque. Sans marge, il n'est pas classé. Multiplier les
+  essais efface la chance du modèle, pas celle de l'historique.
 
 ## 4. Vocabulaire
 
@@ -70,7 +71,7 @@ Quatre indicateurs sont communs à tous les jeux :
 |------------|-------------------------------|
 | Retour par euro joué | Combien d'euros reviennent en moyenne pour 1 € joué ? |
 | Finir gagnant | Quelle part des essais rapporte plus que la mise ? |
-| Gros gain | Quelle part des essais touche au moins 1 000 € sur un tirage ? |
+| Gros gain | Quelle part des essais touche au moins 1 000 € avec une seule grille ? |
 | Part récupérée (médiane) | Quelle part de sa mise récupère un joueur « du milieu » ? |
 
 **Note.** Chaque indicateur donne une note partielle

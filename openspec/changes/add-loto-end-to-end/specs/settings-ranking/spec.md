@@ -19,35 +19,22 @@ Le système SHALL donner à chaque réglage une note de 0 à 100, moyenne pondé
 - **AND** aucune note ne dépasse 100
 
 ### Requirement: Tous les indicateurs comptent
-La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun, sauf un indicateur retiré parce que trop rare.
+La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun, sauf un indicateur propre à un jeu que le repère n'atteint jamais. Les quatre indicateurs communs comptent toujours.
 
 #### Scenario: Curseur au minimum
 - **WHEN** l'utilisateur baisse un poids au minimum
 - **THEN** l'indicateur garde 5 % de la note et les autres poids sont ajustés pour totaliser 100 %
 
-### Requirement: Indicateur trop rare
-Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de la note un indicateur que le repère, joué à cette mise, atteint en moyenne moins d'une fois sur 100 000 essais. Cette règle vaut pour tous les réglages joués à cette mise et MUST NOT dépendre des réglages affichés.
+### Requirement: Indicateur propre jamais atteint
+Le système SHALL retirer de la note, avec une mention visible, un indicateur propre à un jeu qui vaut zéro pour le repère à la mise demandée.
 
-#### Scenario: Seuil démesuré
-- **WHEN** le seuil de gros gain est de 5 000 000 € et que le repère l'atteint 3 fois sur 1 000 000
-- **THEN** le gros gain est retiré de la note, avec une mention visible, et les autres poids sont ajustés pour totaliser 100 %
-- **AND** l'appli propose de baisser le seuil ou d'augmenter la mise
-
-#### Scenario: Seuil par défaut à la plus petite mise
-- **WHEN** la mise est de 10 € et le seuil de 1 000 €
-- **THEN** le gros gain est conservé dans la note
-
-#### Scenario: Indicateur propre jamais atteint
+#### Scenario: Repère nul à la mise demandée
 - **WHEN** un indicateur propre à un jeu vaut zéro pour le repère à la mise demandée
-- **THEN** il est retiré de la note de la même façon
+- **THEN** il est retiré de la note de tous les réglages joués à cette mise, et les autres poids sont ajustés pour totaliser 100 %
 
 #### Scenario: Repère nul à la mise réelle
-- **WHEN** un indicateur est conservé à la mise demandée mais que le repère vaut zéro à la mise réelle d'un réglage
+- **WHEN** un indicateur propre est conservé à la mise demandée mais que le repère vaut zéro à la mise réelle d'un réglage
 - **THEN** la note partielle de ce réglage utilise le repère de la mise demandée
-
-#### Scenario: Ajout d'un réglage moins coûteux
-- **WHEN** un réglage dont la mise réelle est plus basse est ajouté à la comparaison
-- **THEN** les indicateurs pris en compte et les notes déjà affichées ne changent pas
 
 ### Requirement: Objectifs
 Le système SHALL proposer trois objectifs, qui fixent les poids des indicateurs, et permettre de modifier ces poids puis d'y revenir.
@@ -158,10 +145,6 @@ Le système SHALL signaler comme « battu » un réglage dont tous les indicateu
 #### Scenario: Signification affichée
 - **WHEN** l'écran signale des réglages battus
 - **THEN** une phrase explique ce que « battu » signifie, à côté du filtre qui permet de les masquer
-
-#### Scenario: Indicateur retiré
-- **WHEN** le gros gain a été retiré de la note parce que trop rare
-- **THEN** un réglage nettement inférieur sur les trois autres indicateurs est signalé comme battu
 
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu

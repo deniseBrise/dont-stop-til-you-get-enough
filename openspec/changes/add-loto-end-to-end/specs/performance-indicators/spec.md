@@ -21,7 +21,7 @@ Le système SHALL calculer la part des essais dont les gains dépassent strictem
 - **THEN** il ne compte pas comme gagnant
 
 ### Requirement: Gros gain
-Le système SHALL calculer la part des essais où au moins une grille, un jeu Numéro7 ou un code rapporte à lui seul un montant égal ou supérieur à un seuil, fixé à 1 000 € par défaut. Elle est calculée exactement quand la loi des grilles est connue, sinon sur les essais joués.
+Le système SHALL calculer la part des essais où au moins une grille, un jeu Numéro7 ou un code rapporte à lui seul au moins 1 000 €. Ce seuil est le même pour toutes les mises et tous les jeux. Elle est calculée exactement quand la loi des grilles est connue, sinon sur les essais joués.
 
 #### Scenario: Gains d'une même grille
 - **WHEN** une grille rapporte 600 € au tirage principal et 400 € au 2nd tirage
@@ -62,11 +62,11 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **AND** pour une grille toujours identique, cela vaut pour « finir gagnant » et la part récupérée
 
 #### Scenario: Aucun cas observé
-- **WHEN** la loi des grilles n'est pas connue et qu'aucun des 111 900 essais d'un réglage n'atteint le seuil de gros gain
+- **WHEN** la loi des grilles n'est pas connue et qu'aucun des 111 900 essais d'un réglage n'atteint 1 000 €
 - **THEN** l'appli affiche 0 % avec une marge d'au moins 3 essais sur 111 900, et non une marge nulle
 
 ### Requirement: Marge non fiable
-Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle dont les grilles sont trop peu variées : parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains venant des numéros, d'au moins 1 000 € pour le retour et d'au moins le seuil du test pour le gros gain. Un indicateur retiré de la note ne compte pas.
+Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle dont les grilles sont trop peu variées : parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains d'au moins 1 000 € venant des numéros.
 
 #### Scenario: Grille toujours identique
 - **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi
@@ -77,10 +77,6 @@ Le système SHALL afficher « marge non fiable » pour le retour et le gros gain
 #### Scenario: Grille chanceuse
 - **WHEN** cette grille doit son bon résultat à un seul gros gain de l'historique
 - **THEN** son retour et son gros gain portent la même mention, car leur marge ne suffit pas à écarter un coup de chance
-
-#### Scenario: Seuil relevé
-- **WHEN** le modèle aléatoire est testé à 330 € avec un seuil de 5 000 000 €
-- **THEN** le gros gain est retiré de la note, le retour reste fiable et le réglage reste classé
 
 #### Scenario: Trop peu d'essais
 - **WHEN** un modèle sans loi connue joue des grilles toutes différentes, mais trop peu pour attendre 5 de ces gains
@@ -107,9 +103,8 @@ Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'
 - **AND** il reçoit par défaut 10 % de la note, les autres poids étant réduits en proportion
 
 ### Requirement: Indicateurs fixés d'avance
-Le système SHALL fixer la liste des indicateurs et le seuil de gros gain avant le lancement d'un test, et les enregistrer avec lui.
+Le système SHALL fixer la liste des indicateurs avant le lancement d'un test, et l'enregistrer avec lui.
 
-#### Scenario: Changement de seuil
-- **WHEN** l'utilisateur change le seuil de gros gain après un test
-- **THEN** le test enregistré garde ses résultats et son seuil d'origine
-- **AND** l'appli propose de lancer un nouveau test avec le nouveau seuil
+#### Scenario: Indicateur ajouté plus tard
+- **WHEN** une nouvelle version d'un jeu déclare un indicateur de plus
+- **THEN** les tests déjà enregistrés gardent leurs indicateurs d'origine

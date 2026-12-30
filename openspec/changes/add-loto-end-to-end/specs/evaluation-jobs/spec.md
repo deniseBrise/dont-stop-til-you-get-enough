@@ -77,7 +77,7 @@ Le système SHALL proposer au démarrage de reprendre un test interrompu, à par
 - **WHEN** la version de calcul a changé depuis le début d'un test en pause, arrêté ou interrompu
 - **THEN** l'appli ne le reprend pas et en donne la raison, et les résultats déjà calculés restent consultables
 - **AND** ceux que la correction concerne sont « à actualiser »
-- **AND** elle propose un nouveau test avec les mêmes réglages, mises, passages et seuil
+- **AND** elle propose un nouveau test avec les mêmes réglages, mises et passages
 
 ### Requirement: Modèle bloqué
 Le système SHALL interrompre un réglage dont le modèle met plus de 5 minutes à répondre pour un seul tirage, le marquer « en échec » et poursuivre les autres. Il MUST NOT le relancer de lui-même.

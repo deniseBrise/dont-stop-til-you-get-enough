@@ -57,8 +57,8 @@ Sans ordre arrêté :
 
 - modèles à valeurs fixes et par fréquences ;
 - video poker ;
-- section Paramètres de l'appli, par exemple pour le nombre de cœurs, le seuil de
-  gros gain, le dossier de données ou la proposition de mise à jour ;
+- section Paramètres de l'appli, par exemple pour le nombre de cœurs, le dossier
+  de données ou la proposition de mise à jour ;
 - carte de chaleur en 3D des résultats ;
 - anglais ;
 - export des résultats.

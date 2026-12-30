@@ -69,18 +69,6 @@ L'écran SHALL permettre de choisir le nombre de passages parmi 1, 10, 100 et 1 
 - **WHEN** l'utilisateur choisit 100 passages avec 1 119 tirages
 - **THEN** l'écran indique 111 900 essais par réglage et une précision adaptée à la comparaison
 
-### Requirement: Seuil de gros gain
-L'écran SHALL permettre de choisir le seuil de gros gain du test, de 100 € à 10 000 000 €, à 1 000 € par défaut.
-
-#### Scenario: Seuil hors bornes
-- **WHEN** l'utilisateur saisit 0 €
-- **THEN** l'écran refuse la valeur et rappelle les bornes
-
-#### Scenario: Autre seuil
-- **WHEN** l'utilisateur saisit 5 000 €
-- **THEN** le test est lancé avec ce seuil
-- **AND** l'écran rappelle que ses résultats ne pourront être réunis qu'avec des tests au même seuil
-
 ### Requirement: Résumé avant lancement
 L'écran SHALL afficher en continu le nombre de réglages et de résultats à calculer, les combinaisons injouables avec leurs raisons et la durée estimée sur la machine.
 
@@ -111,5 +99,5 @@ L'écran SHALL lister les tests en attente, en cours, en pause, arrêtés et ter
 
 #### Scenario: Rejouer un test
 - **WHEN** l'utilisateur choisit de rejouer un test enregistré
-- **THEN** l'écran affiche ses réglages, ses mises, ses passages, son seuil, sa version de l'historique et la durée estimée
+- **THEN** l'écran affiche ses réglages, ses mises, ses passages, sa version de l'historique et la durée estimée
 - **AND** un nouveau test démarre après confirmation, avec la même graine
