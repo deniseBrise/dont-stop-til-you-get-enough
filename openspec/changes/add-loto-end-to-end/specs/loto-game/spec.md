@@ -51,16 +51,21 @@ Le système SHALL évaluer l'option 2nd tirage au prix de 0,80 € par combinais
 - **THEN** le gain publié du rang correspondant s'ajoute à celui du tirage principal
 
 ### Requirement: Option Numéro7
-Le système SHALL évaluer 1 ou 2 jeux Numéro7 par tirage, à 1 € ou 2 €, avec ou sans l'option « +ou–1 » qui double la mise, selon les gains et probabilités du règlement.
+Le système SHALL évaluer 1 ou 2 jeux Numéro7 par tirage, chacun à 1 € ou 2 €, avec ou sans l'option « +ou–1 » qui double sa mise, selon les gains et probabilités du règlement.
 
 #### Scenario: Coût de Numéro7
 - **WHEN** un réglage ajoute 1 jeu Numéro7 à 2 € avec « +ou–1 »
 - **THEN** chaque tirage coûte 4 € de plus
 
+#### Scenario: Deux jeux différents
+- **WHEN** les formules de Numéro7 sont listées
+- **THEN** elles sont 15 : aucun jeu, 4 formules à un jeu et 10 à deux jeux, identiques ou non
+
 #### Scenario: Retour théorique
 - **WHEN** le retour de Numéro7 est calculé sur la table du règlement
-- **THEN** 1 € joué sans « +ou–1 » rend 0,566 € en moyenne
-- **AND** 2 € joués avec « +ou–1 » rendent 1,230 € en moyenne
+- **THEN** un jeu à 1 € sans « +ou–1 », payé 1 €, rend 0,566 € en moyenne
+- **AND** un jeu à 1 € avec « +ou–1 », payé 2 €, rend 1,230 € en moyenne
+- **AND** les jeux à 2 € rendent le double pour une mise double
 
 ### Requirement: Codes Loto
 Le système SHALL inclure le tirage au sort des codes dans les gains de chaque combinaison simple, et SHALL signaler que la chance de gagner est estimée.
@@ -77,8 +82,9 @@ Le système SHALL connaître les jours de tirage du Loto : lundi, mercredi et sa
 - **THEN** les trois suivants sont ceux des 30 décembre 2026, 2 janvier 2027 et 4 janvier 2027
 
 ### Requirement: Façons de jouer non modélisées
-Le système SHALL indiquer que les formules « Jeu en groupe » et « Packs MultiChances » ne sont pas proposées, et pourquoi.
+Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », et mélange de grilles de formes différentes sur un même tirage.
 
 #### Scenario: Consultation des options
 - **WHEN** l'utilisateur ouvre l'aide des options du Loto
-- **THEN** il lit que ces formules partagent entre joueurs des combinaisons déjà couvertes par les grilles simples et multiples
+- **THEN** il lit que les deux premières partagent entre joueurs des combinaisons déjà couvertes par les grilles simples et multiples
+- **AND** que les grilles d'un réglage ont toutes la même forme et la même option 2nd tirage, chaque forme pouvant être testée séparément

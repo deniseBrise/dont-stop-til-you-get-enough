@@ -29,6 +29,10 @@ Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la d
 - **WHEN** la mise demandée est 330 € et que le réglage coûte 3 € par tirage
 - **THEN** chaque essai joue 110 tirages pour 330 €
 
+#### Scenario: Calcul au centime
+- **WHEN** la mise demandée est 110 € et que le réglage coûte 2,20 € par tirage
+- **THEN** chaque essai joue exactement 50 tirages, et non 49
+
 #### Scenario: Mise non atteinte
 - **WHEN** la mise demandée est 330 € et que le réglage coûte 184,80 € par tirage
 - **THEN** chaque essai joue 1 tirage pour 184,80 €
@@ -50,11 +54,12 @@ Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €
 - **THEN** le lancement est impossible et l'appli demande d'augmenter le pas
 
 ### Requirement: Changement de prix pendant l'historique
-Le nombre de tirages d'un essai SHALL être fixé avec le prix en vigueur au dernier tirage de l'historique. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
+Le nombre de tirages d'un essai SHALL être fixé avec le prix le plus élevé de l'historique, pour ne jamais dépasser la mise. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
 
 #### Scenario: Prix passé de 3 € à 3,50 €
 - **WHEN** le prix d'un réglage est passé de 3 € à 3,50 € et que la mise demandée est 350 €
 - **THEN** chaque essai joue 100 tirages, et chaque tirage reste joué le même nombre de fois
+- **AND** aucun essai ne coûte plus de 350 €
 - **AND** « finir gagnant » compare les gains de chaque essai à ce qu'il a réellement coûté
 
 ### Requirement: Réglages injouables
@@ -101,14 +106,14 @@ Le système SHALL fournir un contrôle qui compare les résultats du moteur aux 
 - **AND** la part de grilles simples gagnantes est 16,7 % à 0,1 point près
 
 ### Requirement: Vitesse de calcul
-Le système SHALL terminer un test de 13 réglages, à 330 € et 100 passages, en moins de 60 secondes sur un ordinateur à 2 cœurs, avec le modèle aléatoire.
+Le système SHALL terminer le test de référence du Loto en moins de 60 secondes sur un ordinateur à 2 cœurs, repère et marges d'erreur compris.
 
 #### Scenario: Test de référence
-- **WHEN** le test de référence est lancé sur une machine à 2 cœurs
-- **THEN** il se termine en moins de 60 secondes
+- **WHEN** le modèle aléatoire est testé à 330 € et 100 passages avec 13 réglages : grille simple en 1 et 10 exemplaires, grilles de 6 et 7 numéros, numéros 32 à 49, numéros 1 à 31, 2nd tirage avec 1 et 10 grilles, Numéro7 à 1 € sans puis avec « +ou–1 », ces deux derniers avec 2nd tirage, et deux jeux Numéro7 à 1 €
+- **THEN** le test se termine en moins de 60 secondes, sans repère calculé auparavant
 
 ### Requirement: Test rejouable
-Le système SHALL enregistrer avec chaque test ses réglages, sa mise, son nombre de passages, sa graine, la version de l'historique et celle de l'appli.
+Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, son seuil de gros gain, sa graine, la version de l'historique et celle de l'appli.
 
 #### Scenario: Relance à l'identique
 - **WHEN** l'utilisateur rejoue un test enregistré avec la même version de l'appli

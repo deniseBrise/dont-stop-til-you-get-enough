@@ -63,12 +63,12 @@ L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont
 - **THEN** les réglages des deux tests sont classés ensemble
 
 #### Scenario: Tests incompatibles
-- **WHEN** le nombre de passages ou la version de l'historique diffère
+- **WHEN** le nombre de passages, le seuil de gros gain ou la version de l'historique diffère
 - **THEN** l'appli refuse la réunion et dit ce qui diffère
 
 ### Requirement: Grand nombre de réglages
-L'écran SHALL rester utilisable avec 10 000 réglages, avec tri et filtre par option.
+L'écran SHALL rester utilisable avec 20 000 réglages, avec tri et filtre par option.
 
 #### Scenario: Tri d'un grand test
-- **WHEN** un test compte 10 000 réglages et que l'utilisateur trie une colonne
+- **WHEN** un test compte 20 000 réglages et que l'utilisateur trie une colonne
 - **THEN** le tableau est à jour en moins de 2 secondes

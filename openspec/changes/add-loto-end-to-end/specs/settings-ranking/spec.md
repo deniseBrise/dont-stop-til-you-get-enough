@@ -18,17 +18,24 @@ Le système SHALL donner à chaque réglage une note de 0 à 100, moyenne pondé
 - **THEN** sa note partielle est 94
 - **AND** aucune note ne dépasse 100
 
-#### Scenario: Repère nul
-- **WHEN** un seuil de gros gain très élevé donne un repère égal à zéro
-- **THEN** cet indicateur est retiré de la note de tous les réglages, avec une mention visible
-- **AND** l'appli propose de baisser le seuil ou d'augmenter la mise
-
 ### Requirement: Tous les indicateurs comptent
-La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun, sauf un indicateur dont le repère est nul.
+La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun, sauf un indicateur retiré parce que trop rare.
 
 #### Scenario: Curseur au minimum
 - **WHEN** l'utilisateur baisse un poids au minimum
 - **THEN** l'indicateur garde 5 % de la note et les autres poids sont ajustés pour totaliser 100 %
+
+### Requirement: Indicateur trop rare
+Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de la note un indicateur que moins de 20 essais du repère atteignent à cette mise. Cette règle vaut pour tous les réglages joués à cette mise et MUST NOT dépendre des réglages affichés.
+
+#### Scenario: Seuil démesuré
+- **WHEN** le seuil de gros gain est de 5 000 000 € et que 3 essais du repère l'atteignent
+- **THEN** le gros gain est retiré de la note, avec une mention visible, et les autres poids sont ajustés pour totaliser 100 %
+- **AND** l'appli propose de baisser le seuil ou d'augmenter la mise
+
+#### Scenario: Ajout d'un réglage moins coûteux
+- **WHEN** un réglage dont la mise réelle est plus basse est ajouté à la comparaison
+- **THEN** les indicateurs pris en compte et les notes déjà affichées ne changent pas
 
 ### Requirement: Objectifs
 Le système SHALL proposer trois objectifs, qui fixent les poids des indicateurs, et permettre de modifier ces poids puis d'y revenir.
@@ -58,16 +65,24 @@ Le système SHALL calculer la marge de la note à partir des mêmes historiques 
 - **WHEN** un historique favorable fait monter ensemble le retour, « finir gagnant » et le gros gain
 - **THEN** la marge de la note reflète cette hausse commune
 
+#### Scenario: Plus d'essais
+- **WHEN** le nombre de passages est multiplié par 10
+- **THEN** la part de la marge de la note due aux essais diminue, comme pour les indicateurs
+
 #### Scenario: Poids modifiés
 - **WHEN** l'utilisateur change un poids
 - **THEN** la marge de la note est mise à jour sans relancer de calcul
 
 ### Requirement: Rangs et égalités
-Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Les réglages de même rang sont « ex æquo ».
+Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Celle-ci est la racine carrée de la somme des carrés de leurs deux marges. Les réglages de même rang sont « ex æquo ».
 
 #### Scenario: Écart trop faible
-- **WHEN** deux réglages ont 55,7 et 55,2 avec une marge combinée de 0,8
+- **WHEN** deux réglages ont 56,0 et 55,2, chacun avec une marge de 0,6, soit une marge combinée de 0,85
 - **THEN** ils portent le même rang avec la mention « ex æquo »
+
+#### Scenario: Écart suffisant
+- **WHEN** deux réglages ont 56,0 et 55,0, chacun avec une marge de 0,6
+- **THEN** le second est classé derrière le premier
 
 #### Scenario: Trois réglages proches
 - **WHEN** trois réglages ont 56,0, 55,5 et 55,0 avec une marge combinée de 0,8 pour chaque paire
@@ -81,7 +96,7 @@ Le système SHALL afficher « incertain » à la place du rang quand la marge d'
 - **THEN** son rang est « incertain » et sa note reste affichée avec sa marge
 
 ### Requirement: Réglage battu
-Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs sont inférieurs, au-delà des marges, à ceux d'un même autre réglage affiché à mise égale.
+Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage affiché à mise égale.
 
 #### Scenario: Signification affichée
 - **WHEN** l'écran signale des réglages battus

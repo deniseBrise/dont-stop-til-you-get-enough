@@ -46,10 +46,14 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **THEN** la part de la marge due aux essais diminue
 - **AND** celle due à l'historique reste, ce que l'appli explique
 
+#### Scenario: Un seul passage
+- **WHEN** un test est lancé avec 1 passage
+- **THEN** chaque indicateur a une marge, plus large qu'avec 10 passages
+
 #### Scenario: Contrôle de l'intervalle
 - **WHEN** la méthode est appliquée à de nombreux historiques fictifs dont le résultat est connu
 - **THEN** l'intervalle contient la vraie valeur dans au moins 90 % des cas
-- **AND** cela vaut pour des essais de 10 et de 110 tirages, avec des grilles aléatoires, limitées à une plage ou toujours identiques
+- **AND** cela vaut avec 1 et 100 passages, pour des essais de 10 et de 110 tirages, avec des grilles aléatoires, limitées à une plage ou toujours identiques
 
 #### Scenario: Grille chanceuse
 - **WHEN** une grille fixe doit son bon résultat à un seul gros gain

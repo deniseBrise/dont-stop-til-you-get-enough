@@ -7,7 +7,7 @@ Définit ce qu'est un modèle de prédiction, ce qu'il a le droit de voir et com
 ## ADDED Requirements
 
 ### Requirement: Découverte automatique des modèles
-Le système SHALL proposer tout modèle valide présent dans le dossier des modèles au démarrage, et seulement avec les jeux dont il sait remplir les grilles.
+Le système SHALL proposer tout modèle valide présent dans le dossier des modèles au démarrage, et ne permettre de l'utiliser qu'avec les jeux dont il sait remplir les grilles.
 
 #### Scenario: Ajout d'un modèle
 - **WHEN** un fichier de modèle valide est déposé et que l'appli redémarre

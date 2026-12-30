@@ -16,6 +16,7 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 #### Scenario: Tirage déjà passé
 - **WHEN** l'historique n'est pas à jour et qu'un tirage a déjà eu lieu
 - **THEN** l'appli le signale et propose de mettre à jour l'historique avant de prédire
+- **AND** si l'utilisateur continue sans mise à jour, seuls les tirages à venir sont prédits
 
 ### Requirement: Tout réglage testé est utilisable
 Le système SHALL permettre de prédire avec n'importe quel réglage testé, même battu, incertain ou mal classé.
@@ -44,7 +45,7 @@ Quand une option attribue ses numéros au hasard au moment de jouer, le système
 - **THEN** l'appli indique que son numéro est attribué par la FDJ et ne peut pas être prédit
 
 ### Requirement: Enregistrement systématique
-Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, sa graine et la dernière date connue de l'historique. Une prédiction enregistrée MUST NOT être modifiée ni retirée du total.
+Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, sa graine et la dernière date connue de l'historique. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
 
 #### Scenario: Prédiction produite
 - **WHEN** l'utilisateur demande 3 tirages
@@ -62,6 +63,11 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **THEN** la prédiction passe dans les prédictions vérifiées avec ses bons numéros et son gain
 - **AND** le total des mises et des gains est mis à jour
 
+#### Scenario: Plusieurs prédictions pour un tirage
+- **WHEN** le même réglage a servi à prédire un tirage plusieurs fois, avec des historiques différents
+- **THEN** toutes ces prédictions sont conservées, et seule la dernière produite avant le tirage compte dans le total
+- **AND** les autres portent la mention « remplacée »
+
 #### Scenario: Lecture des bons numéros
 - **WHEN** un numéro prédit est sorti
 - **THEN** il est mis en évidence dans la grille et dans le tirage, et une légende explique cette mise en évidence
@@ -69,3 +75,8 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 #### Scenario: Gains inconnus
 - **WHEN** le réglage comprend Numéro7, dont le numéro est attribué par la FDJ
 - **THEN** la mise et le gain de Numéro7 sont tous deux exclus du total, et l'appli le précise
+
+#### Scenario: Codes Loto
+- **WHEN** une prédiction du Loto est vérifiée
+- **THEN** aucun gain au tirage au sort des codes n'est compté, car aucun code n'a été attribué, et l'appli le précise
+- **AND** le retour attendu affiché à côté du total est calculé sans les codes ni Numéro7

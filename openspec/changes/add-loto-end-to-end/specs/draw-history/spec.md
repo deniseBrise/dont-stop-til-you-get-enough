@@ -34,8 +34,19 @@ Le système SHALL accepter le fichier officiel de la FDJ choisi par l'utilisateu
 - **WHEN** l'utilisateur importe le fichier téléchargé depuis le site de la FDJ
 - **THEN** le résultat est identique à celui d'un téléchargement par l'appli
 
+### Requirement: Aucun tirage perdu
+Le système MUST NOT remplacer un historique par un fichier où il manque des tirages déjà connus.
+
+#### Scenario: Fichier plus ancien
+- **WHEN** l'utilisateur importe un fichier qui s'arrête avant le dernier tirage connu
+- **THEN** l'historique est conservé tel quel et l'appli indique les dates manquantes dans le fichier
+
+#### Scenario: Tirage corrigé par la FDJ
+- **WHEN** un nouveau fichier donne un résultat différent pour un tirage déjà connu
+- **THEN** il est accepté comme une nouvelle version et l'appli signale les tirages modifiés
+
 ### Requirement: Contrôle des tirages
-Le système SHALL vérifier chaque tirage avant de l'enregistrer : date, numéros dans les bornes et sans doublon, gains présents pour chaque rang. Un fichier non conforme MUST être refusé en entier.
+Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide et unique, numéros dans les bornes et sans doublon, gains présents pour chaque rang. Un fichier non conforme MUST être refusé en entier.
 
 #### Scenario: Ligne invalide
 - **WHEN** un fichier contient un tirage avec un numéro 50 ou un gain manquant

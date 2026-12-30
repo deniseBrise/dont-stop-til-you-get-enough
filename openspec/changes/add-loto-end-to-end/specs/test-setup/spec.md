@@ -13,6 +13,10 @@ L'écran Tester SHALL présenter chaque option et paramètre du jeu et du modèl
 - **WHEN** l'utilisateur coche 2 valeurs pour le 2nd tirage et 3 pour les grilles par tirage
 - **THEN** l'appli annonce 6 réglages à tester
 
+#### Scenario: Combinaisons équivalentes
+- **WHEN** les cases cochées décrivent deux fois le même réglage, comme un seul jeu Numéro7 à 1 € coché en premier ou en second
+- **THEN** ce réglage n'est compté et calculé qu'une fois
+
 #### Scenario: Ligne vide
 - **WHEN** une ligne n'a aucune valeur cochée
 - **THEN** le lancement est impossible et l'appli demande de cocher au moins une valeur sur cette ligne
@@ -37,7 +41,7 @@ Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numér
 
 #### Scenario: Valeurs proposées
 - **WHEN** l'utilisateur ouvre l'écran Tester pour le Loto
-- **THEN** il peut cocher sans ou avec 2nd tirage, sans Numéro7 ou avec chacune de ses formules, 5 à 9 numéros, 1 à 10 numéros Chance, et 1, 2, 5, 10, 30 ou 100 grilles
+- **THEN** il peut cocher sans ou avec 2nd tirage, le premier et le second jeu Numéro7 avec leur formule, 5 à 9 numéros, 1 à 10 numéros Chance, et 1, 2, 5, 10, 30 ou 100 grilles
 
 ### Requirement: Mise unique ou fourchette
 L'écran SHALL permettre de saisir une mise, ou une fourchette avec un minimum, un maximum et un pas, et afficher la liste des mises obtenues.
@@ -62,12 +66,20 @@ L'écran SHALL permettre de choisir le nombre de passages parmi 1, 10, 100 et 1 
 - **WHEN** l'utilisateur choisit 100 passages avec 1 119 tirages
 - **THEN** l'écran indique 111 900 essais par réglage et une précision adaptée à la comparaison
 
+### Requirement: Seuil de gros gain
+L'écran SHALL permettre de choisir le seuil de gros gain du test, à 1 000 € par défaut.
+
+#### Scenario: Autre seuil
+- **WHEN** l'utilisateur saisit 5 000 €
+- **THEN** le test est lancé avec ce seuil
+- **AND** l'écran rappelle que ses résultats ne pourront être réunis qu'avec des tests au même seuil
+
 ### Requirement: Résumé avant lancement
-L'écran SHALL afficher en continu le nombre de réglages, les combinaisons injouables avec leurs raisons et la durée estimée sur la machine.
+L'écran SHALL afficher en continu le nombre de réglages et de résultats à calculer, les combinaisons injouables avec leurs raisons et la durée estimée sur la machine.
 
 #### Scenario: Estimation de durée
 - **WHEN** l'utilisateur modifie une case, la mise ou le nombre de passages
-- **THEN** le nombre de réglages et la durée estimée sont mis à jour en moins d'une seconde
+- **THEN** le nombre de réglages et la durée estimée, repère et marges compris, sont mis à jour en moins d'une seconde
 
 #### Scenario: Aucun calcul pour estimer
 - **WHEN** aucun test n'a encore été lancé sur cette machine

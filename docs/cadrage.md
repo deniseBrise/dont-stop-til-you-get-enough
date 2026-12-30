@@ -51,13 +51,15 @@ Deux garde-fous complètent ces principes :
 | Terme | Sens |
 |-------|------|
 | Jeu | Un jeu de hasard avec ses règles, ses prix, ses gains et ses données. |
+| Historique | Les tirages officiels d'un jeu, avec leurs gains. |
+| Modèle | La méthode qui choisit les numéros à jouer. |
 | Option | Un choix proposé par le jeu (2nd tirage, Étoile+, Numéro7…). |
 | Paramètre du modèle | Un choix qui règle le modèle, sans existence sur le bulletin (plage des numéros tirés…). |
 | Réglage | Une combinaison complète : options et paramètres du jeu, modèle et paramètres du modèle. |
 | Mise | La somme jouée pendant un essai. |
 | Essai | Une suite de tirages consécutifs joués avec un réglage, jusqu'à épuisement de la mise, sans la dépasser. |
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
-| Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
+| Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises, le même nombre de passages et le même seuil de gros gain. |
 | Repère | Une grille simple de Loto, jouée au hasard, sans option. |
 | À actualiser | Se dit d'un résultat calculé avant l'arrivée de nouveaux tirages. |
 | Gros lot | Le premier rang de gain d'un jeu. |
@@ -76,6 +78,8 @@ Quatre indicateurs sont communs à tous les jeux :
 **Note.** Chaque indicateur donne une note partielle
 `100 × valeur / (valeur + repère)`. La note est la moyenne pondérée des notes
 partielles. Un résultat égal au repère vaut 50, et rien ne peut dépasser 100.
+Un indicateur trop rare pour être mesuré à la mise choisie est retiré de la note,
+avec une mention visible.
 
 **Objectifs.** Un objectif est un jeu de poids, modifiable. Aucun poids n'est nul.
 
@@ -100,9 +104,9 @@ personne ne le gagne.
 | Super Loto | 3,00 € | dates annoncées | depuis juillet 2019, 35 tirages | Numéro7, grilles multiples |
 | Grand Loto | 5,00 € | un ou deux par an | depuis décembre 2019, 9 tirages | Numéro7, grilles multiples |
 
-Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent. Ils partagent les
-mêmes numéros, mais ont leur prix, leur calendrier, leur historique et leurs
-règles de gros lot, et n'ont pas de 2nd tirage.
+Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent.
+Ils partagent les mêmes numéros, mais ont leur prix, leur calendrier, leur
+historique et leurs règles de gros lot, et n'ont pas de 2nd tirage.
 
 ### Modèle du MVP
 
@@ -121,6 +125,8 @@ permet de prouver que le moteur est juste.
 - Achat de grilles ou connexion à un compte FDJ.
 - « Jeu en groupe » et « Packs MultiChances » : ce sont des façons de partager
   des combinaisons déjà couvertes par les grilles multiples.
+- Mélanger des grilles de formes différentes sur un même tirage. Chaque forme se
+  teste séparément.
 
 ## 7. Choix techniques
 

@@ -39,8 +39,12 @@ Le système SHALL permettre de mettre un test en pause, de le reprendre et de l'
 
 #### Scenario: Arrêt
 - **WHEN** l'utilisateur arrête un test
-- **THEN** le calcul s'interrompt en moins de 5 secondes avec le modèle aléatoire
+- **THEN** le calcul s'interrompt en moins de 5 secondes, quel que soit le modèle
 - **AND** les réglages terminés restent consultables et le test est marqué « arrêté »
+
+#### Scenario: Pause avec un modèle lent
+- **WHEN** l'utilisateur met en pause puis reprend un test dont un seul passage dure 20 minutes
+- **THEN** au plus l'essai en cours sur chaque cœur est à refaire
 
 ### Requirement: Reprise après une fermeture ou un plantage
 Le système SHALL proposer au démarrage de reprendre un test interrompu, à partir du travail déjà enregistré.
@@ -49,6 +53,14 @@ Le système SHALL proposer au démarrage de reprendre un test interrompu, à par
 - **WHEN** l'appli est tuée pendant un test puis relancée
 - **THEN** elle propose de reprendre le test sans le lancer d'office
 - **AND** le résultat final est identique à celui d'un test non interrompu
+
+### Requirement: Modèle bloqué
+Le système SHALL interrompre un réglage dont un seul essai dure plus de 5 minutes, le marquer « en échec » et poursuivre les autres. Il MUST NOT le relancer de lui-même.
+
+#### Scenario: Boucle sans fin
+- **WHEN** un modèle ne rend jamais ses grilles
+- **THEN** le réglage est marqué « en échec » avec la mention « modèle trop lent ou bloqué »
+- **AND** le test se termine avec les autres réglages
 
 ### Requirement: Échec isolé
 Si un réglage échoue, le système SHALL poursuivre les autres et afficher la cause de l'échec.

@@ -7,7 +7,7 @@ Donne accès à tous les résultats calculés, au-delà du classement, et montre
 ## ADDED Requirements
 
 ### Requirement: Tableau de toutes les données
-Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note, la mise réelle, le nombre d'essais, la date et la version de l'historique.
+Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, le seuil de gros gain, la date et la version de l'historique.
 
 #### Scenario: Résultats de plusieurs tests
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests
@@ -30,7 +30,7 @@ Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre 
 - **THEN** son choix est conservé à la prochaine ouverture
 
 ### Requirement: Couverture des tests
-Pour un jeu, un modèle et une mise, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
+Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gain, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
 
 #### Scenario: Valeur peu testée
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5
@@ -40,9 +40,9 @@ Pour un jeu, un modèle et une mise, le système SHALL montrer pour chaque valeu
 - **WHEN** des tirages ont été ajoutés depuis un test
 - **THEN** ses réglages sont comptés « à actualiser », à part des réglages jamais testés
 
-#### Scenario: Nombre de passages différent
-- **WHEN** un réglage n'a été testé qu'avec moins de passages que ceux choisis dans cette vue
-- **THEN** il compte comme manquant pour ce nombre de passages
+#### Scenario: Conditions différentes
+- **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages ou un autre seuil que ceux choisis dans cette vue
+- **THEN** il compte comme manquant, car ses résultats ne pourraient pas être réunis avec les autres dans l'écran Comparer
 
 ### Requirement: Calculer les réglages manquants
 Depuis la couverture, le système SHALL permettre de préparer un test des réglages manquants ou à actualiser, pour une valeur ou tout le jeu, sur la dernière version de l'historique, avec leur nombre et la durée estimée.
@@ -53,8 +53,8 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 - **AND** le calcul démarre seulement après confirmation
 
 #### Scenario: Après une mise à jour
-- **WHEN** 11 réglages sont à actualiser et 4 555 n'ont jamais été testés
-- **THEN** l'appli annonce 4 566 réglages, dont 11 à actualiser
+- **WHEN** 11 réglages sont à actualiser et 7 597 n'ont jamais été testés
+- **THEN** l'appli annonce 7 608 réglages, dont 11 à actualiser
 
 #### Scenario: Rien à calculer
 - **WHEN** tous les réglages jouables ont été testés sur la dernière version de l'historique

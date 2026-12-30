@@ -28,3 +28,7 @@ OpenSpec accepté.
 mise install --locked      # Python, uv, Node.js, OpenSpec
 mise exec -- openspec validate --all --strict
 ```
+
+Les skills OpenSpec du dépôt écrivent `openspec …`. Si la commande est introuvable,
+le projet utilise bien OpenSpec : lancer `mise exec -- openspec …`, ou activer mise
+dans le terminal.
