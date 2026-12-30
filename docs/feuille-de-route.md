@@ -7,7 +7,7 @@ le précédent aura appris.
 
 | Jalon | Contenu | État |
 |-------|---------|------|
-| 1. Cadrage | Cadrage, feuille de route, spec détaillée du jalon 2 | En relecture |
+| 1. Cadrage | Cadrage, feuille de route, spec détaillée du jalon 2 | Terminé |
 | 2. Loto de bout en bout | Un jeu et un modèle, des données à la prédiction | Spécifié |
 | 3. Plusieurs jeux | Euromillions, Super Loto, Grand Loto, comparaison entre jeux | À spécifier |
 | 4. Accueil et installation | Accueil, visite de départ, installation simple, guide | À spécifier |
@@ -32,7 +32,8 @@ résultat.
 ## Jalon 3 : plusieurs jeux
 
 - Ajouter Euromillions, puis Super Loto et Grand Loto, qui dérivent du Loto et
-  réutilisent sa mise à jour de l'historique, sans modifier le moteur.
+  réutilisent son code de mise à jour, sans modifier le moteur. Chaque jeu garde
+  son historique et se met à jour séparément.
 - Écran « Les jeux entre eux » : indicateurs communs, mise égale, hors gros lot.
   Chaque jeu y est représenté par sa grille simple et son meilleur réglage testé.
 - Avertir quand un historique compte peu de tirages.
@@ -52,8 +53,15 @@ obtient un premier résultat avec le seul guide.
 
 ## Ensuite
 
-Sans ordre arrêté : modèles à valeurs fixes et par fréquences, video poker, carte
-de chaleur en 3D des résultats, anglais, export des résultats.
+Sans ordre arrêté :
+
+- modèles à valeurs fixes et par fréquences ;
+- video poker ;
+- section Paramètres de l'appli, par exemple pour le nombre de cœurs, le seuil de
+  gros gain, le dossier de données ou la proposition de mise à jour ;
+- carte de chaleur en 3D des résultats ;
+- anglais ;
+- export des résultats.
 
 ## À chaque jalon
 

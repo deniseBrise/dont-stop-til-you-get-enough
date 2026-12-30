@@ -28,14 +28,18 @@ Chaque jeu SHALL déclarer son identité, ses options et paramètres, les combin
 - **AND** le coût et le gain sont calculables pour chaque combinaison autorisée
 
 ### Requirement: Mise à jour des données portée par le jeu
-Chaque jeu SHALL fournir la mise à jour de son propre historique. Un jeu dérivé d'un autre SHALL pouvoir la réutiliser telle quelle, en ne déclarant que ce qui le distingue.
+Chaque jeu SHALL fournir la mise à jour de son propre historique. Un jeu dérivé d'un autre SHALL pouvoir réutiliser le même code, en ne déclarant que ce qui le distingue. Chaque jeu garde son historique et se met à jour séparément.
 
 #### Scenario: Jeu dérivé
 - **WHEN** un jeu de test dérive du Loto et ne déclare que son prix, ses options et le nom de son historique
 - **THEN** il se met à jour, se teste et se compare sans autre code
 
-#### Scenario: Accord de téléchargement
-- **WHEN** un jeu lance sa mise à jour sans que l'utilisateur ait accepté les téléchargements
+#### Scenario: Jeux indépendants
+- **WHEN** l'utilisateur met à jour un jeu dérivé
+- **THEN** l'historique du jeu dont il dérive n'est pas modifié
+
+#### Scenario: Mise à jour non demandée
+- **WHEN** le code d'un jeu tente de se mettre à jour sans action de l'utilisateur
 - **THEN** aucune requête n'est envoyée
 
 ### Requirement: Règles datées

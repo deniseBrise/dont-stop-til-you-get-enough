@@ -59,8 +59,8 @@ En cas d'erreur, l'interface SHALL dire en français ce qui s'est passé et quoi
 Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont l'emplacement est affiché. Il MUST NOT envoyer de données d'usage.
 
 #### Scenario: Échanges réseau
-- **WHEN** l'appli est utilisée avec l'accord de téléchargement
-- **THEN** ses seules requêtes vers l'extérieur vont au site de la FDJ
+- **WHEN** l'appli est utilisée, mises à jour comprises
+- **THEN** ses seules requêtes vers l'extérieur vont au site de la FDJ, à la demande de l'utilisateur
 
 #### Scenario: Coupure pendant une écriture
 - **WHEN** la machine s'éteint pendant un enregistrement

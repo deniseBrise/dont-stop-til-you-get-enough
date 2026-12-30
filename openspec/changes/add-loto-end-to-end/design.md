@@ -133,6 +133,7 @@ Son résultat est écrit dans SQLite dès qu'elle se termine, sous forme de rép
 
 - **Pause et arrêt** : plus aucune unité n'est distribuée, les unités en cours se terminent. Leur taille vise moins de 2 secondes. Une unité trop lente est interrompue avec son processus, qui est remplacé, puis refaite. Les autres processus ne sont pas touchés.
 - **Reprise** : les unités absentes de la base sont recalculées.
+- **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant une section Paramètres.
 - **Graines** : `numpy.random.SeedSequence` dérive une graine par test, réglage et passage. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
 
 *Écartés :* `ProcessPoolExecutor`, car l'arrêt d'un seul processus rend tout le groupe inutilisable. Des fils d'exécution, limités pour un modèle écrit en Python pur. Une file externe comme Celery ou Redis, trop lourde à installer pour une appli locale.
@@ -145,7 +146,9 @@ Tables : `history_versions`, `draws`, `tests`, `settings`, `work_units`, `result
 
 ### 11. Récupération des fichiers FDJ
 
-La mise à jour appartient au jeu : `Loto.update_history` connaît la page, le nom du fichier et ses colonnes, et ses jeux dérivés la réutilisent. Le moteur lui fournit un client réseau commun, qui gère les délais et les nouvelles tentatives, et refuse toute requête tant que l'utilisateur n'a pas donné son accord. Un jeu ne peut donc pas contourner cet accord.
+La mise à jour appartient au jeu : `Loto.update_history` connaît la page, le nom du fichier et ses colonnes, et ses jeux dérivés réutilisent ce code. La FDJ publie un fichier distinct pour le Loto, le Super Loto et le Grand Loto : chaque jeu désigne le sien et se met à jour séparément.
+
+Le moteur fournit au jeu un client réseau commun, qui gère les délais et les nouvelles tentatives. Ce client n'est créé que pour une action de l'utilisateur et n'est valable que pour elle : un jeu ne peut donc rien télécharger de lui-même. La proposition de mise à jour vient du calendrier du jeu, sans requête.
 
 La mise à jour lit la page officielle des historiques et y cherche le lien du fichier couvrant la période, au lieu de figer une adresse. L'adresse connue sert de secours, puis l'import manuel. Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo.
 

@@ -35,7 +35,7 @@ Ces principes ont été décidés par le propriétaire du projet.
 | P4 | Certains indicateurs sont **communs à tous les jeux** et servent à les comparer. D'autres peuvent être propres à un jeu. |
 | P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. |
 | P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés. |
-| P7 | **Rien ne se calcule sans l'accord de l'utilisateur**, y compris au premier lancement. |
+| P7 | **Rien ne se calcule ni ne se télécharge sans l'accord de l'utilisateur**, y compris au lancement. La mise à jour d'un historique est proposée, jeu par jeu. |
 | P8 | L'appli est dimensionnée dès le départ pour **beaucoup de données** et des **modèles lents**. |
 | P9 | Ajouter un jeu ou un modèle revient à **déposer un fichier**, sans toucher au reste. |
 
@@ -116,6 +116,7 @@ permet de prouver que le moteur est juste.
   dès le départ.
 - Anglais. Les textes sont regroupés pour faciliter la traduction.
 - Carte de chaleur en 3D des résultats selon plusieurs paramètres.
+- Section Paramètres de l'appli.
 - Site public hébergé, comptes, partage en ligne.
 - Achat de grilles ou connexion à un compte FDJ.
 - « Jeu en groupe » et « Packs MultiChances » : ce sont des façons de partager

@@ -6,16 +6,16 @@ Fournit des tirages officiels complets, contrôlés et datés, pour que chaque r
 
 ## ADDED Requirements
 
-### Requirement: Téléchargement officiel avec accord
-Le système SHALL télécharger l'historique depuis le site officiel de la FDJ, et MUST NOT accéder au réseau avant l'accord de l'utilisateur.
+### Requirement: Téléchargement officiel à la demande
+Le système SHALL télécharger l'historique depuis le site officiel de la FDJ, et MUST NOT accéder au réseau sans une action explicite de l'utilisateur.
 
 #### Scenario: Première utilisation
-- **WHEN** l'utilisateur ouvre l'appli sans historique
-- **THEN** l'appli indique la source et la taille approximative, puis demande son accord
-- **AND** aucune requête n'est envoyée avant cet accord
+- **WHEN** l'utilisateur ouvre un jeu sans historique
+- **THEN** l'appli indique la source et la taille approximative, et propose de le télécharger
+- **AND** aucune requête n'est envoyée tant qu'il n'a pas choisi de le faire
 
 #### Scenario: Téléchargement réussi
-- **WHEN** l'utilisateur accepte et que le site répond
+- **WHEN** l'utilisateur lance le téléchargement et que le site répond
 - **THEN** les tirages depuis novembre 2019 sont enregistrés
 - **AND** l'appli affiche leur nombre, la première et la dernière date
 
@@ -46,16 +46,22 @@ Le système SHALL vérifier chaque tirage avant de l'enregistrer : date, numéro
 - **WHEN** une colonne attendue est absente
 - **THEN** le fichier est refusé et le message nomme la colonne
 
-### Requirement: Mise à jour
-Quand l'utilisateur a accepté les téléchargements, le système SHALL chercher de nouveaux tirages à l'ouverture, au plus une fois par jour, et à tout moment avec un bouton. La recherche automatique SHALL pouvoir être désactivée.
+### Requirement: Mise à jour proposée, jeu par jeu
+Le système SHALL proposer la mise à jour du jeu sélectionné quand son calendrier indique qu'un tirage a eu lieu depuis le dernier connu, et permettre de la lancer à tout moment. Il MUST NOT la lancer de lui-même, ni mettre à jour un autre jeu.
 
-#### Scenario: Mise à jour automatique
-- **WHEN** l'appli s'ouvre pour la première fois de la journée et que la FDJ a publié de nouveaux tirages
-- **THEN** ils sont ajoutés et l'appli indique combien
+#### Scenario: Ouverture après un tirage
+- **WHEN** l'utilisateur ouvre l'appli le 31 décembre 2026 sur le Loto, dont le dernier tirage connu est celui du 28 décembre
+- **THEN** l'appli signale qu'un tirage a eu lieu depuis et propose la mise à jour du Loto
+- **AND** aucune requête n'est envoyée
 
-#### Scenario: Mise à jour à la demande
-- **WHEN** l'utilisateur choisit « Mettre à jour maintenant »
-- **THEN** la recherche est lancée aussitôt et l'appli affiche la date du dernier tirage connu
+#### Scenario: Mise à jour lancée
+- **WHEN** l'utilisateur choisit « Mettre à jour le Loto »
+- **THEN** seul l'historique du Loto est mis à jour
+- **AND** l'appli indique le nombre de tirages ajoutés et la date du dernier
+
+#### Scenario: Calendrier irrégulier
+- **WHEN** les dates de tirage du jeu ne sont pas régulières
+- **THEN** l'appli affiche la date de la dernière mise à jour, sans affirmer qu'un tirage a eu lieu
 
 ### Requirement: Résultats à actualiser
 Après l'ajout de tirages, le système SHALL garder les résultats existants et les signaler comme « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.

@@ -10,7 +10,7 @@ Le but, les principes et le vocabulaire sont fixés dans `docs/cadrage.md`.
 
 - Un catalogue de jeux et de modèles : déposer un fichier suffit pour en ajouter un.
 - Le Loto complet : 2nd tirage, Numéro7, grilles multiples, codes Loto, prix et gains officiels.
-- L'historique officiel de la FDJ, téléchargé avec l'accord de l'utilisateur ou importé à la main.
+- L'historique officiel de la FDJ, téléchargé à la demande de l'utilisateur ou importé à la main.
 - Un modèle aléatoire, qui sert aussi de repère.
 - Un moteur qui teste tous les réglages de la même façon, sur tout l'historique, à mise égale.
 - Quatre indicateurs avec leur marge d'erreur, une note sur 100 et trois objectifs.
@@ -47,5 +47,5 @@ Aucune : il n'existe pas encore de spec.
 
 - **Code** : tout est nouveau. Le dépôt ne contient que l'outillage et la documentation.
 - **Dépendances** : Python 3.13, Dash, dash-ag-grid, NumPy et platformdirs. Pour le développement : pytest, ruff et Playwright pour les tests dans un navigateur. Toutes sont libres.
-- **Réseau** : lecture du seul site de la FDJ, avec l'accord de l'utilisateur.
+- **Réseau** : lecture du seul site de la FDJ, à la demande de l'utilisateur.
 - **Machine de l'utilisateur** : un dossier de données local pour l'historique, les tests et les prédictions.
