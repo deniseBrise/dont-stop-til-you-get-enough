@@ -7,7 +7,7 @@ Exécute les tests longs en arrière-plan sans bloquer l'appli ni perdre de trav
 ## ADDED Requirements
 
 ### Requirement: Calcul en arrière-plan
-Le système SHALL exécuter les tests en arrière-plan. Pendant un calcul, l'interface MUST répondre à une action en moins d'une seconde.
+Le système SHALL exécuter les tests en arrière-plan. Pendant un calcul, l'interface MUST répondre à une action en moins d'une seconde, sauf pour le tri et le filtre des grands tableaux, dont les délais sont fixés par `settings-comparison` et `results-explorer`.
 
 #### Scenario: Navigation pendant un test
 - **WHEN** un test est en cours et que l'utilisateur change d'écran

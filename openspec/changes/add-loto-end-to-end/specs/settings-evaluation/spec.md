@@ -122,5 +122,9 @@ Le système SHALL terminer le test de référence du Loto en moins de 60 seconde
 Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, son seuil de gros gain, sa graine, la version de l'historique, celle du calcul et celle de l'appli.
 
 #### Scenario: Relance à l'identique
-- **WHEN** l'utilisateur rejoue un test enregistré avec la même version de l'appli
+- **WHEN** l'utilisateur rejoue un test enregistré avec la même version de calcul
 - **THEN** tous les indicateurs, marges et notes sont identiques
+
+#### Scenario: Relance après une correction
+- **WHEN** la version de calcul a changé depuis le test
+- **THEN** l'appli prévient avant le lancement que les résultats peuvent différer

@@ -31,7 +31,7 @@
 ## 4. Modèles
 
 - [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle du modèle, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, un dont les numéros d'une grille sont liés, un qui se bloque pour une seule forme de grille, un dont la loi est juste sur toutes les formes de grille, et un qui ne répond jamais, sans effet sur la découverte
-- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi, en déclarant à tort qu'elle ne dépend pas de l'historique et en gardant en mémoire l'historique des appels précédents
+- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi, en déclarant à tort qu'elle ne dépend pas de l'historique, et en gardant en mémoire l'historique des appels précédents, dans ses grilles ou seulement dans leur loi
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 
 ## 5. Moteur d'évaluation

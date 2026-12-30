@@ -61,7 +61,7 @@ Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(s
 
 **Contrôle du modèle.** Avant le premier test qui utilise un modèle, le moteur le fait jouer sur un historique fictif aussi long que le vrai et vérifie deux choses :
 
-- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le contrat demande donc les mêmes grilles et la même loi pour un même réglage, un même contexte et une même graine, quels que soient les appels précédents. Le moteur choisit 10 tirages répartis sur tout l'historique. Pour chacun, un processus joue le dernier tirage puis celui-là, un processus neuf ne joue que celui-là, et les deux doivent donner les mêmes grilles. Un historique court ne suffirait pas : un modèle fictif qui n'utilise sa mémoire qu'après 100 tirages y échappait.
+- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le contrat demande donc les mêmes grilles et la même loi pour un même réglage, un même contexte et une même graine, quels que soient les appels précédents. Le moteur choisit 10 tirages répartis sur tout l'historique. Pour chacun, un processus joue le dernier tirage puis celui-là, un processus neuf ne joue que celui-là, et les deux doivent donner les mêmes grilles et la même loi. Un historique court ne suffirait pas : un modèle fictif qui n'utilise sa mémoire qu'après 100 tirages y échappait.
 - **Sa loi est juste**, s'il en déclare une. Le moteur demande 20 grilles pour chacun de 50 tirages, quelle que soit la mise du test. Il compare à la loi déclarée la fréquence des numéros, celle des paires de numéros et celle des grilles répétées, qui trahit des grilles liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
 
 Ce contrôle n'a pas lieu au démarrage, où rien ne doit être calculé et où rien n'arrêterait un modèle bloqué. Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par version du modèle, paramètres et forme de grille. S'il échoue, les réglages du modèle sont « en échec » et le modèle est signalé comme invalide. Un appel bloqué ou un plantage n'est pas un échec du contrôle : il suit les règles du modèle bloqué (décision 9), et seuls les réglages de cette forme et de ces paramètres sont « en échec ». Le modèle aléatoire en est dispensé, car les tests du projet le contrôlent.
@@ -163,14 +163,14 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 **Grains.** Le grain est le plus petit travail indivisible, avec sa propre graine. Il ne dépend jamais de la vitesse de la machine, sinon les résultats en dépendraient :
 
 - un essai, si le modèle fournit ses grilles ;
-- pour le contrôle du modèle, un des 10 tirages comparés, soit 3 appels, ou un des 50 tirages dont on vérifie la loi ;
+- pour le contrôle du modèle, un des 10 tirages comparés, soit 3 appels, 6 avec une loi, ou un des 50 tirages dont on vérifie la loi ;
 - un passage, si le modèle déclare la loi de ses grilles. Cette loi est demandée au modèle une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Une loi déclarée indépendante de l'historique est demandée avec un historique vide : le modèle ne peut donc pas s'en servir sans le dire. Le passage lui-même est alors un calcul du moteur, en quelques millisecondes.
 
 **Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a cinq natures :
 
 | Nature | Repérée par | Résultat conservé |
 |--------|-------------|-------------------|
-| Contrôle du modèle | modèle et ses paramètres, forme de grille, grains | grilles identiques ou non, puis grilles obtenues pour vérifier la loi, au plus 1 000 |
+| Contrôle du modèle | modèle et ses paramètres, forme de grille, grains | grilles et loi identiques ou non, puis grilles obtenues pour vérifier la loi, au plus 1 000 |
 | Loi des grilles | modèle et ses paramètres, forme de grille, et si elle en dépend : historique et tirage | la loi déclarée par le modèle |
 | Test | test, réglage, mise, grains | les répartitions décrites ci-dessous |
 | Historique refait | test, réglage, mise, numéro de l'historique, passage, grains | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
@@ -223,7 +223,7 @@ La mise à jour lit la page officielle des historiques et y cherche les liens de
 
 Aucun calcul n'est lancé pour estimer une durée. L'estimation compte séparément :
 
-- les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : 30, plus 50 s'il déclare une loi, par forme de grille et jeu de paramètres ;
+- les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : 30, plus 80 s'il déclare une loi, par forme de grille et jeu de paramètres ;
 - les passages calculés par le moteur, dont le repère s'il manque, au temps unitaire du moteur.
 
 Ces temps sont ceux des tests précédents sur la machine, sinon l'ordre de grandeur `cost_hint()` déclaré par le modèle et une valeur par défaut pour le moteur, présentés comme approximatifs. L'estimation s'affine dès les premières unités d'un test lancé.
@@ -277,4 +277,5 @@ Sur ces points, les specs s'écartent de `docs/cadrage.md` ou le cadrage laisse 
 2. **Indicateur trop rare : compté ou retiré ?** Pour le cadrage (P6), la note prend en compte tous les indicateurs calculés. `settings-ranking` retire celui que le repère n'atteint presque jamais, car un seul coup de chance ferait passer sa note partielle de 0 à presque 100.
 3. **Résultat sans marge : affiché ou non ?** Pour le cadrage, une marge d'erreur est toujours affichée. `performance-indicators` montre le résultat avant sa marge, avec la mention « marge en attente » et sans rang, pour ne pas bloquer un modèle lent.
 4. **Repère : le même pour tous les jeux ?** Le cadrage retient une grille simple de Loto. Elle n'a pas de valeur pour un indicateur propre à un autre jeu, et suppose que l'historique du Loto soit présent : dans ce changement, seuls les jeux fictifs des tests sont concernés. De plus, `settings-evaluation` lui fait jouer au moins 4 tirages, même si le réglage comparé coûte moins, et plusieurs grilles par tirage au-delà de 2 461,80 €.
-5. **« À actualiser ».** Le cadrage ne vise que l'arrivée de nouveaux tirages. Les specs l'emploient aussi quand un tirage est corrigé ou retiré, et quand le calcul est corrigé.
+5. **Mises réelles différentes : classées ensemble ou non ?** Pour le cadrage (P5), les réglages se comparent à mise égale. `settings-ranking` classe ensemble tous les réglages d'une même mise demandée, même ceux qui en jouent bien moins, comme 184,80 € sur 330 €. Ils portent la mention « mise différente », et leur note se rapporte à un repère joué à leur mise réelle.
+6. **« À actualiser ».** Le cadrage ne vise que l'arrivée de nouveaux tirages. Les specs l'emploient aussi quand un tirage est corrigé ou retiré, et quand le calcul est corrigé.

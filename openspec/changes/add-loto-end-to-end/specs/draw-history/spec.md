@@ -117,4 +117,4 @@ Le système SHALL identifier chaque version de l'historique, et conserver celles
 #### Scenario: Test ancien
 - **WHEN** l'historique a été mis à jour après un test
 - **THEN** le test indique la version et la dernière date utilisées
-- **AND** il peut être rejoué à l'identique sur cette version
+- **AND** il peut être rejoué sur cette version, à l'identique si la version de calcul est la même
