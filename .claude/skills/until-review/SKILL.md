@@ -12,9 +12,8 @@ lieu à aucun commit**, et pas avant, sauf dans les cas de « S'arrêter plus t�
 
 ## Préparer
 
-1. Travailler sur la branche à relire, jamais directement sur `master`, avec un
-   dépôt sans modification en attente. Si la cible désigne une autre branche, y
-   passer d'abord : les corrections vont sur la branche courante. Lancer
+1. Se placer sur la branche à relire, jamais sur `master`, sans modification en
+   attente : les corrections vont sur la branche courante. Lancer
    `git fetch origin master`.
 2. Lire les arguments, tous deux facultatifs :
    - **la cible**, sinon `origin/master...HEAD`. Si elle est vide, le dire et
@@ -28,18 +27,19 @@ lieu à aucun commit**, et pas avant, sauf dans les cas de « S'arrêter plus t�
 
 ## Une passe
 
-1. **Relire.** Appeler la skill `code-review` au niveau `high`, sauf si
-   l'utilisateur en demande un autre, et avec `--include-nits`. Sans niveau, elle
-   reprendrait le dernier utilisé, peut-être trop superficiel. Sans l'option, elle
-   tairait un manquement aux règles du projet qu'elle juge mineur. Relire la cible
-   entière, pas seulement les dernières corrections : une correction peut casser
-   autre chose.
+1. **Relire** la cible entière, pas seulement les dernières corrections : une
+   correction peut casser autre chose. Appeler la skill `code-review` avec
+   `high --include-nits --max-findings default`, ou le niveau demandé par
+   l'utilisateur. Sans ces options, elle reprendrait les réglages de la revue
+   précédente, et tairait un manquement aux règles du projet qu'elle juge mineur.
+   Une revue qui échoue n'est pas une passe : la relancer une fois, puis s'arrêter
+   et le dire.
 2. **Trier.** Donner à chaque point le premier classement qui convient, de haut en
    bas :
 
    | Classement | Quand | Suite |
    |------------|-------|-------|
-   | Déjà vu | Il a été classé rejeté, non prouvé ou à trancher dans une passe précédente, et n'apporte pas d'argument nouveau | Ne pas le compter |
+   | Déjà vu | Il a été écarté ou mis à trancher dans une passe précédente, et n'apporte ni argument ni gravité nouvelle | Ne pas le compter |
    | Nit | Il ne touche ni à la sécurité, ni à la confidentialité, ni à une règle d'`AGENTS.md`. De plus, la revue lui donne la gravité `nit`, ou bien il ne mène ni à un résultat faux, ni à une perte de données, ni à un blocage, ni à une contradiction | L'écarter sans l'étudier |
    | Hors sujet | Il ne concerne pas la cible, ou ne peut pas se produire dans l'usage prévu par `docs/cadrage.md` et par le jalon en cours | L'écarter |
    | Rejeté | Le dépôt montre qu'il est faux ou déjà traité | Noter la raison |
@@ -75,8 +75,9 @@ S'arrêter et demander à l'utilisateur dans deux cas :
 ## Questions à trancher
 
 Garder les points à trancher jusqu'à la fin de la boucle, puis les poser **en une
-seule fois**. Réunir ceux qui dépendent de la même décision. Chaque question se
-comprend seule, sans avoir lu la revue ni les documents, et comporte dans l'ordre :
+seule fois**, en réunissant ceux qui dépendent de la même décision. Chaque question
+se comprend seule, sans avoir lu la revue ni les documents, et comporte dans
+l'ordre :
 
 1. **le contexte** : ce que fait l'appli à cet endroit et pourquoi la question se
    pose, en deux phrases, sans numéro de ligne ni terme non défini ;
@@ -103,10 +104,9 @@ réponses, les commiter et les relire dans une nouvelle passe s'il en reste une.
 
 Donner le nombre de passes et, pour chacune, le nombre de points remontés,
 corrigés, à trancher et écartés, par classement. Lister ensuite les rejets et les
-points non prouvés qui méritent d'être connus. Ne pas détailler les nits ni les
+points non prouvés qui méritent d'être connus, sans détailler les nits ni les
 points hors sujet. Finir par les questions encore sans réponse.
 
-Fusionner dans `master` seulement si l'utilisateur l'a demandé, si la dernière
-passe n'a donné lieu à aucun commit et si aucune question ne reste sans réponse.
-Un commit fait après cette passe, même pour appliquer une réponse, doit d'abord
-être relu.
+Fusionner dans `master` seulement si l'utilisateur l'a demandé, si aucune question
+ne reste sans réponse et si la dernière passe n'a donné lieu à aucun commit. Un
+commit fait après elle, même pour appliquer une réponse, doit d'abord être relu.

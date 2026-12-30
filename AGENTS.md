@@ -29,8 +29,9 @@ revues de code jusqu'à ce qu'une passe ne demande plus de correction.
 
 ## Outils
 
+L'installation est décrite dans le `README.md`. Pour contrôler les specs :
+
 ```sh
-mise install --locked      # Python, uv, Node.js, OpenSpec
 mise exec -- openspec validate --all --strict
 ```
 

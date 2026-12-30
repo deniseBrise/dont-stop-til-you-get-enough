@@ -32,13 +32,13 @@ résultat.
 ## Jalon 3 : plusieurs jeux
 
 - Ajouter Euromillions, puis Super Loto et Grand Loto, qui dérivent du Loto et
-  réutilisent son code de mise à jour, sans autre changement du moteur. Chaque jeu garde
-  son historique et se met à jour séparément.
-- Ajouter au moteur le calcul hors gros lot, repère compris : le jalon 2 n'enregistre
-  que des résultats qui le comprennent.
+  réutilisent son code de mise à jour.
+- Ajouter au moteur le calcul hors gros lot, repère compris : le jalon 2
+  n'enregistre que des résultats qui le comprennent.
 - Écran « Les jeux entre eux » : indicateurs communs, mise égale, hors gros lot.
-  Chaque jeu y est représenté par sa grille simple et son meilleur réglage testé.
-- Avertir quand un historique compte peu de tirages.
+  Chaque jeu y est représenté par des grilles simples, plusieurs par tirage si son
+  historique est trop court pour la mise, et par son meilleur réglage testé.
+  L'alerte « peu de tirages » du jalon 2 y figure aussi.
 
 **Terminé quand :** l'ajout de ces jeux n'a demandé aucun changement hors de leurs
 propres fichiers, sauf le calcul hors gros lot et le nouvel écran de comparaison.
@@ -69,8 +69,8 @@ Sans ordre arrêté :
 
 1. La spec est relue et acceptée avant d'écrire du code.
 2. Le code est écrit avec ses tests.
-3. Le changement est vérifié puis archivé dans OpenSpec, ce qui met à jour
-   `openspec/specs/`.
+3. Le changement est vérifié puis, avec l'accord du propriétaire du projet, archivé
+   dans OpenSpec, ce qui met à jour `openspec/specs/`.
 4. La branche est relue avec la skill `until-review` jusqu'à ce qu'il n'y ait plus
    rien à corriger.
 5. La branche est fusionnée dans `master` avec un commit de fusion.

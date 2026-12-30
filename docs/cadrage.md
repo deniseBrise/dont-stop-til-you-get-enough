@@ -89,8 +89,8 @@ partielles. Un résultat égal au repère vaut 50, et rien ne peut dépasser 100
 | Viser un gros lot | 20 % | 10 % | 10 % | 60 % |
 
 **Entre deux jeux**, seuls les indicateurs communs comptent, et le gros lot est
-retiré pour tous, repère compris : l'historique d'Euromillions ne donne pas son montant quand
-personne ne le gagne.
+retiré pour tous, repère compris : l'historique d'Euromillions ne donne pas son
+montant quand personne ne le gagne.
 
 ## 6. Périmètre
 
@@ -103,9 +103,9 @@ personne ne le gagne.
 | Super Loto | 3,00 € | dates annoncées | depuis juillet 2019, 35 tirages | Numéro7, grilles multiples |
 | Grand Loto | 5,00 € | un ou deux par an | depuis décembre 2019, 9 tirages | Numéro7, grilles multiples |
 
-Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent. Ils partagent les
-mêmes numéros, mais ont leur prix, leur calendrier, leur historique et leurs
-règles de gros lot, et n'ont pas de 2nd tirage.
+Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent. Ils
+partagent les mêmes numéros, mais ont leur prix, leur calendrier, leur historique
+et leurs règles de gros lot, et n'ont pas de 2nd tirage.
 
 ### Modèle du MVP
 
