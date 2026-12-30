@@ -104,6 +104,11 @@ Le système SHALL fournir un contrôle qui compare les résultats du moteur aux 
 - **THEN** le retour d'une grille simple est 0,539 € par euro joué à 0,001 près
 - **AND** celui d'une grille avec 2nd tirage est 0,562 € à 0,001 près
 - **AND** la part de grilles simples gagnantes est 16,7 % à 0,1 point près
+- **AND** le gros gain d'une grille simple par tirage, à 330 € et au seuil de 1 000 €, est 0,122 % à 0,001 point près
+
+#### Scenario: Codes et Numéro7
+- **WHEN** le contrôle porte sur un réglage avec Numéro7, codes compris
+- **THEN** le retour et le gros gain concordent avec les valeurs calculées à part
 
 ### Requirement: Vitesse de calcul
 Le système SHALL terminer le test de référence du Loto en moins de 60 secondes sur un ordinateur à 2 cœurs, repère et marges d'erreur compris.

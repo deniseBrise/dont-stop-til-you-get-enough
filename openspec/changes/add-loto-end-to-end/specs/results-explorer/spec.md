@@ -42,7 +42,8 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 
 #### Scenario: Calcul corrigé
 - **WHEN** une mise à jour de l'appli ou d'un modèle change la version de calcul
-- **THEN** les résultats antérieurs sont comptés « à actualiser »
+- **THEN** les résultats antérieurs concernés sont comptés « à actualiser »
+- **AND** la correction d'un modèle ne concerne que les réglages de ce modèle
 
 #### Scenario: Marge en attente
 - **WHEN** un test a été arrêté avant le calcul des marges d'un réglage
@@ -53,6 +54,7 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 - **WHEN** le calcul d'un réglage ou de ses marges a échoué
 - **THEN** ce réglage est compté à part, « en échec », et n'est pas repris par « Calculer les manquants »
 - **AND** l'appli permet de le réessayer séparément
+- **AND** il redevient « manquant » après une correction du calcul ou un changement de l'historique
 
 #### Scenario: Conditions différentes
 - **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages ou un autre seuil que ceux choisis dans cette vue

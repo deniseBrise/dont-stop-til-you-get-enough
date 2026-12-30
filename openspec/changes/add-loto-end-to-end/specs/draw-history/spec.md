@@ -27,6 +27,12 @@ En cas d'échec, le système SHALL réessayer 3 fois avec une attente croissante
 - **THEN** l'appli explique le problème en une phrase, donne l'adresse de la page officielle et propose d'importer le fichier
 - **AND** l'historique précédent reste utilisable
 
+#### Scenario: Un fichier sur deux refusé
+- **WHEN** la FDJ publie l'historique en deux fichiers et que l'un d'eux échoue ou n'est pas conforme
+- **THEN** les tirages valides de l'autre sont enregistrés
+- **AND** l'appli nomme le fichier refusé et la période qui manque
+- **AND** tant que cette période manque, elle le rappelle avec les résultats et propose la mise à jour
+
 ### Requirement: Import manuel
 Le système SHALL accepter le fichier officiel de la FDJ choisi par l'utilisateur, sous sa forme compressée ou CSV, et lui appliquer les mêmes contrôles qu'au téléchargement.
 

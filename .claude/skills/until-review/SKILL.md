@@ -12,7 +12,7 @@ donne lieu à aucun commit**, et pas avant.
 ## Préparer
 
 1. Travailler sur une branche, jamais directement sur `master`, avec un dépôt
-   sans modification en attente.
+   sans modification en attente. Lancer `git fetch origin master`.
 2. Fixer la cible : l'argument reçu, sinon `origin/master...HEAD`. Si elle est
    vide, le dire et s'arrêter.
 3. Garder le même point de départ pour toutes les passes, et toujours aller

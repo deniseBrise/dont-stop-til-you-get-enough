@@ -18,6 +18,11 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **THEN** l'appli le signale et propose de mettre à jour l'historique avant de prédire
 - **AND** si l'utilisateur continue sans mise à jour, seuls les tirages à venir sont prédits
 
+#### Scenario: Modèle lent ou bloqué
+- **WHEN** le modèle met du temps à produire les grilles
+- **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne après 5 minutes sans réponse pour un tirage
+- **AND** une grille produite après l'heure limite du tirage n'est pas enregistrée
+
 ### Requirement: Tout réglage testé est utilisable
 Le système SHALL permettre de prédire avec n'importe quel réglage testé, même battu, incertain ou mal classé.
 

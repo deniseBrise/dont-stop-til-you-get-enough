@@ -56,7 +56,7 @@ La sélection d'un réglage SHALL afficher une explication en phrases simples : 
 - **THEN** l'écran Prédire s'ouvre avec ce réglage, quel que soit son rang
 
 ### Requirement: Réunir plusieurs tests
-L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, le même seuil de gros gain, la même version de l'historique et la même version de calcul.
+L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, le même seuil de gros gain, la même version de l'historique et la même version de calcul du moteur et du jeu.
 
 #### Scenario: Tests compatibles
 - **WHEN** l'utilisateur ajoute un second test compatible
@@ -66,8 +66,12 @@ L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont
 - **WHEN** les deux tests contiennent le même réglage à la même mise
 - **THEN** il n'apparaît qu'une fois, avec son résultat le plus récent dont la marge est calculée ou, à défaut, avec le plus récent
 
+#### Scenario: Modèle corrigé depuis
+- **WHEN** un des tests réunis contient des réglages calculés avec une ancienne version de leur modèle
+- **THEN** ces réglages sont signalés « à actualiser », sans rang, et un résultat à jour du même réglage est toujours préféré
+
 #### Scenario: Tests incompatibles
-- **WHEN** le nombre de passages, le seuil de gros gain, la version de l'historique ou celle du calcul diffère
+- **WHEN** le nombre de passages, le seuil de gros gain, la version de l'historique, celle du moteur ou celle du jeu diffère
 - **THEN** l'appli refuse la réunion et dit ce qui diffère
 
 ### Requirement: Grand nombre de réglages

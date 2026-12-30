@@ -70,7 +70,11 @@ L'écran SHALL permettre de choisir le nombre de passages parmi 1, 10, 100 et 1 
 - **THEN** l'écran indique 111 900 essais par réglage et une précision adaptée à la comparaison
 
 ### Requirement: Seuil de gros gain
-L'écran SHALL permettre de choisir le seuil de gros gain du test, à 1 000 € par défaut.
+L'écran SHALL permettre de choisir le seuil de gros gain du test, de 100 € à 10 000 000 €, à 1 000 € par défaut.
+
+#### Scenario: Seuil hors bornes
+- **WHEN** l'utilisateur saisit 0 €
+- **THEN** l'écran refuse la valeur et rappelle les bornes
 
 #### Scenario: Autre seuil
 - **WHEN** l'utilisateur saisit 5 000 €
@@ -89,6 +93,10 @@ L'écran SHALL afficher en continu le nombre de réglages et de résultats à ca
 - **WHEN** aucun test n'a encore été lancé sur cette machine
 - **THEN** la durée vient d'un ordre de grandeur déclaré par le modèle et porte la mention « approximative »
 - **AND** aucun essai n'est joué avant le lancement
+
+#### Scenario: Test trop court pour classer
+- **WHEN** le modèle ne déclare pas sa loi et que le test prévu est trop court pour des marges fiables
+- **THEN** l'écran prévient avant le lancement que les réglages ne seront pas classés
 
 #### Scenario: Test très long
 - **WHEN** la durée estimée dépasse 10 minutes

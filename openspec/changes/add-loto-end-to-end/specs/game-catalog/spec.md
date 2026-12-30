@@ -20,7 +20,7 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** un message nomme le fichier et l'élément manquant ou faux
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, les combinaisons autorisées, le coût d'un tirage pour un réglage, le calcul des gains, sa source de données, la loi de ses tirages, son calendrier et ses indicateurs propres éventuels.
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, les combinaisons autorisées, le coût d'un tirage pour un réglage, le calcul des gains, sa source de données et la première date retenue, la loi de ses tirages, son calendrier et ses indicateurs propres éventuels.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
@@ -31,7 +31,7 @@ Chaque jeu SHALL déclarer son identité, ses options et paramètres, les combin
 Chaque jeu SHALL fournir la mise à jour de son propre historique. Un jeu dérivé d'un autre SHALL pouvoir réutiliser le même code, en ne déclarant que ce qui le distingue. Chaque jeu garde son historique et se met à jour séparément.
 
 #### Scenario: Jeu dérivé
-- **WHEN** un jeu de test dérive du Loto et ne déclare que son prix, ses options et le nom de son historique
+- **WHEN** un jeu de test dérive du Loto et ne déclare que son prix, ses options, le nom de son historique et sa première date
 - **THEN** il se met à jour, se teste et se compare sans autre code
 
 #### Scenario: Jeux indépendants

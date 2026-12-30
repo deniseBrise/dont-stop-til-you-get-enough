@@ -14,22 +14,26 @@ Le système SHALL calculer le total des gains divisé par le total des mises, ex
 - **THEN** l'appli indique aussi la perte moyenne de 0,44 € par euro joué
 
 ### Requirement: Finir gagnant
-Le système SHALL calculer la part des essais dont les gains dépassent strictement la mise réelle.
+Le système SHALL calculer la part des essais dont les gains dépassent strictement ce que l'essai a réellement coûté.
 
 #### Scenario: Mise tout juste récupérée
 - **WHEN** un essai rapporte exactement sa mise
 - **THEN** il ne compte pas comme gagnant
 
 ### Requirement: Gros gain
-Le système SHALL calculer la part des essais où au moins un tirage rapporte un montant total égal ou supérieur à un seuil, fixé à 1 000 € par défaut et modifiable.
+Le système SHALL calculer la part des essais où au moins une grille, un jeu Numéro7 ou un code rapporte à lui seul un montant égal ou supérieur à un seuil, fixé à 1 000 € par défaut. Elle est calculée exactement quand la loi des grilles est connue, sinon sur les essais joués.
 
-#### Scenario: Gains cumulés sur un tirage
-- **WHEN** les grilles et options d'un même tirage rapportent 600 € et 400 €
-- **THEN** ce tirage atteint le seuil de 1 000 €
+#### Scenario: Gains d'une même grille
+- **WHEN** une grille rapporte 600 € au tirage principal et 400 € au 2nd tirage
+- **THEN** l'essai atteint le seuil de 1 000 €
 
-#### Scenario: Gains de deux tirages
-- **WHEN** deux tirages d'un essai rapportent chacun 600 €
+#### Scenario: Gains de deux grilles
+- **WHEN** deux grilles rapportent chacune 600 €, au même tirage ou non
 - **THEN** l'essai n'atteint pas le seuil
+
+#### Scenario: Petite mise
+- **WHEN** le modèle aléatoire est testé à 10 € avec 1 puis 100 passages
+- **THEN** le gros gain et sa marge sont les mêmes dans les deux tests
 
 ### Requirement: Part récupérée médiane
 Le système SHALL calculer la médiane des gains rapportés à la mise réelle, et l'afficher aussi en euros.
@@ -44,7 +48,7 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 #### Scenario: Beaucoup d'essais, peu de gros lots
 - **WHEN** le nombre de passages est multiplié par 10
 - **THEN** la part de la marge due aux essais diminue pour les indicateurs simulés
-- **AND** la marge d'un retour calculé exactement ne change pas
+- **AND** la marge d'un retour ou d'un gros gain calculé exactement ne change pas
 - **AND** celle due à l'historique reste, ce que l'appli explique
 
 #### Scenario: Un seul passage
@@ -62,17 +66,25 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **THEN** sa marge est assez large pour ne pas la distinguer du hasard
 
 #### Scenario: Aucun cas observé
-- **WHEN** aucun des 111 900 essais d'un réglage n'atteint le seuil de gros gain
+- **WHEN** la loi des grilles n'est pas connue et qu'aucun des 111 900 essais d'un réglage n'atteint le seuil de gros gain
 - **THEN** l'appli affiche 0 % avec une marge d'au moins 3 essais sur 111 900, et non une marge nulle
 
 ### Requirement: Marge non fiable
-Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle qui joue trop peu de grilles différentes : parmi tous les couples différents d'une grille et d'un tirage qu'il joue, on attend moins de 5 gros gains venant des numéros.
+Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle dont les grilles sont trop peu variées : parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains venant des numéros, d'au moins 1 000 € pour le retour et d'au moins le seuil du test pour le gros gain. Un indicateur retiré de la note ne compte pas.
 
 #### Scenario: Grille toujours identique
 - **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi
 - **THEN** l'appli indique que les gros gains sont trop rares pour mesurer ces deux indicateurs
 - **AND** « finir gagnant » et la part récupérée gardent leur marge
 - **AND** le réglage ne reçoit pas de rang
+
+#### Scenario: Seuil relevé
+- **WHEN** le modèle aléatoire est testé avec un seuil de 5 000 000 €
+- **THEN** le gros gain est retiré de la note, le retour reste fiable et le réglage reste classé
+
+#### Scenario: Trop peu d'essais
+- **WHEN** un modèle sans loi connue joue des grilles toutes différentes, mais trop peu pour attendre 5 de ces gains
+- **THEN** l'appli dit que les essais sont trop peu nombreux, et non que les grilles manquent de variété
 
 ### Requirement: Marge en attente
 Le système SHALL rendre les indicateurs d'un réglage consultables avant que leurs marges soient calculées, avec la mention « marge en attente ». Un réglage sans marge MUST NOT recevoir de rang ni être signalé comme battu.

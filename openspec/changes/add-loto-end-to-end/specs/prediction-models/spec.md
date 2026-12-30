@@ -24,6 +24,13 @@ Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages st
 - **WHEN** un modèle de test tente d'utiliser le tirage qu'il joue ou un tirage postérieur, en produisant des grilles ou en décrivant leur loi
 - **THEN** ces données lui sont inaccessibles dans les deux cas
 
+### Requirement: Loi des grilles
+Un modèle SHALL pouvoir déclarer la loi de ses grilles seulement si elles sont choisies indépendamment les unes des autres. Le système SHALL refuser une loi qui ne correspond pas aux grilles réellement produites.
+
+#### Scenario: Grilles liées
+- **WHEN** un modèle de test déclare une loi uniforme mais garde la même grille pendant tout un essai
+- **THEN** le contrôle du contrat échoue et le modèle est signalé comme invalide
+
 ### Requirement: Grilles valides
 Le système SHALL vérifier que chaque grille produite par un modèle est autorisée par le jeu, et MUST arrêter le réglage concerné dans le cas contraire.
 

@@ -34,7 +34,7 @@ Ces principes ont été décidés par le propriétaire du projet.
 | P3 | **Plusieurs indicateurs**, choisis avant les calculs, jamais le seul retour par euro joué. |
 | P4 | Certains indicateurs sont **communs à tous les jeux** et servent à les comparer. D'autres peuvent être propres à un jeu. |
 | P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. |
-| P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés, sauf un indicateur trop rare pour être mesuré à la mise choisie (voir § 5). |
+| P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés. |
 | P7 | **Rien ne se calcule ni ne se télécharge sans l'accord de l'utilisateur**, y compris au lancement. La mise à jour d'un historique est proposée, jeu par jeu. |
 | P8 | L'appli est dimensionnée dès le départ pour **beaucoup de données** et des **modèles lents**. |
 | P9 | Ajouter un jeu ou un modèle revient à **déposer un fichier**, sans toucher au reste. |
@@ -43,26 +43,23 @@ Deux garde-fous complètent ces principes :
 
 - **Pas de triche avec le futur.** Pour jouer un tirage, un modèle ne voit que
   les tirages antérieurs.
-- **Un résultat est toujours donné avec sa marge d'erreur.** Multiplier les essais
-  efface la chance du modèle, pas celle de l'historique. Tant que la marge n'est
-  pas calculée, l'appli le dit et ne classe pas le résultat.
+- **Une marge d'erreur est toujours affichée.** Multiplier les essais efface la
+  chance du modèle, pas celle de l'historique.
 
 ## 4. Vocabulaire
 
 | Terme | Sens |
 |-------|------|
 | Jeu | Un jeu de hasard avec ses règles, ses prix, ses gains et ses données. |
-| Historique | Les tirages officiels d'un jeu, avec leurs gains. |
-| Modèle | La méthode qui choisit les numéros à jouer. |
 | Option | Un choix proposé par le jeu (2nd tirage, Étoile+, Numéro7…). |
 | Paramètre du modèle | Un choix qui règle le modèle, sans existence sur le bulletin (plage des numéros tirés…). |
 | Réglage | Une combinaison complète : options et paramètres du jeu, modèle et paramètres du modèle. |
 | Mise | La somme jouée pendant un essai. |
 | Essai | Une suite de tirages consécutifs joués avec un réglage, jusqu'à épuisement de la mise, sans la dépasser. |
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
-| Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises, le même nombre de passages et le même seuil de gros gain. |
+| Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
 | Repère | Une grille simple de Loto, jouée au hasard, sans option. |
-| À actualiser | Se dit d'un résultat calculé avant l'ajout, la correction ou le retrait de tirages, ou avant une correction du calcul. |
+| À actualiser | Se dit d'un résultat calculé avant l'arrivée de nouveaux tirages. |
 | Gros lot | Le premier rang de gain d'un jeu. |
 
 ## 5. Indicateurs et note
@@ -79,8 +76,6 @@ Quatre indicateurs sont communs à tous les jeux :
 **Note.** Chaque indicateur donne une note partielle
 `100 × valeur / (valeur + repère)`. La note est la moyenne pondérée des notes
 partielles. Un résultat égal au repère vaut 50, et rien ne peut dépasser 100.
-Un indicateur trop rare pour être mesuré à la mise choisie est retiré de la note,
-avec une mention visible.
 
 **Objectifs.** Un objectif est un jeu de poids, modifiable. Aucun poids n'est nul.
 
@@ -105,9 +100,9 @@ personne ne le gagne.
 | Super Loto | 3,00 € | dates annoncées | depuis juillet 2019, 35 tirages | Numéro7, grilles multiples |
 | Grand Loto | 5,00 € | un ou deux par an | depuis décembre 2019, 9 tirages | Numéro7, grilles multiples |
 
-Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent.
-Ils partagent les mêmes numéros, mais ont leur prix, leur calendrier, leur
-historique et leurs règles de gros lot, et n'ont pas de 2nd tirage.
+Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent. Ils partagent les
+mêmes numéros, mais ont leur prix, leur calendrier, leur historique et leurs
+règles de gros lot, et n'ont pas de 2nd tirage.
 
 ### Modèle du MVP
 
@@ -126,8 +121,6 @@ permet de prouver que le moteur est juste.
 - Achat de grilles ou connexion à un compte FDJ.
 - « Jeu en groupe » et « Packs MultiChances » : ce sont des façons de partager
   des combinaisons déjà couvertes par les grilles multiples.
-- Mélanger des grilles de formes différentes sur un même tirage. Chaque forme se
-  teste séparément.
 
 ## 7. Choix techniques
 
@@ -147,8 +140,6 @@ Vérifiés le 30 décembre 2026 sur les fichiers et règlements officiels.
   [règlement homologué, décision ANJ 2026-PR-023](https://www.anj.fr/sites/default/files/2026-02/D%C3%A9cision%20n%C2%B0%202026-PR-023_HOM%20R%C3%A8glement_Loto2dTirage_PDV-Ligne.pdf).
 - Gains et probabilités de Numéro7, nouveau nom de Joker+ depuis le 30 mars 2026 :
   [règlement homologué, décision ANJ 2026-PR-021](https://www.anj.fr/sites/default/files/2026-02/D%C3%A9cision%20n%C2%B0%202026-PR-021_HOM%20R%C3%A8glement_Num%C3%A9ro7_PDV-Ligne.pdf).
-- Le Loto se joue jusqu'à 20 h 15 les jours de tirage, à l'heure de Paris :
-  [page « Comment jouer » de la FDJ](https://www.fdj.fr/jeux-de-tirage/loto/comment-jouer).
 - Le numéro de Numéro7 est attribué par la FDJ : on peut évaluer cette option,
   pas prédire son numéro.
 - Étoile+ paie pour une étoile seule, mais pas pour 1 numéro et 1 étoile.

@@ -43,7 +43,7 @@ Dash reste en Python, sert localement, gère les mises à jour partielles et acc
 
 Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle son contrat. Une erreur d'import ou de contrat est isolée et signalée.
 
-Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : prix, options, calendrier, nom de l'historique et règles du gros lot. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
+Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : prix, options, calendrier, nom et première date de l'historique, et règles du gros lot. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
 
 Un jeu fournit notamment :
 
@@ -51,11 +51,12 @@ Un jeu fournit notamment :
 - `is_allowed(setting)` et `cost(setting, date)` ;
 - `outcome_law(setting, ticket_law, draw)` : probabilité et montant de chaque issue possible des grilles pour un tirage ;
 - `payout(setting, tickets, draw)` : gain de grilles précises, 2nd tirage compris ;
+- `win_probability(setting, ticket_law, draw, amount)` : probabilité qu'une grille rapporte au moins un montant ;
 - `side_law(setting, draw)` : probabilité et montant des gains qui ne dépendent pas des grilles, comme Numéro7 et les codes. Les deux chemins de calcul l'utilisent, avec la graine du moteur ;
 - `update_history(client, store)`, qui cherche, lit et contrôle ses tirages ;
 - `data_source`, `next_draws(after, count)`, qui donne la date et l'heure limite de prise de jeu à l'heure de Paris, et `redraw(history, rng)`, qui refait un historique au hasard selon la loi du jeu.
 
-Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indiquer si elle dépend de l'historique. Elle ne reçoit rien d'autre : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi. Le modèle ne reçoit jamais le tirage joué : c'est le jeu qui en déduit la probabilité des issues.
+Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Un modèle ne peut déclarer une loi que si ses grilles sont choisies indépendamment les unes des autres, d'une grille à l'autre comme d'un tirage à l'autre. Le contrôle du contrat compare les deux chemins de calcul pour le vérifier. Elle ne reçoit rien d'autre : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi. Le modèle ne reçoit jamais le tirage joué : c'est le jeu qui en déduit la probabilité des issues.
 
 Le contexte reçu par un modèle est une vue de l'historique coupée avant le tirage joué. Le tirage joué et les suivants n'y figurent pas, ni pour `tickets`, ni pour `ticket_law`.
 
@@ -74,7 +75,7 @@ La mise va de 10 à 10 000 €, ce qui demande deux règles pour le repère :
 - **Au moins 4 tirages.** Avec 3 grilles simples, plus d'un essai sur deux ne gagne rien et la médiane est nulle. Avec 4, elle vaut 2,20 €.
 - **Plusieurs grilles par tirage au-delà de 2 461,80 €**, car il faudrait plus de tirages que l'historique n'en compte. Le résultat n'en dépend presque pas : à 2 200 €, la part d'essais gagnants est de 0,75, 0,76 et 0,75 % avec 1, 2 et 5 grilles par tirage, et le gros gain de 1,05, 1,06 et 1,02 %.
 
-Le calcul du repère reste léger malgré le grand nombre de mises réelles, 358 pour les réglages jouables à 330 €. Un essai de `n` tirages est le début d'un essai plus long : un seul calcul à la plus grande mise donne donc le repère de toutes les mises inférieures. Mesuré à 330 € et 1 000 passages : environ 7 secondes sur un cœur. Un test à plus grosse mise refait le repère sur une longueur plus grande. Les tirages au sort sont produits par blocs de 150 tirages, chacun avec sa graine : les valeurs déjà connues restent donc exactement les mêmes. Au-delà de 2 461,80 €, il faut un calcul par nombre de grilles. Le cas le plus long, un test à 10 000 €, en demande trois, de 3 à 5 grilles par tirage. Le moteur y tire en une fois l'issue de toutes les grilles d'un tirage, parmi 2 002 au plus, ce qui garde un coût proportionnel au nombre de tirages : moins de 3 minutes en tout sur un cœur.
+Le calcul du repère reste léger malgré le grand nombre de mises réelles, 358 pour les réglages jouables à 330 €. Un essai de `n` tirages est le début d'un essai plus long : un seul calcul à la plus grande mise donne donc le repère de toutes les mises inférieures. Mesuré à 330 € et 1 000 passages : environ 7 secondes sur un cœur. Un test à plus grosse mise refait le repère sur une longueur plus grande. Les tirages au sort sont produits par blocs de 150 tirages, chacun avec sa graine : les valeurs déjà connues restent donc exactement les mêmes. Au-delà de 2 461,80 €, il faut un calcul par nombre de grilles. Le cas le plus long, une fourchette de 10 à 10 000 €, en demande cinq, de 1 à 5 grilles par tirage. Le moteur y tire en une fois l'issue de toutes les grilles d'un tirage, parmi 2 002 au plus, ce qui garde un coût proportionnel au nombre de tirages : 4 à 5 minutes en tout sur un cœur.
 
 Les réglages testés, eux, gardent leur nombre de grilles. Ceux qui demanderaient trop de tirages à grosse mise sont signalés comme injouables.
 
@@ -109,20 +110,22 @@ Essai de faisabilité avec 60 historiques refaits de 1 119 tirages, pour l'indic
 | Grille toujours identique | 93 % | 96 % |
 | Numéros limités à une plage | 90 % | 94 % |
 
-Les historiques refaits utilisent peu de passages, et leur dispersion contient donc un hasard d'essais qui n'est pas celui du test. La marge est corrigée en deux parts : `√(max(0, w² − t²/p) + t²/P)`, où `w` est la demi-largeur brute, `t` la demi-largeur à 95 % due au hasard d'un seul passage, `p` et `P` les nombres de passages des historiques refaits et du test. `t` vaut 1,96 fois l'écart type entre les 2 passages d'un même historique refait, calculé sur l'ensemble de ces historiques : il existe donc même quand le test n'a qu'un passage, et n'oblige pas à conserver le détail des passages. Pour un retour calculé exactement, `t` est nul et la marge ne dépend pas du nombre de passages.
+**Indicateurs calculés exactement.** Quand la loi des grilles est connue, le retour et le gros gain se calculent sans simulation, sur le vrai historique comme sur les historiques refaits. Pour le gros gain, le jeu donne la probabilité `p` qu'une grille atteigne le seuil à un tirage. Un essai l'atteint avec la probabilité `1 − ∏(1 − p)` sur toutes ses grilles, tous ses codes, tous ses jeux Numéro7 et tous ses tirages. C'est ce qui a fait choisir un seuil par grille, et non par tirage. Mesuré sur le vrai historique, au seuil de 1 000 € : à 10 €, le gros gain vaut 0,0032 % sans les codes et environ 0,004 % avec. Sa marge est de 4 % de sa valeur, sans les codes. Une simulation de 100 passages donnait une marge de plus de 8 fois la valeur. Le calcul prend 0,1 seconde pour les 60 historiques.
+
+**Indicateurs simulés.** Les historiques refaits n'utilisent que 2 passages, et leur dispersion contient donc un hasard d'essais qui n'est pas celui du test. La demi-largeur est corrigée en la multipliant par `√((max(0, s² − e²/p) + e²/P) / s²)`, où `s` est l'écart type entre les historiques refaits, `e` l'écart type entre les passages d'un même historique, `p` et `P` les nombres de passages des historiques refaits et du test. `e` est donc connu même quand le test n'a qu'un passage. Si `s` est nul, le facteur vaut 1 : tous les historiques donnent la même valeur, comme une médiane nulle sur 3 tirages. Pour un indicateur exact, `e` est nul et la marge ne dépend pas du nombre de passages.
 
 Essai avec des essais de 10 tirages :
 
 | Réglage | Marge à 1 passage | Marge à 40 passages | Fiabilité |
 |---------|------------------:|--------------------:|----------:|
-| Grilles aléatoires | 0,024 | 0,006 | 93 et 99 % |
-| Numéros limités à une plage | 0,026 | 0,014 | 95 et 95 % |
+| Grilles aléatoires | 0,024 | 0,006 | 93 et 97 % |
+| Numéros limités à une plage | 0,026 | 0,014 | 94 et 94 % |
 
 Sans cette correction, la marge ne diminuait pas quand on multipliait les essais, et elle était trop étroite avec un seul passage (83 et 87 %).
 
-**Événements rares.** Les historiques refaits peuvent ne contenir aucun gros gain, et la marge tomberait à zéro. Pour une part d'essais, elle vaut donc au moins `(2√(k + 1) + 1) / E`, où `k` est le nombre d'essais qui réussissent sur `E` : 3 essais quand aucun ne réussit.
+**Modèles sans loi connue.** Leur gros gain est simulé, et les historiques refaits peuvent n'en contenir aucun. Sa demi-largeur vaut donc au moins `(2√(k + 1) + 1) / E`, où `k` est le nombre d'essais qui réussissent sur `E` : 3 essais quand aucun ne réussit.
 
-**Grilles trop peu variées.** Une grille toujours identique ne donne que 1 119 couples grille-tirage, alors qu'il en faut environ 600 000 pour espérer 5 gains de 1 000 €. Son retour et son gros gain dépendent alors d'un coup de chance que l'historique ne permet pas de mesurer, d'où la mention « marge non fiable ». Le nombre de couples différents se compte dans les grilles jouées, ou se déduit de la loi : le nombre de tirages divisé par la probabilité de la grille la plus jouée. Les gains des codes et de Numéro7 ne comptent pas, car ils ne dépendent pas des grilles.
+**Grilles trop peu variées.** Une grille toujours identique ne donne que 1 119 couples grille-tirage, alors qu'il en faut environ 600 000 pour espérer 5 gains de 1 000 €. Son retour et son gros gain dépendent alors d'un coup de chance que l'historique ne permet pas de mesurer, d'où la mention « marge non fiable ». Le retour est jugé avec des gains de 1 000 €, quel que soit le seuil du test, et le gros gain avec le seuil du test. Quand la loi est connue, le nombre de couples possibles est le nombre de tirages divisé par la probabilité de la grille la plus jouée. Sinon, on compte les couples joués : s'ils sont presque tous différents, ce sont les essais qui manquent, et l'appli le dit. Les gains des codes et de Numéro7 ne comptent pas, car ils ne dépendent pas des grilles.
 
 **Modèles lents.** Les marges demandent 120 passages, bien plus qu'un test court. Elles sont donc calculées après les passages du test, et leur absence ne bloque rien : le réglage est consultable aussitôt, avec la mention « marge en attente » et sans rang. L'utilisateur peut s'en contenter, ou laisser le calcul se poursuivre. La durée estimée distingue les deux étapes.
 
@@ -130,7 +133,7 @@ Sans cette correction, la marge ne diminuait pas quand on multipliait les essais
 
 ### 8. Note, rangs et réglages battus
 
-La formule et les poids sont dans `settings-ranking`. Les notes sont calculées à l'affichage à partir des indicateurs enregistrés : changer d'objectif ne relance rien. Les résultats des quatre indicateurs sur chaque historique refait sont enregistrés ensemble : la marge de la note se calcule en notant chaque passage de ces historiques avec les poids choisis, ce qui conserve leurs variations communes. La correction en deux parts du point 7 s'applique ensuite à ces notes comme à un indicateur. Le repère y reste fixe.
+La formule et les poids sont dans `settings-ranking`. Les notes sont calculées à l'affichage à partir des indicateurs enregistrés : changer d'objectif ne relance rien. Les résultats des quatre indicateurs sur chaque historique refait sont enregistrés ensemble : la marge de la note se calcule en notant chaque passage de ces historiques avec les poids choisis, ce qui conserve leurs variations communes. La correction du point 7 pour les indicateurs simulés s'applique ensuite à ces notes. La marge de la note vaut au moins ce que donne, à elle seule, la marge du gros gain multipliée par son poids, pour qu'un gros gain jamais observé ne passe pas pour une certitude. Le repère y reste fixe.
 
 La marge combinée de deux réglages dépend de leur modèle :
 
@@ -139,7 +142,7 @@ La marge combinée de deux réglages dépend de leur modèle :
 
 Ces formules peuvent déclarer ex æquo deux réglages qu'une comparaison directe départagerait. Elles permettent en revanche de reclasser 20 000 réglages aussitôt qu'un poids change.
 
-Le repère est calculé une fois par version d'historique, mise réelle et seuil, avec au moins 1 000 passages et une graine propre. Il est donc commun à tous les tests. Son gros gain est calculé exactement, à partir de la probabilité d'atteindre le seuil à chaque tirage, somme sur les 2 002 issues possibles au plus de ses grilles. À 10 €, une simulation n'en verrait qu'une quarantaine de cas, soit une incertitude d'un tiers qui fausserait la note de tous les réglages.
+Le repère est calculé une fois par version d'historique, mise réelle et seuil, avec au moins 1 000 passages et une graine propre. Il est donc commun à tous les tests. Son retour et son gros gain sont calculés exactement, comme pour tout réglage du modèle aléatoire.
 
 La forme `v / (v + repère)` a été retenue parce qu'elle reste sous 100, ne dépend pas des réglages comparés et donne 50 au repère.
 
@@ -163,7 +166,7 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 | Historique refait | test, réglage, mise, numéro de l'historique, passage, grains | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
 | Repère | version de l'historique, nombre de grilles, seuil, longueur couverte, passages | les répartitions pour chaque nombre de tirages jusqu'à cette longueur, sous une forme compacte |
 
-Chaque clé comprend aussi une **version de calcul**, augmentée quand une correction du moteur, du jeu ou du modèle change les résultats. Un ancien repère ou une ancienne loi n'est alors plus réutilisé, et les anciens résultats passent « à actualiser ».
+Chaque clé comprend aussi une **version de calcul**, faite de trois numéros : moteur, jeu et modèle. Chacun augmente quand une correction change les résultats. Corriger un modèle ne périme que ses réglages, corriger le moteur ou le jeu périme tout. Le modèle aléatoire fait exception : il joue le repère, dont dépendent toutes les notes, et sa correction compte comme une correction du moteur. Pour réunir deux tests, seuls les numéros du moteur et du jeu doivent être identiques, et chaque réglage doit être à jour pour son propre modèle.
 
 Le repère garde les mêmes répartitions pour chaque nombre de tirages. Une fois complet, il est réduit à ses indicateurs.
 
@@ -171,15 +174,15 @@ Les répartitions s'additionnent sans perte, ce qui permet de reprendre n'import
 
 - le nombre d'essais par tranche de gain de 0,1 % de la mise réelle, jusqu'à 300 %, plus une tranche pour le reste, pour la médiane ;
 - le nombre d'essais dont les gains dépassent leur coût réel, pour « finir gagnant » ;
-- le nombre d'essais avec un tirage au moins égal au seuil, pour le gros gain ;
+- le nombre d'essais où une grille, un code ou un jeu Numéro7 atteint le seuil à lui seul, pour le gros gain des modèles sans loi connue ;
 - les totaux des gains et des mises ;
 - ce que le jeu déclare pour ses indicateurs propres, sous une forme qui s'additionne aussi.
 
 Les tranches sont enregistrées dans un seul bloc compressé par unité, puis par réglage une fois les unités réunies : quelques kilooctets, là où le détail des montants donnerait des milliers de lignes par réglage. La médiane est ainsi connue à 0,1 % de la mise près, de la même façon pour tous les réglages et pour le repère.
 
-Les deux compteurs sont nécessaires : le gain total d'un essai ne dit ni s'il vient d'un seul tirage, ni ce que l'essai a coûté quand le prix a changé.
+Les deux compteurs sont nécessaires : le gain total d'un essai ne dit ni s'il vient d'une seule grille, ni ce que l'essai a coûté quand le prix a changé.
 
-**Ordre.** Le repère d'abord s'il manque, sans laquelle aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
+**Ordre.** Le repère d'abord s'il manque, sans lequel aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
 
 Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat. Un processus transmet chaque grain dès qu'il est fini : si le processus est tué, le superviseur enregistre les grains déjà reçus.
 
@@ -220,6 +223,8 @@ Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilis
 
 ### 14. Prédictions
 
+Les grilles sont produites en arrière-plan, par le même mécanisme que les tests, avec la même limite de 5 minutes par appel et la possibilité d'arrêter. La demande prend le premier cœur libre, avant les unités du test en cours.
+
 Une prédiction n'est acceptée que jusqu'à l'heure limite de prise de jeu, 20 h 15 pour le Loto, à l'heure de Paris quel que soit le réglage de la machine. Le paquet `tzdata` fournit les fuseaux horaires là où le système n'en a pas, comme sous Windows.
 
 La graine d'une prédiction dérive du réglage, de la date du tirage, de la version de l'historique et de la version de calcul : la même demande redonne la même grille, sans doublon. Après une mise à jour, une nouvelle prédiction peut donc s'ajouter pour un tirage déjà prédit. Toutes sont gardées, mais le total n'en compte qu'une par réglage et par tirage, la dernière enregistrée avant l'heure limite. Si la FDJ corrige un tirage déjà vérifié, la vérification est refaite et signalée.
@@ -240,7 +245,7 @@ Le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mi
 - [Trois nouveaux tirages par semaine rendent les résultats « à actualiser » en permanence] → les résultats restent consultables, un tirage de plus sur 1 119 les change peu, et l'utilisateur choisit quand recalculer.
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
-- [Un modèle qui joue peu de grilles différentes dépend de gros gains trop rares pour être mesurés] → « marge non fiable » et pas de rang. Avec le seuil par défaut, le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 8 568 combinaisons, soit 9,6 millions de couples.
+- [Un modèle qui joue peu de grilles différentes dépend de gros gains trop rares pour être mesurés] → « marge non fiable » et pas de rang. Pour le retour, le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 8 568 combinaisons, soit 9,6 millions de couples.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée, pause et reprise.
 - [Les gains repris au hasard perdent le lien entre numéros populaires et petits gains] → effet limité à la marge, le résultat affiché vient toujours du vrai historique.
