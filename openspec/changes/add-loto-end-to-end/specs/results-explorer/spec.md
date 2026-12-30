@@ -30,11 +30,15 @@ Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre 
 - **THEN** son choix est conservé à la prochaine ouverture
 
 ### Requirement: Grand nombre de résultats
-Le tableau SHALL rester utilisable avec 700 000 résultats, l'ordre de grandeur de tous les réglages jouables à 330 € testés avec 50 mises.
+Le tableau SHALL rester utilisable avec 1 500 000 résultats, l'ordre de grandeur du plus grand test possible au Loto : tous les réglages avec 50 mises proches de 10 000 €.
 
 #### Scenario: Tri d'un très grand tableau
 - **WHEN** 700 000 résultats sont enregistrés et que l'utilisateur trie ou filtre une colonne, note comprise
 - **THEN** les lignes affichées sont à jour en moins de 3 secondes
+
+#### Scenario: Plus grand test possible
+- **WHEN** 1 500 000 résultats sont enregistrés et que l'utilisateur trie ou filtre une colonne, note comprise
+- **THEN** l'écran indique que le tri est en cours, et les lignes affichées sont à jour en moins de 10 secondes
 
 ### Requirement: Couverture des tests
 Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.

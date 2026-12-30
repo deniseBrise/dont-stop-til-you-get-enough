@@ -56,6 +56,7 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 #### Scenario: Calcul long
 - **WHEN** le calcul de cette chance est estimé à plus de 10 secondes
 - **THEN** il n'est pas lancé, et l'appli propose de le lancer en indiquant sa durée
+- **AND** en attendant, si la loi des grilles n'est pas connue, le retour moyen est celui du résultat testé, avec la mention « estimation »
 
 #### Scenario: Chiffres affichés
 - **WHEN** 3 tirages sont prédits avec un réglage à 3 € qui rend 0,56 € par euro joué
