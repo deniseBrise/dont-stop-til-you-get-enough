@@ -40,7 +40,7 @@
 - [ ] 5.2 Implémenter le calcul par issues et le retour exact ; vérifier sur l'historique réel 0,539 € et 0,562 € hors codes, 16,7 % de grilles gagnantes et 0,122 % de gros gain à 330 €
 - [ ] 5.3 Implémenter le calcul par grilles réelles ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire, Numéro7 et codes compris
 - [ ] 5.4 Implémenter les quatre indicateurs, les indicateurs propres à un jeu et le repère, calculé en une fois pour toutes les mises ; vérifier les cas limites de la spec `performance-indicators`, un repère identique dans deux tests et inchangé quand une mise plus grosse le prolonge, et les mises de 10 € et 10 000 €
-- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs la couverture d'au moins 90 % décrite dans la spec `performance-indicators`, la mention « marge non fiable » avec et sans loi déclarée, une marge non nulle quand aucun gros gain n'est observé, un gros gain identique à 1 et 100 passages pour le modèle aléatoire, et une marge qui diminue quand les passages sont multipliés par 10, sauf pour les indicateurs exacts ; s'arrêter pour en parler si elle n'est pas atteinte
+- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs la couverture d'au moins 90 % décrite dans la spec `performance-indicators`, la mention « marge non fiable » avec et sans loi déclarée, y compris quand une grille identique est jouée plus de 600 000 fois, une marge non nulle quand aucun gros gain n'est observé, un gros gain identique à 1 et 100 passages pour le modèle aléatoire, et une marge qui diminue quand les passages sont multipliés par 10, sauf pour les indicateurs exacts ; s'arrêter pour en parler si elle n'est pas atteinte
 - [ ] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
 - [ ] 5.7 Mesurer le test de référence décrit dans la spec `settings-evaluation`, repère et marges compris ; vérifier qu'il dure moins de 60 secondes sur 2 cœurs
 
@@ -53,7 +53,7 @@
 
 - [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants, le contrôle au premier test d'un modèle et les quatre indicateurs identiques avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'un essai au plus par cœur
-- [ ] 7.3 Implémenter la reprise après plantage ; vérifier que le résultat final est identique après avoir tué le processus, et après une pause au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, que l'ajout d'un tirage n'y change rien, que rien ne démarre seul après un redémarrage et qu'un test n'est pas repris si la version de calcul a changé
+- [ ] 7.3 Implémenter la reprise après plantage et le rejeu d'un test enregistré ; vérifier qu'un test rejoué sur une ancienne version de l'historique donne les mêmes résultats, que le résultat final est identique après avoir tué le processus, et après une pause au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, que l'ajout d'un tirage n'y change rien, que rien ne démarre seul après un redémarrage et qu'un test n'est pas repris si la version de calcul a changé
 - [ ] 7.4 Isoler les échecs et les modèles trop lents ; vérifier avec trois modèles fictifs, l'un en erreur, l'un bloqué et l'un qui fait planter son processus, que leur réglage est en échec sans être relancé, comme tous ceux qui partagent l'étape bloquée, que le modèle est abandonné après 3 blocages, que les autres calculs continuent, et qu'un modèle à 0,5 seconde par tirage n'est pas jugé bloqué à grosse mise
 - [ ] 7.5 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
 
@@ -64,7 +64,7 @@
 - [ ] 8.3 Créer la proposition de téléchargement ou de mise à jour et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part au démarrage ni au changement de jeu
 - [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, seuil de gros gain, résumé et durée ; vérifier dans un navigateur le comptage, dont les 15 formules de Numéro7, « Tout cocher » et le lancement, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
 - [ ] 8.5 Créer l'aide, sa recherche, les définitions affichées sur place et l'explication des façons de jouer non proposées ; vérifier que chaque terme du cadrage y est défini
-- [ ] 8.6 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise et l'arrêt
+- [ ] 8.6 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise, l'arrêt et le rejeu, avec son avertissement quand la version de calcul a changé
 
 ## 9. Interface : écrans Comparer et Prédire
 
@@ -72,7 +72,7 @@
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles et le réglage présent dans deux tests
 - [ ] 9.3 Vérifier l'écran Comparer avec 20 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur le tri, des filtres combinés, la conservation des colonnes choisies, et moins de 3 secondes pour trier ou filtrer 400 000 résultats fictifs
-- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants » et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
+- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
 - [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai et un calcul estimé à plus de 10 secondes
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf

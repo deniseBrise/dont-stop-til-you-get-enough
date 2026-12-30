@@ -133,7 +133,7 @@ Sans cette correction, la marge ne diminuait pas quand on multipliait les essais
 
 **Modèles sans loi connue.** Leur gros gain est simulé, et les historiques refaits peuvent n'en contenir aucun. Sa demi-largeur vaut donc au moins `(2√(k + 1) + 1) / E`, où `k` est le nombre d'essais qui réussissent sur `E` : 3 essais quand aucun ne réussit.
 
-**Grilles trop peu variées.** Une grille toujours identique ne donne que 1 119 couples grille-tirage, alors qu'il en faut environ 600 000 pour espérer 5 gains de 1 000 €. Son retour et son gros gain dépendent alors d'un coup de chance que l'historique ne permet pas de mesurer, d'où la mention « marge non fiable ». Le retour est jugé avec des gains de 1 000 €, quel que soit le seuil du test, et le gros gain avec le seuil du test. Quand la loi est connue, le nombre de couples possibles est le nombre de tirages divisé par la probabilité de la grille la plus jouée. Sinon, on compte les couples joués : s'ils sont presque tous différents, ce sont les essais qui manquent, et l'appli le dit. Les gains des codes et de Numéro7 ne comptent pas, car ils ne dépendent pas des grilles.
+**Grilles trop peu variées.** Une grille toujours identique ne donne que 1 119 couples grille-tirage, alors qu'il en faut environ 600 000 pour espérer 5 gains de 1 000 €. Son retour et son gros gain dépendent alors d'un coup de chance que l'historique ne permet pas de mesurer, d'où la mention « marge non fiable ». Le retour est jugé avec des gains de 1 000 €, quel que soit le seuil du test, et le gros gain avec le seuil du test. Quand la loi est connue, le nombre de couples possibles est le nombre de tirages divisé par la probabilité de la grille la plus jouée. Sinon, on estime le nombre de couples différents joués : s'ils sont presque tous différents, ce sont les essais qui manquent, et l'appli le dit. Les gains des codes et de Numéro7 ne comptent pas, car ils ne dépendent pas des grilles.
 
 **Modèles lents.** Les marges demandent 120 passages, bien plus qu'un test court. Elles sont donc calculées après les passages du test, et leur absence ne bloque rien : le réglage est consultable aussitôt, avec la mention « marge en attente » et sans rang. L'utilisateur peut s'en contenter, ou laisser le calcul se poursuivre. La durée estimée distingue les deux étapes.
 
@@ -185,7 +185,8 @@ Les répartitions s'additionnent sans perte, ce qui permet de reprendre n'import
 - le nombre d'essais par tranche de gain de 0,1 % de la mise réelle, jusqu'à 300 %, plus une tranche pour le reste, pour la médiane ;
 - le nombre d'essais dont les gains dépassent leur coût réel, pour « finir gagnant » ;
 - le nombre d'essais où une grille, un code ou un jeu Numéro7 atteint le seuil à lui seul, pour le gros gain des modèles sans loi connue ;
-- les totaux des gains et des mises ;
+- les totaux des gains et des mises, séparés entre les grilles, Numéro7 et les codes, car le retour affiché avec les prédictions ne porte que sur les grilles ;
+- pour les modèles sans loi connue, une estimation du nombre de couples grille-tirage différents (HyperLogLog, 4 Ko, erreur d'environ 2 %), qui se réunit elle aussi sans perte. Un simple compteur ne suffirait pas : une grille toujours identique, jouée 20 fois à chaque tirage, y compterait 22 380 couples au lieu de 1 119 ;
 - ce que le jeu déclare pour ses indicateurs propres, sous une forme qui s'additionne aussi.
 
 Les tranches sont enregistrées dans un seul bloc compressé par unité, puis par réglage une fois les unités réunies : quelques kilooctets, là où le détail des montants donnerait des milliers de lignes par réglage. La médiane est ainsi connue à 0,1 % de la mise près, de la même façon pour tous les réglages et pour le repère.

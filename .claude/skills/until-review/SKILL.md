@@ -35,7 +35,7 @@ commit**, et pas avant.
 
    | Classement | Quand | Suite |
    |------------|-------|-------|
-   | Déjà vu | Il a été écarté dans une passe précédente et n'apporte pas d'argument nouveau | Ne pas le compter |
+   | Déjà vu | Il a été classé rejeté, non prouvé ou à trancher dans une passe précédente, et n'apporte pas d'argument nouveau | Ne pas le compter |
    | Nit | La revue lui donne la gravité `nit`, ou il ne mène ni à un résultat faux, ni à une perte de données, ni à un blocage, ni à une contradiction, ni à un problème de sécurité ou de confidentialité | L'écarter sans l'étudier |
    | Rejeté | Le dépôt montre qu'il est faux ou déjà traité | Noter la raison |
    | Non prouvé | Aucune preuve n'a été obtenue | L'écarter |

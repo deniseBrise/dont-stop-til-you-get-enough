@@ -103,8 +103,13 @@ L'écran SHALL afficher en continu le nombre de réglages et de résultats à ca
 - **THEN** l'appli le signale et laisse l'utilisateur lancer le test
 
 ### Requirement: Suivi des tests
-L'écran SHALL lister les tests en attente, en cours, en pause, arrêtés et terminés, avec leur avancement et un accès à leurs résultats.
+L'écran SHALL lister les tests en attente, en cours, en pause, arrêtés et terminés, avec leur avancement, un accès à leurs résultats et une action pour les rejouer.
 
 #### Scenario: Test terminé
 - **WHEN** un test se termine
 - **THEN** il apparaît comme terminé avec un lien vers la comparaison de ses réglages
+
+#### Scenario: Rejouer un test
+- **WHEN** l'utilisateur choisit de rejouer un test enregistré
+- **THEN** l'écran affiche ses réglages, ses mises, ses passages, son seuil, sa version de l'historique et la durée estimée
+- **AND** un nouveau test démarre après confirmation, avec la même graine
