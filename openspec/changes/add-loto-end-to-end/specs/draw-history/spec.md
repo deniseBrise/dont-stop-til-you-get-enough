@@ -38,7 +38,7 @@ Le système SHALL accepter le fichier officiel de la FDJ choisi par l'utilisateu
 
 #### Scenario: Import d'un fichier officiel
 - **WHEN** l'utilisateur importe le fichier téléchargé depuis le site de la FDJ
-- **THEN** le résultat est identique à celui d'un téléchargement par l'appli
+- **THEN** le résultat est identique à celui d'un téléchargement par l'appli, sauf si un tirage déjà connu diffère à date égale : l'appli demande alors quelle valeur garder
 
 ### Requirement: Aucun tirage perdu
 Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier, sans jamais retirer un tirage connu sans l'accord de l'utilisateur.

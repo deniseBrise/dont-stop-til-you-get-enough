@@ -28,8 +28,10 @@ commit**, et pas avant.
 
 ## Une passe
 
-1. **Relire.** Appeler la skill `code-review` sur la cible entière, pas seulement
-   sur les dernières corrections : une correction peut casser autre chose.
+1. **Relire.** Appeler la skill `code-review` au niveau `high`, sauf si
+   l'utilisateur en demande un autre. Sans niveau, elle reprendrait le dernier
+   utilisé, peut-être trop superficiel. Relire la cible entière, pas seulement les
+   dernières corrections : une correction peut casser autre chose.
 2. **Trier.** Donner à chaque point le premier classement qui convient, de haut en
    bas :
 

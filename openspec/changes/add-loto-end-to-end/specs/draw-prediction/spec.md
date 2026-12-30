@@ -7,7 +7,7 @@ Applique un réglage testé aux prochains tirages, puis confronte ces prédictio
 ## ADDED Requirements
 
 ### Requirement: Prédire les prochains tirages
-Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 30 et valant 3 par défaut, avec leur date et le réglage choisi.
+Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 30 et valant 3 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles.
 
 #### Scenario: Trois tirages de Loto
 - **WHEN** l'utilisateur demande 3 tirages après celui du 28 décembre 2026
@@ -17,6 +17,11 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **WHEN** l'historique n'est pas à jour et que l'heure limite d'un tirage est passée
 - **THEN** l'appli le signale et propose de mettre à jour l'historique avant de prédire
 - **AND** si l'utilisateur continue sans mise à jour, seuls les tirages à venir sont prédits
+
+#### Scenario: Fin des règles connues
+- **WHEN** l'utilisateur demande 3 tirages le 1er octobre 2027, alors que la nouvelle formule du Loto commence le 4
+- **THEN** seul celui du 2 octobre est prédit, et l'appli en donne la raison
+- **AND** le coût, le retour attendu et la chance de finir gagnant portent sur ce seul tirage
 
 #### Scenario: Modèle lent ou bloqué
 - **WHEN** le modèle met du temps à produire les grilles
