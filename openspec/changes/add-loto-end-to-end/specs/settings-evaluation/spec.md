@@ -70,7 +70,7 @@ Le système SHALL écarter une combinaison seulement si elle est interdite par l
 - **THEN** l'appli affiche leur nombre pour chacune des trois raisons avant le lancement
 
 ### Requirement: Repère toujours calculé
-Le système SHALL calculer le repère à la mise réelle de chaque réglage, avec au moins 1 000 passages quel que soit le nombre choisi pour le test, et sans demander à l'utilisateur de le cocher.
+Le système SHALL calculer le repère à la mise demandée et à la mise réelle de chaque réglage, avec au moins 1 000 passages quel que soit le nombre choisi pour le test, et sans demander à l'utilisateur de le cocher.
 
 #### Scenario: Repère non coché
 - **WHEN** l'utilisateur lance un test sans cocher la grille simple sans option
@@ -85,7 +85,7 @@ Le système SHALL calculer le repère à la mise réelle de chaque réglage, ave
 - **THEN** il joue plusieurs grilles simples par tirage, le plus petit nombre qui convienne
 
 #### Scenario: Repère commun aux tests
-- **WHEN** deux tests utilisent la même version de l'historique, la même mise réelle et le même seuil de gros gain
+- **WHEN** deux tests utilisent la même version de l'historique, la même version de calcul, la même mise réelle et le même seuil de gros gain
 - **THEN** ils utilisent exactement les mêmes valeurs de repère
 
 ### Requirement: Retour exact quand il est calculable
@@ -113,7 +113,7 @@ Le système SHALL terminer le test de référence du Loto en moins de 60 seconde
 - **THEN** le test se termine en moins de 60 secondes, sans repère calculé auparavant
 
 ### Requirement: Test rejouable
-Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, son seuil de gros gain, sa graine, la version de l'historique et celle de l'appli.
+Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, son seuil de gros gain, sa graine, la version de l'historique, celle du calcul et celle de l'appli.
 
 #### Scenario: Relance à l'identique
 - **WHEN** l'utilisateur rejoue un test enregistré avec la même version de l'appli

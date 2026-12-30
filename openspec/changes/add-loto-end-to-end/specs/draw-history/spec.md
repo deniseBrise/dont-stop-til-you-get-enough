@@ -42,6 +42,10 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 - **THEN** les tirages plus récents sont conservés, et seules les dates encore inconnues sont ajoutées
 - **AND** en cas de différence sur un tirage connu, la valeur connue est gardée
 
+#### Scenario: Fichier d'une autre période de règles
+- **WHEN** l'utilisateur importe un fichier de tirages antérieurs à la première date retenue par le jeu, le 6 novembre 2019 pour le Loto
+- **THEN** ces tirages sont ignorés et l'appli l'indique
+
 #### Scenario: Fichier d'une période suivante
 - **WHEN** la FDJ publie les nouveaux tirages dans un fichier qui commence après ceux déjà connus
 - **THEN** ils s'ajoutent à l'historique
@@ -52,9 +56,13 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 - **THEN** l'appli montre la différence et demande s'il faut le garder ou suivre le fichier
 
 #### Scenario: Tirage corrigé par la FDJ
-- **WHEN** un fichier au moins aussi récent que l'historique donne un résultat différent pour un tirage déjà connu
+- **WHEN** un fichier que l'appli vient de télécharger, ou un fichier importé plus récent que l'historique, donne un résultat différent pour un tirage déjà connu
 - **THEN** il est accepté comme une nouvelle version et l'appli signale les tirages modifiés
 - **AND** les résultats calculés sur l'ancienne version passent « à actualiser »
+
+#### Scenario: Fichier importé de même date
+- **WHEN** un fichier importé s'arrête au même tirage que l'historique mais diffère sur un tirage connu
+- **THEN** l'appli montre la différence et demande quelle valeur garder
 
 ### Requirement: Contrôle des tirages
 Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide et unique, numéros dans les bornes et sans doublon, gains présents pour chaque rang. Un fichier non conforme MUST être refusé en entier.

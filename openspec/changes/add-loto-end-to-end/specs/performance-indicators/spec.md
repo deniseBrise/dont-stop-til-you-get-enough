@@ -62,12 +62,13 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **THEN** sa marge est assez large pour ne pas la distinguer du hasard
 
 ### Requirement: Marge non fiable
-Quand la loi des grilles d'un modèle n'est pas connue et que moins de 5 historiques refaits sur 60 contiennent un gros gain, le système SHALL afficher « marge non fiable » pour le retour et le gros gain, et classer le réglage « incertain ».
+Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle qui joue peu de grilles différentes : une même grille y a plus d'une chance sur 1 000 d'être jouée ou, si sa loi n'est pas connue, moins de 5 historiques refaits sur 60 contiennent un gros gain.
 
 #### Scenario: Grille toujours identique
-- **WHEN** un modèle joue toujours la même grille simple
+- **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi
 - **THEN** l'appli indique que les gros gains sont trop rares pour mesurer ces deux indicateurs
 - **AND** « finir gagnant » et la part récupérée gardent leur marge
+- **AND** le réglage ne reçoit pas de rang
 
 ### Requirement: Marge en attente
 Le système SHALL rendre les indicateurs d'un réglage consultables avant que leurs marges soient calculées, avec la mention « marge en attente ». Un réglage sans marge MUST NOT recevoir de rang ni être signalé comme battu.

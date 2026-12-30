@@ -38,7 +38,7 @@ L'écran SHALL afficher par défaut tous les réglages, signaler les réglages b
 - **THEN** l'appli indique combien sont masqués et permet de les réafficher
 
 ### Requirement: Comparaison par mise
-Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en afficher une seule ou toutes, et MUST NOT signaler un réglage comme battu par un réglage joué avec une autre mise.
+Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en afficher une seule ou toutes, avec un classement par mise.
 
 #### Scenario: Effet de la mise
 - **WHEN** l'utilisateur sélectionne un réglage testé avec plusieurs mises
@@ -64,7 +64,7 @@ L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont
 
 #### Scenario: Réglage présent dans deux tests
 - **WHEN** les deux tests contiennent le même réglage à la même mise
-- **THEN** il n'apparaît qu'une fois, avec son résultat le plus récent dont la marge est calculée
+- **THEN** il n'apparaît qu'une fois, avec son résultat le plus récent dont la marge est calculée ou, à défaut, avec le plus récent
 
 #### Scenario: Tests incompatibles
 - **WHEN** le nombre de passages, le seuil de gros gain, la version de l'historique ou celle du calcul diffère

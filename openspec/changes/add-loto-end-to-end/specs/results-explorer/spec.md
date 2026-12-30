@@ -48,6 +48,10 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 - **WHEN** un test a été arrêté avant le calcul des marges d'un réglage
 - **THEN** ce réglage compte comme manquant, car il ne peut pas être classé
 
+#### Scenario: Marge impossible à calculer
+- **WHEN** le calcul des marges d'un réglage a échoué
+- **THEN** ce réglage est compté à part, « en échec », et n'est pas repris par « Calculer les manquants »
+
 #### Scenario: Conditions différentes
 - **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages ou un autre seuil que ceux choisis dans cette vue
 - **THEN** il compte comme manquant, car ses résultats ne pourraient pas être réunis avec les autres dans l'écran Comparer
@@ -66,5 +70,5 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 - **THEN** l'appli annonce 7 608 réglages, dont 11 à actualiser
 
 #### Scenario: Rien à calculer
-- **WHEN** tous les réglages jouables ont été testés sur la dernière version de l'historique
+- **WHEN** tous les réglages jouables ont été testés sur la dernière version de l'historique et avec la version de calcul actuelle
 - **THEN** l'écran l'indique et n'affiche pas l'action

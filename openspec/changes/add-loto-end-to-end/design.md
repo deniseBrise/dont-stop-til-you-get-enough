@@ -74,7 +74,7 @@ La mise va de 10 à 10 000 €, ce qui demande deux règles pour le repère :
 - **Au moins 4 tirages.** Avec 3 grilles simples, plus d'un essai sur deux ne gagne rien et la médiane est nulle. Avec 4, elle vaut 2,20 €.
 - **Plusieurs grilles par tirage au-delà de 2 461,80 €**, car il faudrait plus de tirages que l'historique n'en compte. Le résultat n'en dépend presque pas : à 2 200 €, la part d'essais gagnants est de 0,75, 0,76 et 0,75 % avec 1, 2 et 5 grilles par tirage, et le gros gain de 1,05, 1,06 et 1,02 %.
 
-Le calcul du repère reste léger malgré le grand nombre de mises réelles, 358 pour les réglages jouables à 330 €. Un essai de `n` tirages est le début d'un essai plus long : un seul calcul à la plus grande mise donne donc le repère de toutes les mises inférieures. Mesuré à 330 € et 1 000 passages : environ 7 secondes sur un cœur. Un test à plus grosse mise prolonge le repère existant. Les tirages au sort sont produits par blocs de 150 tirages, chacun avec sa graine : la partie déjà calculée garde donc exactement les mêmes valeurs. Au-delà de 2 461,80 €, un calcul par nombre de grilles suffit, soit 4 de plus jusqu'à 10 000 €.
+Le calcul du repère reste léger malgré le grand nombre de mises réelles, 358 pour les réglages jouables à 330 €. Un essai de `n` tirages est le début d'un essai plus long : un seul calcul à la plus grande mise donne donc le repère de toutes les mises inférieures. Mesuré à 330 € et 1 000 passages : environ 7 secondes sur un cœur. Un test à plus grosse mise refait le repère sur une longueur plus grande. Les tirages au sort sont produits par blocs de 150 tirages, chacun avec sa graine : les valeurs déjà connues restent donc exactement les mêmes. Au-delà de 2 461,80 €, il faut un calcul par nombre de grilles. Le cas le plus long, un test à 10 000 €, en demande trois, de 3 à 5 grilles par tirage. Le moteur y tire en une fois l'issue de toutes les grilles d'un tirage, parmi 2 002 au plus, ce qui garde un coût proportionnel au nombre de tirages : moins de 3 minutes en tout sur un cœur.
 
 Les réglages testés, eux, gardent leur nombre de grilles. Ceux qui demanderaient trop de tirages à grosse mise sont signalés comme injouables.
 
@@ -135,7 +135,7 @@ La marge combinée de deux réglages dépend de leur modèle :
 
 Ces formules peuvent déclarer ex æquo deux réglages qu'une comparaison directe départagerait. Elles permettent en revanche de reclasser 20 000 réglages aussitôt qu'un poids change.
 
-Le repère est calculé une fois par version d'historique, mise réelle et seuil, avec au moins 1 000 passages et une graine propre. Il est donc commun à tous les tests.
+Le repère est calculé une fois par version d'historique, mise réelle et seuil, avec au moins 1 000 passages et une graine propre. Il est donc commun à tous les tests. Tant qu'il ne joue qu'une grille par tirage, son gros gain est calculé exactement, à partir de la probabilité d'atteindre le seuil à chaque tirage. À 10 €, une simulation n'en verrait qu'environ 36 cas, soit une incertitude d'un tiers qui fausserait la note de tous les réglages.
 
 La forme `v / (v + repère)` a été retenue parce qu'elle reste sous 100, ne dépend pas des réglages comparés et donne 50 au repère.
 
@@ -157,11 +157,11 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 | Loi des grilles | modèle et ses paramètres, forme de grille, et si elle en dépend : historique et tirage | la loi déclarée par le modèle |
 | Test | test, réglage, mise, grains | les répartitions décrites ci-dessous |
 | Historique refait | test, réglage, mise, numéro de l'historique, passage, grains | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
-| Repère | version de l'historique, nombre de grilles, seuil, longueur couverte | la valeur de chaque indicateur et le nombre d'essais au-dessus de la mise et du seuil, pour chaque nombre de tirages jusqu'à cette longueur |
+| Repère | version de l'historique, nombre de grilles, seuil, longueur couverte, passages | les répartitions pour chaque nombre de tirages jusqu'à cette longueur, sous une forme compacte |
 
 Chaque clé comprend aussi une **version de calcul**, augmentée quand une correction du moteur, du jeu ou du modèle change les résultats. Un ancien repère ou une ancienne loi n'est alors plus réutilisé, et les anciens résultats passent « à actualiser ».
 
-Le repère n'est enregistré qu'une fois complet, car ses répartitions détaillées pèseraient des millions de lignes. Interrompu, il est recommencé : il ne dure que quelques secondes, moins d'une minute dans le pire des cas.
+Le détail des gains du repère pèserait des millions de lignes. Pour sa médiane, on ne garde que le nombre d'essais par tranche de 0,1 % de la mise, jusqu'à 300 %, dans un seul bloc binaire. Ces blocs s'additionnent, ce qui permet de reprendre un repère interrompu. Une fois complet, il est réduit à ses indicateurs.
 
 Les répartitions du test et des historiques refaits s'additionnent sans perte :
 
@@ -173,12 +173,12 @@ Les répartitions du test et des historiques refaits s'additionnent sans perte :
 
 Les deux compteurs sont nécessaires : le gain total d'un essai ne dit ni s'il vient d'un seul tirage, ni ce que l'essai a coûté quand le prix a changé.
 
-**Ordre.** La partie manquante du repère d'abord, sans laquelle aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
+**Ordre.** Le repère d'abord s'il manque, sans laquelle aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
 
 Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat. Un processus transmet chaque grain dès qu'il est fini : si le processus est tué, le superviseur enregistre les grains déjà reçus.
 
 - **Pause et arrêt** : plus aucune unité n'est distribuée, et celles en cours s'arrêtent après leur grain. Les grains faits sont enregistrés comme une unité plus courte. Un processus encore occupé après 3 secondes est tué et remplacé, pour tenir les 5 secondes de la spec. Seul son grain en cours est perdu, et les autres processus ne sont pas touchés.
-- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes fait tuer son processus et marque « en échec » tous les réglages qui dépendent de cet appel : un seul pour une grille, tous ceux qui partagent la loi pour une loi. Rien n'est relancé. Si l'échec survient pendant les marges, les résultats déjà calculés sont gardés. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise.
+- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes fait tuer son processus et marque « en échec » tous les réglages qui dépendent de cet appel : un seul pour une grille, tous ceux qui partagent la loi pour une loi. Rien n'est relancé, et après 3 blocages d'un même modèle dans un test, ses réglages restants échouent sans être essayés. Si l'échec survient pendant les marges, les résultats déjà calculés sont gardés. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise.
 - **Reprise** : les grains absents de la base sont calculés, et eux seuls.
 - **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant une section Paramètres.
 - **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise et grain, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits et le repère partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
@@ -204,13 +204,13 @@ La mise à jour lit la page officielle des historiques et y cherche le lien du f
 Aucun calcul n'est lancé pour estimer une durée. L'estimation compte séparément :
 
 - les appels au modèle, au temps unitaire du modèle ;
-- les passages calculés par le moteur, dont la partie manquante du repère, au temps unitaire du moteur.
+- les passages calculés par le moteur, dont le repère s'il manque, au temps unitaire du moteur.
 
 Ces temps sont ceux des tests précédents sur la machine, sinon l'ordre de grandeur `cost_hint()` déclaré par le modèle et une valeur par défaut pour le moteur, présentés comme approximatifs. L'estimation s'affine dès les premières unités d'un test lancé.
 
 ### 13. Toutes les données et couverture
 
-Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilise AG Grid Community, dont les filtres de base suffisent. La couverture compare les réglages jouables, énumérés par le jeu, aux réglages présents en base pour la mise, le nombre exact de passages, le seuil de gros gain et la dernière version de l'historique. Ce sont les mêmes conditions que pour réunir des tests dans l'écran Comparer. Un résultat obtenu sur une version plus ancienne est « à actualiser », que la nouvelle ajoute des tirages ou en corrige. « Calculer les manquants » prépare un test avec la liste exacte des réglages concernés, car ils ne forment en général pas un croisement complet de cases. L'écran Tester affiche alors cette liste en résumé au lieu des cases, et demande la même confirmation.
+Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilise AG Grid Community. Ses filtres gratuits conviennent aux nombres, mais le filtre par liste de valeurs appartient à l'édition payante. Les filtres des paramètres sont donc des cases à cocher de l'appli, au-dessus du tableau, qui filtrent les données avant l'affichage. La couverture compare les réglages jouables, énumérés par le jeu, aux réglages présents en base pour la mise, le nombre exact de passages, le seuil de gros gain, la dernière version de l'historique et la version de calcul actuelle. Ce sont les mêmes conditions que pour réunir des tests dans l'écran Comparer. Un résultat obtenu sur une version plus ancienne est « à actualiser », que la nouvelle ajoute des tirages ou en corrige. « Calculer les manquants » prépare un test avec la liste exacte des réglages concernés, car ils ne forment en général pas un croisement complet de cases. L'écran Tester affiche alors cette liste en résumé au lieu des cases, et demande la même confirmation.
 
 ### 14. Prédictions
 
@@ -234,7 +234,7 @@ Le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mi
 - [Trois nouveaux tirages par semaine rendent les résultats « à actualiser » en permanence] → les résultats restent consultables, un tirage de plus sur 1 119 les change peu, et l'utilisateur choisit quand recalculer.
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
-- [Pour une grille toujours identique, un gros gain est trop rare pour apparaître dans 60 historiques refaits] → « marge non fiable » pour le retour et le gros gain, réglage « incertain ». Le modèle aléatoire n'est pas concerné, car la loi de ses grilles est connue.
+- [Pour une grille toujours identique, un gros gain est trop rare pour apparaître dans 60 historiques refaits] → « marge non fiable » pour le retour et le gros gain, et pas de rang. Le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 8 568 combinaisons.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée, pause et reprise.
 - [Les gains repris au hasard perdent le lien entre numéros populaires et petits gains] → effet limité à la marge, le résultat affiché vient toujours du vrai historique.

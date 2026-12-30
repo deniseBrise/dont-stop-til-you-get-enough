@@ -26,12 +26,16 @@ La note SHALL prendre en compte tous les indicateurs calculés pour le réglage,
 - **THEN** l'indicateur garde 5 % de la note et les autres poids sont ajustés pour totaliser 100 %
 
 ### Requirement: Indicateur trop rare
-Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de la note « finir gagnant » ou le gros gain si moins de 20 essais du repère y parviennent à cette mise. Cette règle vaut pour tous les réglages joués à cette mise et MUST NOT dépendre des réglages affichés.
+Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de la note un indicateur que le repère, joué à cette mise, atteint en moyenne moins d'une fois sur 100 000 essais. Cette règle vaut pour tous les réglages joués à cette mise et MUST NOT dépendre des réglages affichés.
 
 #### Scenario: Seuil démesuré
-- **WHEN** le seuil de gros gain est de 5 000 000 € et que 3 essais du repère l'atteignent
+- **WHEN** le seuil de gros gain est de 5 000 000 € et que le repère l'atteint 3 fois sur 1 000 000
 - **THEN** le gros gain est retiré de la note, avec une mention visible, et les autres poids sont ajustés pour totaliser 100 %
 - **AND** l'appli propose de baisser le seuil ou d'augmenter la mise
+
+#### Scenario: Seuil par défaut à la plus petite mise
+- **WHEN** la mise est de 10 € et le seuil de 1 000 €
+- **THEN** le gros gain est conservé dans la note
 
 #### Scenario: Indicateur propre jamais atteint
 - **WHEN** un indicateur propre à un jeu vaut zéro pour le repère à la mise demandée
@@ -40,10 +44,6 @@ Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de l
 #### Scenario: Ajout d'un réglage moins coûteux
 - **WHEN** un réglage dont la mise réelle est plus basse est ajouté à la comparaison
 - **THEN** les indicateurs pris en compte et les notes déjà affichées ne changent pas
-
-#### Scenario: Indicateurs différents selon la mise
-- **WHEN** plusieurs mises sont affichées ensemble et que le gros gain n'est retenu que pour certaines
-- **THEN** les réglages sont classés mise par mise, sans rang commun, et l'appli dit pourquoi
 
 ### Requirement: Objectifs
 Le système SHALL proposer trois objectifs, qui fixent les poids des indicateurs, et permettre de modifier ces poids puis d'y revenir.
@@ -92,6 +92,17 @@ La marge combinée de deux réglages SHALL être la racine carrée de la somme d
 - **WHEN** un réglage joue les numéros 1 à 31 et l'autre 32 à 49, chacun avec une marge de 0,6
 - **THEN** leur marge combinée est 1,2
 
+### Requirement: Réglages classés
+Le système SHALL classer séparément les réglages de chaque mise demandée. Seuls ceux dont les marges sont calculées et fiables reçoivent un rang et comptent dans le rang ou la mention « battu » des autres.
+
+#### Scenario: Grille chanceuse non fiable
+- **WHEN** un réglage à « marge non fiable » a la meilleure note
+- **THEN** il est affiché sans rang et le meilleur réglage fiable est 1er
+
+#### Scenario: Plusieurs mises
+- **WHEN** des réglages à 110, 220 et 330 € sont affichés ensemble
+- **THEN** chaque mise a son propre classement
+
 ### Requirement: Rangs et égalités
 Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Il MUST NOT être meilleur que celui d'un réglage mieux noté. Les réglages de même rang sont « ex æquo ».
 
@@ -117,6 +128,10 @@ Tant que des réglages affichés attendent leur marge, le système SHALL présen
 #### Scenario: Test arrêté avant les marges
 - **WHEN** 5 réglages sur 8 ont leur marge et que le test est arrêté
 - **THEN** le classement porte la mention « provisoire, 3 réglages non classés »
+
+#### Scenario: Marge impossible à calculer
+- **WHEN** le test est terminé et que la marge d'un réglage n'a pas pu être calculée
+- **THEN** le classement n'est pas provisoire, et l'appli indique qu'un réglage n'a pas pu être classé
 
 ### Requirement: Réglage incertain
 Le système SHALL afficher « incertain » à la place du rang quand la marge d'un réglage laisse possibles plus de 40 % des places, et au moins 3 places.

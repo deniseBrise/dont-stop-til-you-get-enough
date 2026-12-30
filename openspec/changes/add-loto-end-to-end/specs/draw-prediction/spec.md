@@ -50,7 +50,7 @@ Quand une option attribue ses numéros au hasard au moment de jouer, le système
 - **THEN** l'appli indique que son numéro est attribué par la FDJ et ne peut pas être prédit
 
 ### Requirement: Enregistrement systématique
-Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, sa graine et la dernière date connue de l'historique. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
+Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, sa graine, la version de l'historique et sa dernière date. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
 
 #### Scenario: Prédiction produite
 - **WHEN** l'utilisateur demande 3 tirages

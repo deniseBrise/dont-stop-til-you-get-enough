@@ -71,6 +71,10 @@ Le système SHALL interrompre un réglage dont le modèle met plus de 5 minutes 
 - **WHEN** le modèle se bloque sur une étape commune à 180 réglages
 - **THEN** les 180 réglages sont marqués « en échec » aussitôt, sans attendre 5 minutes pour chacun
 
+#### Scenario: Modèle bloqué à répétition
+- **WHEN** le même modèle s'est bloqué 3 fois dans un test
+- **THEN** ses réglages restants sont marqués « en échec » sans être essayés, et l'appli l'indique
+
 ### Requirement: Échec isolé
 Si un réglage échoue, le système SHALL poursuivre les autres et afficher la cause de l'échec.
 
