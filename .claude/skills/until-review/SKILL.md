@@ -104,5 +104,7 @@ corrigés, à trancher et écartés, par classement. Lister ensuite les rejets e
 points non prouvés qui méritent d'être connus. Ne pas détailler les nits ni les
 points hors sujet. Finir par les questions encore sans réponse.
 
-Fusionner dans `master` seulement si l'utilisateur l'a demandé et qu'aucune
-question ne reste sans réponse.
+Fusionner dans `master` seulement si l'utilisateur l'a demandé, si la dernière
+passe n'a donné lieu à aucun commit et si aucune question ne reste sans réponse.
+Un commit fait après cette passe, même pour appliquer une réponse, doit d'abord
+être relu.

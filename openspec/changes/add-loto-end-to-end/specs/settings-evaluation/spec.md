@@ -77,7 +77,7 @@ Le nombre de tirages d'un essai SHALL être fixé avec le prix le plus élevé d
 - **AND** le réglage ne porte pas la mention « mise différente », car l'écart à la mise demandée se mesure au prix le plus élevé
 
 ### Requirement: Réglages injouables
-Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Il SHALL en donner le nombre et la raison.
+Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Il SHALL en donner le nombre et la raison. Un croisement de cases que le jeu ne définit pas comme un réglage n'est pas une combinaison : il n'est ni testé, ni compté comme injouable.
 
 #### Scenario: Combinaisons retirées
 - **WHEN** des combinaisons cochées ne peuvent pas être jouées

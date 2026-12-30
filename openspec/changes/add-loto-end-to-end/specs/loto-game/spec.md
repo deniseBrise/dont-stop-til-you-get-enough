@@ -29,7 +29,7 @@ Le système SHALL accepter les grilles multiples admises par le règlement, et l
 - **THEN** le gain est la somme de 2 combinaisons à 4 bons numéros et de 4 combinaisons à 3 bons numéros
 
 ### Requirement: Option Grilles multiples
-Le système SHALL proposer une option « Grilles multiples » à trois valeurs. « Non » joue des grilles simples. « Oui » joue des grilles multiples, puis des grilles simples en complément avec l'argent qui reste. « Uniquement » joue des grilles multiples sans complément. Une grille de 5 numéros et 1 numéro Chance est une grille simple, jamais une grille multiple.
+Le système SHALL proposer une option « Grilles multiples » à trois valeurs. « Non » joue des grilles simples. « Oui » joue des grilles multiples, puis des grilles simples en complément avec l'argent qui reste. « Uniquement » joue des grilles multiples sans complément. Une grille de 5 numéros et 1 numéro Chance est une grille simple, jamais une grille multiple : avec « Oui » ou « Uniquement », ce croisement n'est pas un réglage.
 
 #### Scenario: Complément avec options
 - **WHEN** un réglage « Oui » comprend le 2nd tirage et un jeu Numéro7
