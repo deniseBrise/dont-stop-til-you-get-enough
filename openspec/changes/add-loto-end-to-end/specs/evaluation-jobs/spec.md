@@ -21,11 +21,12 @@ Le système MUST NOT lancer de test sans une action de l'utilisateur, y compris 
 - **THEN** aucun calcul n'est lancé
 
 ### Requirement: Progression et résultats partiels
-Le système SHALL afficher l'avancement de chaque test et rendre consultables les réglages terminés avant la fin du test.
+Le système SHALL calculer d'abord tous les réglages d'un test, puis leurs marges, afficher l'avancement des deux étapes et rendre chaque résultat consultable dès qu'il est calculé.
 
 #### Scenario: Test à moitié fait
-- **WHEN** 5 réglages sur 8 sont terminés
-- **THEN** l'appli affiche « 5 réglages sur 8 » et ces 5 résultats sont comparables
+- **WHEN** les 8 réglages d'un test sont calculés et que 5 ont leurs marges
+- **THEN** l'appli affiche « 8 réglages calculés sur 8, 5 marges sur 8 »
+- **AND** les 8 résultats sont consultables et les 5 premiers classés
 
 ### Requirement: File d'attente
 Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre.
@@ -35,12 +36,12 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 - **THEN** le second est affiché « en attente » puis démarre à la fin du premier
 
 ### Requirement: Pause, reprise et arrêt
-Le système SHALL permettre de mettre un test en pause, de le reprendre et de l'arrêter, en gardant les réglages terminés.
+Le système SHALL permettre de mettre un test en pause, de le reprendre et de l'arrêter, en gardant les réglages déjà calculés. La pause et l'arrêt MUST prendre effet en moins de 5 secondes, quel que soit le modèle.
 
 #### Scenario: Arrêt
 - **WHEN** l'utilisateur arrête un test
-- **THEN** le calcul s'interrompt en moins de 5 secondes, quel que soit le modèle
-- **AND** les réglages terminés restent consultables et le test est marqué « arrêté »
+- **THEN** plus aucun cœur ne travaille pour ce test après 5 secondes
+- **AND** les réglages calculés restent consultables et le test est marqué « arrêté »
 
 #### Scenario: Pause avec un modèle lent
 - **WHEN** l'utilisateur met en pause puis reprend un test dont un seul passage dure 20 minutes

@@ -35,11 +35,20 @@ Le système SHALL accepter le fichier officiel de la FDJ choisi par l'utilisateu
 - **THEN** le résultat est identique à celui d'un téléchargement par l'appli
 
 ### Requirement: Aucun tirage perdu
-Le système MUST NOT remplacer un historique par un fichier où il manque des tirages déjà connus.
+Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier, sans jamais retirer un tirage connu sans l'accord de l'utilisateur.
 
 #### Scenario: Fichier plus ancien
 - **WHEN** l'utilisateur importe un fichier qui s'arrête avant le dernier tirage connu
-- **THEN** l'historique est conservé tel quel et l'appli indique les dates manquantes dans le fichier
+- **THEN** les tirages plus récents sont conservés et l'appli indique que le fichier n'apporte rien de nouveau
+
+#### Scenario: Fichier d'une période suivante
+- **WHEN** la FDJ publie les nouveaux tirages dans un fichier qui commence après ceux déjà connus
+- **THEN** ils s'ajoutent à l'historique
+- **AND** l'appli signale les dates de tirage manquantes entre les deux, s'il y en a
+
+#### Scenario: Tirage disparu
+- **WHEN** un tirage connu est absent d'un fichier qui couvre sa date
+- **THEN** l'appli montre la différence et demande s'il faut le garder ou suivre le fichier
 
 #### Scenario: Tirage corrigé par la FDJ
 - **WHEN** un nouveau fichier donne un résultat différent pour un tirage déjà connu

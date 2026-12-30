@@ -31,11 +31,12 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 #### Scenario: Chance de finir gagnant
 - **WHEN** l'utilisateur demande une prédiction pour N tirages
 - **THEN** cette chance est calculée pour des essais de N tirages sur tout l'historique, et non reprise du test
+- **AND** elle est affichée avec sa marge, ou la mention « marge en attente »
 - **AND** les grilles s'affichent sans attendre la fin de ce calcul
 
 #### Scenario: Chiffres affichés
 - **WHEN** 3 tirages sont prédits avec un réglage à 3 € qui rend 0,56 € par euro joué
-- **THEN** l'appli affiche 9 € à miser et environ 5 € de retour moyen
+- **THEN** l'appli affiche 9 € à miser et environ 5 € de retour moyen, avec sa marge
 
 ### Requirement: Éléments non prédictibles
 Quand une option attribue ses numéros au hasard au moment de jouer, le système SHALL le dire au lieu de proposer des numéros.

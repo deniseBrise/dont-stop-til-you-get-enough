@@ -33,6 +33,10 @@ Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de l
 - **THEN** le gros gain est retiré de la note, avec une mention visible, et les autres poids sont ajustés pour totaliser 100 %
 - **AND** l'appli propose de baisser le seuil ou d'augmenter la mise
 
+#### Scenario: Indicateur propre jamais atteint
+- **WHEN** un indicateur propre à un jeu vaut zéro pour le repère à la mise demandée
+- **THEN** il est retiré de la note de la même façon
+
 #### Scenario: Ajout d'un réglage moins coûteux
 - **WHEN** un réglage dont la mise réelle est plus basse est ajouté à la comparaison
 - **THEN** les indicateurs pris en compte et les notes déjà affichées ne changent pas
@@ -111,11 +115,15 @@ Le système SHALL afficher « incertain » à la place du rang quand la marge d'
 - **THEN** son rang est « incertain » et sa note reste affichée avec sa marge
 
 ### Requirement: Réglage battu
-Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage affiché à mise égale.
+Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs retenus dans la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage affiché à mise égale.
 
 #### Scenario: Signification affichée
 - **WHEN** l'écran signale des réglages battus
 - **THEN** une phrase explique ce que « battu » signifie, à côté du filtre qui permet de les masquer
+
+#### Scenario: Indicateur retiré
+- **WHEN** le gros gain a été retiré de la note parce que trop rare
+- **THEN** un réglage nettement inférieur sur les trois autres indicateurs est signalé comme battu
 
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu

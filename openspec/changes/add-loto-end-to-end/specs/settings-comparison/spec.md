@@ -62,6 +62,10 @@ L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont
 - **WHEN** l'utilisateur ajoute un second test compatible
 - **THEN** les réglages des deux tests sont classés ensemble
 
+#### Scenario: Réglage présent dans deux tests
+- **WHEN** les deux tests contiennent le même réglage à la même mise
+- **THEN** il n'apparaît qu'une fois, avec son résultat le plus récent dont la marge est calculée
+
 #### Scenario: Tests incompatibles
 - **WHEN** le nombre de passages, le seuil de gros gain ou la version de l'historique diffère
 - **THEN** l'appli refuse la réunion et dit ce qui diffère
