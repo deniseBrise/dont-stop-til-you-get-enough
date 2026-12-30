@@ -29,21 +29,23 @@ lieu à aucun commit**, et pas avant, sauf dans les cas de « S'arrêter plus t�
 ## Une passe
 
 1. **Relire.** Appeler la skill `code-review` au niveau `high`, sauf si
-   l'utilisateur en demande un autre. Sans niveau, elle reprendrait le dernier
-   utilisé, peut-être trop superficiel. Relire la cible entière, pas seulement les
-   dernières corrections : une correction peut casser autre chose.
+   l'utilisateur en demande un autre, et avec `--include-nits`. Sans niveau, elle
+   reprendrait le dernier utilisé, peut-être trop superficiel. Sans l'option, elle
+   tairait un manquement aux règles du projet qu'elle juge mineur. Relire la cible
+   entière, pas seulement les dernières corrections : une correction peut casser
+   autre chose.
 2. **Trier.** Donner à chaque point le premier classement qui convient, de haut en
    bas :
 
    | Classement | Quand | Suite |
    |------------|-------|-------|
    | Déjà vu | Il a été classé rejeté, non prouvé ou à trancher dans une passe précédente, et n'apporte pas d'argument nouveau | Ne pas le compter |
-   | Nit | Il ne touche ni à la sécurité ni à la confidentialité. De plus, la revue lui donne la gravité `nit`, ou bien il ne mène ni à un résultat faux, ni à une perte de données, ni à un blocage, ni à une contradiction | L'écarter sans l'étudier |
+   | Nit | Il ne touche ni à la sécurité, ni à la confidentialité, ni à une règle d'`AGENTS.md`. De plus, la revue lui donne la gravité `nit`, ou bien il ne mène ni à un résultat faux, ni à une perte de données, ni à un blocage, ni à une contradiction | L'écarter sans l'étudier |
    | Hors sujet | Il ne concerne pas la cible, ou ne peut pas se produire dans l'usage prévu par `docs/cadrage.md` et par le jalon en cours | L'écarter |
    | Rejeté | Le dépôt montre qu'il est faux ou déjà traité | Noter la raison |
    | Non prouvé | Aucune preuve n'a été obtenue | L'écarter |
    | À trancher | Il est prouvé, mais le corriger contredirait `docs/cadrage.md` ou un choix de l'utilisateur | Ne pas corriger, le garder pour les questions |
-   | Retenu | Il est pertinent, important et prouvé | Corriger |
+   | Retenu | Il est pertinent, important et prouvé. Un manquement à une règle d'`AGENTS.md` est toujours important | Corriger |
 
    Une **preuve** s'obtient dans le dépôt, pas dans le texte de la revue. C'est :
    - une commande, un test ou un calcul exécuté, dont la sortie montre le problème ;
