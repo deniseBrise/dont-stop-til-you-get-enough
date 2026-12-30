@@ -7,15 +7,12 @@ Aide à comprendre en quelques secondes quels réglages ressortent pour un objec
 ## ADDED Requirements
 
 ### Requirement: Tableau de comparaison
-L'écran Comparer SHALL présenter un réglage par ligne avec son rang, sa note, ses quatre indicateurs et sa mise réelle, triés selon l'objectif choisi.
+L'écran Comparer SHALL présenter un réglage par ligne avec son rang, sa note, ses indicateurs et sa mise réelle. Il SHALL montrer la marge de la note et de chaque indicateur, et représenter le retour par euro joué sur une échelle commune avec le repère et la valeur de 1 €.
 
 #### Scenario: Ouverture
 - **WHEN** l'utilisateur ouvre la comparaison d'un test
 - **THEN** les réglages sont triés par note décroissante pour l'objectif courant
 - **AND** la mise, le nombre d'essais et la période de l'historique sont affichés
-
-### Requirement: Marges visibles
-Le tableau SHALL montrer la marge de la note et de chaque indicateur, et représenter le retour par euro joué sur une échelle commune avec le repère et la valeur de 1 €.
 
 #### Scenario: Lecture d'une marge
 - **WHEN** un réglage a une marge large sur son retour
@@ -38,15 +35,11 @@ L'écran SHALL afficher par défaut tous les réglages, signaler les réglages b
 - **THEN** l'appli indique combien sont masqués et permet de les réafficher
 
 ### Requirement: Comparaison par mise
-Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en afficher une seule ou toutes, avec un classement par mise.
+Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en afficher une seule ou toutes, avec un classement par mise. Il SHALL suivre un réglage d'une mise à l'autre par les valeurs choisies, même si son complément change.
 
 #### Scenario: Effet de la mise
-- **WHEN** l'utilisateur sélectionne un réglage testé avec plusieurs mises
-- **THEN** l'écran montre comment chacun de ses indicateurs évolue avec la mise
-
-#### Scenario: Complément variable
 - **WHEN** l'utilisateur sélectionne un réglage « Oui » testé à 330 et 1 000 €, dont le complément est de 66 puis 34 grilles simples par essai
-- **THEN** l'écran montre ses résultats aux deux mises, car les valeurs choisies sont les mêmes
+- **THEN** l'écran montre comment chacun de ses indicateurs évolue entre ces deux mises
 
 #### Scenario: Choix réunis à une seule mise
 - **WHEN** l'utilisateur sélectionne un résultat à 924 € qui réunit « Oui » et « Uniquement », alors que ces deux choix ont chacun leur résultat à 330 €
@@ -64,26 +57,18 @@ La sélection d'un réglage SHALL afficher une explication en phrases simples : 
 - **THEN** l'écran Prédire s'ouvre avec ce réglage et la mise de ce résultat, quel que soit son rang
 
 ### Requirement: Réunir plusieurs tests
-L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, la même version de l'historique et la même version de calcul du moteur et du jeu.
+L'écran SHALL permettre de réunir et de classer ensemble des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, la même version de l'historique et la même version de calcul du moteur et du jeu.
 
-#### Scenario: Tests compatibles
-- **WHEN** l'utilisateur ajoute un second test compatible
-- **THEN** les réglages des deux tests sont classés ensemble
+#### Scenario: Tests incompatibles
+- **WHEN** l'une de ces conditions n'est pas remplie
+- **THEN** l'appli refuse la réunion et dit ce qui diffère
 
 #### Scenario: Réglage présent dans deux tests
 - **WHEN** les deux tests contiennent le même réglage à la même mise
-- **THEN** il n'apparaît qu'une fois, avec son résultat le plus récent dont la marge est calculée ou, à défaut, avec le plus récent
-
-#### Scenario: Modèle corrigé depuis
-- **WHEN** un des tests réunis contient des réglages calculés avec une ancienne version de leur modèle
-- **THEN** ces réglages sont signalés « à actualiser », sans rang, et un résultat à jour du même réglage est toujours préféré
-
-#### Scenario: Tests incompatibles
-- **WHEN** le nombre de passages, la version de l'historique, celle du moteur ou celle du jeu diffère
-- **THEN** l'appli refuse la réunion et dit ce qui diffère
+- **THEN** il n'apparaît qu'une fois, avec de préférence un résultat à jour, puis un résultat dont la marge est calculée, puis le plus récent
 
 ### Requirement: Grand nombre de réglages
-L'écran SHALL rester utilisable avec 35 000 lignes, plus que tous les réglages du Loto à une mise, avec tri et filtre par option. Au-delà, il SHALL demander de choisir une mise.
+L'écran SHALL rester utilisable avec 35 000 lignes, plus que tous les réglages du Loto à une mise, avec tri et filtre par option. Au-delà, il SHALL demander de choisir une mise, un modèle ou une valeur d'option.
 
 #### Scenario: Tri d'un grand test
 - **WHEN** 35 000 lignes sont affichées et que l'utilisateur trie une colonne

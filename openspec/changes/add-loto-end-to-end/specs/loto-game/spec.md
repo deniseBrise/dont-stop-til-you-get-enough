@@ -17,19 +17,19 @@ Le système SHALL modéliser une grille simple comme 5 numéros différents de 1
 Le système SHALL accepter les grilles multiples admises par le règlement, et les décomposer en combinaisons simples pour leur coût comme pour leurs gains.
 
 #### Scenario: Limites du règlement
-- **WHEN** les combinaisons autorisées sont listées
-- **THEN** ce sont la grille simple, et des grilles multiples de 5 ou 6 numéros avec 1 à 10 numéros Chance, 7 numéros avec 1 à 8, 8 numéros avec 1 à 3, ou 9 numéros avec 1 seul
+- **WHEN** les grilles multiples autorisées sont listées
+- **THEN** ce sont celles de 5 numéros avec 2 à 10 numéros Chance, 6 numéros avec 1 à 10, 7 numéros avec 1 à 8, 8 numéros avec 1 à 3, et 9 numéros avec 1 seul
 
 #### Scenario: Coût d'une grille de 7 numéros
 - **WHEN** un réglage joue 1 grille de 7 numéros et 2 numéros Chance
 - **THEN** elle vaut 42 combinaisons simples et coûte 92,40 € par tirage
 
 #### Scenario: Cumul des gains
-- **WHEN** 4 des 6 numéros d'une grille multiple sont tirés, sans le numéro Chance
+- **WHEN** 4 des 6 numéros d'une grille multiple à 1 numéro Chance sont tirés, sans ce numéro Chance
 - **THEN** le gain est la somme de 2 combinaisons à 4 bons numéros et de 4 combinaisons à 3 bons numéros
 
 ### Requirement: Option Grilles multiples
-Le système SHALL proposer une option « Grilles multiples » à trois valeurs. « Non » joue des grilles simples. « Oui » joue des grilles multiples, puis des grilles simples en complément avec l'argent qui reste. « Uniquement » joue des grilles multiples sans complément. Une grille de 5 numéros et 1 numéro Chance est une grille simple, jamais une grille multiple : avec « Oui » ou « Uniquement », ce croisement n'est pas un réglage.
+Le système SHALL proposer une option « Grilles multiples » à trois valeurs. « Non » joue des grilles simples. « Oui » joue des grilles multiples, puis des grilles simples en complément avec l'argent qui reste. « Uniquement » joue des grilles multiples sans complément. Une grille de 5 numéros et 1 numéro Chance est une grille simple : avec « Oui » ou « Uniquement », ce croisement n'est pas un réglage.
 
 #### Scenario: Complément avec options
 - **WHEN** un réglage « Oui » comprend le 2nd tirage et un jeu Numéro7
@@ -47,10 +47,7 @@ Le système SHALL payer chaque combinaison simple au plus haut rang atteint, ave
 #### Scenario: Rangs de gain
 - **WHEN** une combinaison est comparée à un tirage
 - **THEN** les rangs 1 à 9 correspondent à 5+Chance, 5, 4+Chance, 4, 3+Chance, 3, 2+Chance, 2, puis 0 ou 1 numéro avec Chance
-
-#### Scenario: Aucun gain
-- **WHEN** une combinaison a 0 ou 1 bon numéro sans le numéro Chance
-- **THEN** elle ne rapporte rien au tirage principal
+- **AND** 0 ou 1 bon numéro sans le numéro Chance ne rapporte rien
 
 ### Requirement: Option 2nd tirage
 Le système SHALL évaluer l'option 2nd tirage au prix de 0,80 € par combinaison de 5 numéros, sans tenir compte des numéros Chance, avec les gains publiés de ce tirage.
@@ -66,19 +63,20 @@ Le système SHALL évaluer l'option 2nd tirage au prix de 0,80 € par combinais
 ### Requirement: Option Numéro7
 Le système SHALL évaluer 1 ou 2 jeux Numéro7 par tirage, chacun à 1 € ou 2 €, avec ou sans l'option « +ou–1 » qui double sa mise, selon les gains et probabilités du règlement.
 
-#### Scenario: Coût de Numéro7
-- **WHEN** un réglage ajoute 1 jeu Numéro7 à 2 € avec « +ou–1 »
-- **THEN** chaque tirage coûte 4 € de plus
-
-#### Scenario: Deux jeux différents
+#### Scenario: Formules
 - **WHEN** les formules de Numéro7 sont listées
 - **THEN** elles sont 15 : aucun jeu, 4 formules à un jeu et 10 à deux jeux, identiques ou non
 
-#### Scenario: Retour théorique
-- **WHEN** le retour de Numéro7 est calculé sur la table du règlement
-- **THEN** un jeu à 1 € sans « +ou–1 », payé 1 €, rend 0,566 € en moyenne
-- **AND** un jeu à 1 € avec « +ou–1 », payé 2 €, rend 1,230 € en moyenne
-- **AND** les jeux à 2 € rendent le double pour une mise double
+#### Scenario: Prix et retour théorique
+- **WHEN** le coût et le retour d'un jeu Numéro7 sont calculés sur la table du règlement
+- **THEN** ils valent, par tirage :
+
+| Jeu | Coût | Retour moyen |
+|-----|-----:|-------------:|
+| 1 € sans « +ou–1 » | 1 € | 0,566 € |
+| 1 € avec « +ou–1 » | 2 € | 1,230 € |
+| 2 € sans « +ou–1 » | 2 € | le double du jeu à 1 € |
+| 2 € avec « +ou–1 » | 4 € | le double du jeu à 1 € |
 
 ### Requirement: Codes Loto
 Le système SHALL inclure le tirage au sort des codes dans les gains de chaque combinaison simple, et SHALL signaler que la chance de gagner est estimée.
@@ -87,8 +85,12 @@ Le système SHALL inclure le tirage au sort des codes dans les gains de chaque c
 - **WHEN** un résultat du Loto comprend les gains des codes
 - **THEN** l'appli indique que le nombre de codes en jeu est estimé à partir du nombre de gagnants
 
+#### Scenario: Données nécessaires à l'estimation
+- **WHEN** un tirage n'indique pas le nombre de codes gagnants ou de gagnants aux rangs 6, 8 et 9, ou n'a aucun gagnant à ces trois rangs
+- **THEN** son fichier est refusé, comme pour un gain manquant
+
 ### Requirement: Calendrier du Loto
-Le système SHALL connaître les jours de tirage du Loto, lundi, mercredi et samedi, et l'heure limite de prise de jeu, 20 h 15 à l'heure de Paris.
+Le système SHALL connaître les jours de tirage du Loto, lundi, mercredi et samedi, l'heure limite de prise de jeu, 20 h 15 à l'heure de Paris, et la période dont il connaît les règles, du 6 novembre 2019 au 3 octobre 2027, veille de la nouvelle formule annoncée.
 
 #### Scenario: Prochains tirages
 - **WHEN** le dernier tirage connu est celui du lundi 28 décembre 2026

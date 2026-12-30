@@ -7,27 +7,19 @@ Permet de choisir les réglages à tester sans connaissance technique, en montra
 ## ADDED Requirements
 
 ### Requirement: Choix par cases à cocher
-L'écran Tester SHALL présenter chaque option et paramètre du jeu et du modèle sur sa propre ligne, avec toutes ses valeurs cochables, et croiser les valeurs cochées.
+L'écran Tester SHALL présenter chaque option et paramètre du jeu et du modèle sur sa propre ligne, avec toutes ses valeurs cochables, et croiser les valeurs cochées. Chaque ligne SHALL permettre de tout cocher ou de tout décocher en une action.
 
 #### Scenario: Croisement
-- **WHEN** l'utilisateur coche 2 valeurs pour le 2nd tirage et 3 pour les grilles par tirage
+- **WHEN** l'utilisateur coche 2 valeurs pour le 2nd tirage, 3 pour les grilles par tirage, « non » seul pour les grilles multiples et une seule valeur sur les autres lignes
 - **THEN** l'appli annonce 6 réglages à tester
-
-#### Scenario: Ligne vide
-- **WHEN** une ligne n'a aucune valeur cochée
-- **THEN** le lancement est impossible et l'appli demande de cocher au moins une valeur sur cette ligne
-
-#### Scenario: Aucune combinaison
-- **WHEN** l'utilisateur ne coche que « uniquement » pour les grilles multiples, avec 5 numéros et 1 numéro Chance
-- **THEN** l'appli annonce 0 réglage et le lancement est impossible
-- **AND** elle explique que c'est une grille simple, à tester avec la valeur « non »
-
-### Requirement: Tout cocher
-L'écran SHALL proposer sur chaque ligne de tout cocher ou de tout décocher en une action.
 
 #### Scenario: Toutes les valeurs
 - **WHEN** l'utilisateur choisit « Tout cocher » sur chaque ligne
 - **THEN** toutes les combinaisons jouables du jeu sont comptées et peuvent être lancées
+
+#### Scenario: Ligne vide
+- **WHEN** une ligne n'a aucune valeur cochée
+- **THEN** le lancement est impossible et l'appli demande de cocher au moins une valeur sur cette ligne
 
 ### Requirement: Options du jeu et paramètres du modèle séparés
 L'écran SHALL présenter dans deux groupes distincts ce que le joueur choisit sur son bulletin et ce qui règle le modèle de prédiction, avec une phrase d'explication pour chaque paramètre du modèle.
@@ -53,8 +45,13 @@ Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numér
 - **WHEN** l'utilisateur coche « non » et « oui », 7 numéros, 1 et 2 numéros Chance, et une seule valeur sur les autres lignes
 - **THEN** l'appli annonce 3 réglages : la grille simple et les deux grilles multiples
 
+#### Scenario: Aucune combinaison
+- **WHEN** l'utilisateur ne coche que « uniquement » pour les grilles multiples, avec 5 numéros et 1 numéro Chance
+- **THEN** l'appli annonce 0 réglage et le lancement est impossible
+- **AND** elle explique que c'est une grille simple, à tester avec la valeur « non »
+
 ### Requirement: Liste de réglages préparée
-Quand un test est préparé depuis la vue des réglages à compléter, l'écran SHALL afficher la liste exacte de ses réglages à la place des cases, et permettre d'y renoncer pour revenir aux cases.
+Quand un test est préparé depuis la vue des réglages à compléter, l'écran SHALL afficher la liste exacte de ses réglages à la place des cases. La mise et le nombre de passages sont ceux de cette vue, et ne se modifient qu'en renonçant à la liste pour revenir aux cases.
 
 #### Scenario: Réglages manquants
 - **WHEN** l'utilisateur arrive avec 38 réglages manquants
@@ -84,17 +81,16 @@ L'écran SHALL permettre de choisir le nombre de passages parmi 1, 10, 100 et 1 
 - **THEN** l'écran indique 111 900 essais par réglage et une précision adaptée à la comparaison
 
 ### Requirement: Résumé avant lancement
-L'écran SHALL afficher en continu le nombre de réglages et de résultats à calculer, les combinaisons injouables avec leurs raisons et la durée estimée sur la machine.
+L'écran SHALL afficher en continu le nombre de réglages et de résultats à calculer, les combinaisons injouables avec leurs raisons et la durée estimée sur la machine, sans jouer aucun essai.
 
 #### Scenario: Estimation de durée
 - **WHEN** l'utilisateur modifie une case, la mise ou le nombre de passages
 - **THEN** le nombre de réglages et la durée estimée sont mis à jour en moins d'une seconde
 - **AND** la durée distingue le temps des premiers résultats et celui du test complet, marges comprises
 
-#### Scenario: Aucun calcul pour estimer
+#### Scenario: Première estimation
 - **WHEN** aucun test n'a encore été lancé sur cette machine
 - **THEN** la durée vient d'un ordre de grandeur déclaré par le modèle et porte la mention « approximative »
-- **AND** aucun essai n'est joué avant le lancement
 
 #### Scenario: Test trop court pour classer
 - **WHEN** le modèle ne déclare pas sa loi et que le test prévu est trop court pour des marges fiables

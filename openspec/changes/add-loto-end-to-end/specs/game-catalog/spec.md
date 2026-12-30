@@ -20,7 +20,7 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** un message nomme le fichier et l'élément manquant ou faux
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, les cas où chacun s'applique, les combinaisons autorisées, le coût d'un tirage pour un réglage, le calcul des gains, la grille simple qui sert de complément, sa source de données et la première date retenue, la loi de ses tirages, son calendrier et ses indicateurs propres éventuels, chacun avec sa valeur de référence.
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, les cas où chacun s'applique, les combinaisons et les grilles autorisées, le coût d'un tirage, le calcul des gains, la grille simple qui sert de complément, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et la mise à jour de son historique.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
@@ -32,15 +32,12 @@ Chaque jeu SHALL déclarer son identité, ses options et paramètres, les cas o�
 - **THEN** l'appli annonce 4 réglages, un pour « non » et trois pour « oui », sans code propre à ce jeu hors de son fichier
 
 ### Requirement: Mise à jour des données portée par le jeu
-Chaque jeu SHALL fournir la mise à jour de son propre historique. Un jeu dérivé d'un autre SHALL pouvoir réutiliser le même code, en ne déclarant que ce qui le distingue. Chaque jeu garde son historique et se met à jour séparément.
+Chaque jeu garde son historique et SHALL se mettre à jour séparément. Un jeu dérivé d'un autre SHALL pouvoir réutiliser son code de mise à jour, en ne déclarant que ce qui le distingue.
 
 #### Scenario: Jeu dérivé
 - **WHEN** un jeu de test dérive du Loto et ne déclare que son prix, ses options, le nom de son historique et sa première date
 - **THEN** il se met à jour, se teste et se compare sans autre code
-
-#### Scenario: Jeux indépendants
-- **WHEN** l'utilisateur met à jour un jeu dérivé
-- **THEN** l'historique du jeu dont il dérive n'est pas modifié
+- **AND** sa mise à jour ne modifie pas l'historique du Loto
 
 #### Scenario: Mise à jour non demandée
 - **WHEN** le code d'un jeu tente de se mettre à jour sans action de l'utilisateur
@@ -64,8 +61,8 @@ Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une g
 
 #### Scenario: Jeu à données générées
 - **WHEN** un jeu déclare des données générées
-- **THEN** ses résultats sont calculés comme ceux des autres jeux
-- **AND** la mention « données générées » accompagne ses résultats
+- **THEN** ses résultats sont calculés comme ceux des autres jeux, avec la mention « données générées »
+- **AND** l'appli ne propose aucune mise à jour de son historique
 
 ### Requirement: Option non évaluable expliquée
 Quand une option d'un jeu ne peut pas être évaluée, le système SHALL la garder visible avec la raison, et MUST NOT la masquer.

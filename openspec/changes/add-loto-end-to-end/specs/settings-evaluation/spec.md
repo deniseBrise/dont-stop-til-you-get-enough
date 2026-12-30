@@ -23,29 +23,21 @@ Un passage SHALL comporter un essai commençant à chaque tirage de l'historique
 - **AND** chaque tirage est joué exactement 11 000 fois
 
 ### Requirement: Mise égale
-Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle.
+Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle, et la mention « mise différente » si elle s'écarte de plus de 5 % de la mise demandée.
 
-#### Scenario: Mise atteinte
-- **WHEN** la mise demandée est 330 € et que le réglage coûte 3 € par tirage
-- **THEN** chaque essai joue 110 tirages pour 330 €
+#### Scenario: Tirages et complément
+- **WHEN** des réglages sont testés avec ces mises
+- **THEN** chaque essai joue :
 
-#### Scenario: Calcul au centime
-- **WHEN** la mise demandée est 110 € et que le réglage coûte 2,20 € par tirage
-- **THEN** chaque essai joue exactement 50 tirages, et non 49
+| Mise demandée | Réglage | Coût par tirage | Tirages | Complément par essai | Mise réelle |
+|--------------:|---------|----------------:|--------:|---------------------|------------:|
+| 330 € | sans reste | 3 € | 110 | aucun | 330 € |
+| 110 € | sans reste | 2,20 € | 50, et non 49 | aucun | 110 € |
+| 330 € | « Oui » | 184,80 € | 1 | 66 grilles simples | 330 € |
+| 1 000 € | « Oui » | 184,80 € | 5 | 34 grilles simples : 7 aux 4 premiers tirages, 6 au dernier | 998,80 € |
+| 330 € | « Uniquement » | 184,80 € | 1 | refusé | 184,80 €, « mise différente » |
 
-#### Scenario: Mise complétée
-- **WHEN** la mise demandée est 330 € et qu'un réglage « Oui » coûte 184,80 € par tirage
-- **THEN** chaque essai joue 1 tirage, avec la grille multiple et 66 grilles simples, pour 330 €
-
-#### Scenario: Complément réparti
-- **WHEN** le même réglage est joué avec une mise de 1 000 €
-- **THEN** chaque essai joue 5 tirages, les 4 premiers avec 7 grilles simples et le dernier avec 6, pour 998,80 €
-- **AND** sur un passage, chaque tirage de l'historique reçoit au total 34 grilles simples
-
-#### Scenario: Mise non atteinte
-- **WHEN** la mise demandée est 330 € et qu'un réglage « Uniquement » coûte 184,80 € par tirage
-- **THEN** chaque essai joue 1 tirage pour 184,80 €
-- **AND** le réglage est affiché avec la mention « mise différente », car l'écart dépasse 5 %
+- **AND** à 1 000 €, chaque tirage de l'historique reçoit au total 34 grilles simples par passage
 
 ### Requirement: Réglages identiques
 Quand des réglages cochés jouent exactement les mêmes grilles, avec les mêmes options, à une mise donnée, le système SHALL n'en faire qu'un seul : compté, calculé et classé une fois, et présenté avec toutes les valeurs qui donnent ce même jeu, cochées ou non.
@@ -59,19 +51,15 @@ Quand des réglages cochés jouent exactement les mêmes grilles, avec les même
 - **THEN** ils forment un seul réglage, car le complément les amène tous à 1 tirage de 5 grilles simples pour 19 €
 
 ### Requirement: Plusieurs mises dans un test
-Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €, et jouer chaque réglage avec chacune.
+Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €, et jouer avec chacune les réglages qu'elle permet.
 
 #### Scenario: Fourchette de mises
-- **WHEN** un test porte sur 6 réglages et les mises 110, 220 et 330 €
+- **WHEN** un test porte sur 6 réglages, tous jouables à 110, 220 et 330 €
 - **THEN** 18 résultats sont calculés, chacun avec sa mise
 
-#### Scenario: Mise hors bornes
-- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €
-- **THEN** l'appli la refuse et rappelle les bornes
-
-#### Scenario: Trop de mises
-- **WHEN** la fourchette donne plus de 50 mises
-- **THEN** le lancement est impossible et l'appli demande d'augmenter le pas
+#### Scenario: Mise ou fourchette refusée
+- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €, ou une fourchette de plus de 50 mises
+- **THEN** le lancement est impossible, et l'appli rappelle les bornes ou demande d'augmenter le pas
 
 ### Requirement: Changement de prix pendant l'historique
 Le nombre de tirages d'un essai SHALL être fixé avec le prix le plus élevé de l'historique, pour ne jamais dépasser la mise. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
@@ -84,19 +72,11 @@ Le nombre de tirages d'un essai SHALL être fixé avec le prix le plus élevé d
 - **AND** le réglage ne porte pas la mention « mise différente », car l'écart à la mise demandée se mesure au prix le plus élevé
 
 ### Requirement: Réglages injouables
-Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Il SHALL en donner le nombre et la raison. Un croisement de cases que le jeu ne définit pas comme un réglage n'est pas une combinaison : il n'est ni testé, ni compté comme injouable.
+Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Un croisement de cases que le jeu ne définit pas comme un réglage n'est pas une combinaison : il n'est ni testé, ni compté comme injouable.
 
 #### Scenario: Combinaisons retirées
 - **WHEN** des combinaisons cochées ne peuvent pas être jouées
 - **THEN** l'appli affiche leur nombre pour chacune des trois raisons avant le lancement
-
-### Requirement: Retour exact quand il est calculable
-Quand la probabilité de chaque grille d'un modèle est connue, le système SHALL calculer le retour par euro joué exactement, tirage par tirage, et non par simulation.
-
-#### Scenario: Gros lot rare
-- **WHEN** le modèle aléatoire est testé avec deux graines différentes
-- **THEN** le retour par euro joué est le même
-- **AND** il ne dépend pas du fait qu'un essai ait touché le gros lot
 
 ### Requirement: Justesse démontrable
 Le système SHALL fournir un contrôle qui compare les résultats du moteur aux valeurs théoriques calculées par une autre méthode, pour chaque option du jeu.
@@ -120,7 +100,7 @@ Le système SHALL terminer le test de référence du Loto en moins de 60 seconde
 - **THEN** le test se termine en moins de 60 secondes
 
 ### Requirement: Test rejouable
-Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, sa graine, la version de l'historique, celle du calcul et celle de l'appli.
+Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, sa graine, la version de l'historique, celle de l'appli et la version de calcul : trois numéros, ceux du moteur, du jeu et du modèle.
 
 #### Scenario: Relance à l'identique
 - **WHEN** l'utilisateur rejoue un test enregistré avec la même version de calcul
@@ -129,3 +109,17 @@ Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nom
 #### Scenario: Relance après une correction
 - **WHEN** la version de calcul a changé depuis le test
 - **THEN** l'appli prévient avant le lancement que les résultats peuvent différer
+
+### Requirement: Résultats à actualiser
+Quand l'historique ou le calcul change, le système SHALL garder les résultats existants, consultables avec la date de leur dernier tirage, et les signaler « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
+
+#### Scenario: Ce qui périme un résultat
+- **WHEN** l'un de ces changements a lieu après un test
+- **THEN** ces résultats deviennent « à actualiser », et eux seuls :
+
+| Changement | Résultats concernés |
+|------------|---------------------|
+| Tirage ajouté, corrigé ou retiré | ceux du jeu |
+| Correction du jeu, ou de la liste de ses indicateurs | ceux du jeu |
+| Correction du moteur | tous |
+| Correction d'un modèle | ceux de ce modèle |

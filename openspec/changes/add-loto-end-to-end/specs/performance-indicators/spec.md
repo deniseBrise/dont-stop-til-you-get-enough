@@ -7,7 +7,7 @@ Définit les indicateurs calculés pour chaque réglage, avec leur marge d'erreu
 ## ADDED Requirements
 
 ### Requirement: Retour par euro joué
-Le système SHALL calculer le total des gains divisé par le total des mises, exactement quand la loi des grilles est connue, sinon sur tous les essais joués.
+Le système SHALL calculer le total des gains divisé par le total des mises.
 
 #### Scenario: Lecture du retour
 - **WHEN** un réglage rend 0,56 € par euro joué
@@ -21,23 +21,17 @@ Le système SHALL calculer la part des essais dont les gains dépassent strictem
 - **THEN** il ne compte pas comme gagnant
 
 ### Requirement: Gros gain
-Le système SHALL calculer la part des essais où au moins une grille, un jeu Numéro7 ou un code rapporte à lui seul au moins 1 000 €. Une grille multiple compte comme une seule grille, pour la somme de ses combinaisons. Ce seuil est le même pour toutes les mises et tous les jeux. Elle est calculée exactement quand la loi des grilles est connue, sinon sur les essais joués.
+Le système SHALL calculer la part des essais où au moins une grille, un jeu Numéro7 ou un code rapporte à lui seul au moins 1 000 €. Une grille multiple compte comme une seule grille, pour la somme de ses combinaisons. Ce seuil est le même pour toutes les mises et tous les jeux.
 
-#### Scenario: Gains d'une même grille
-- **WHEN** une grille rapporte 600 € au tirage principal et 400 € au 2nd tirage
-- **THEN** l'essai atteint le seuil de 1 000 €
+#### Scenario: Seuil atteint ou non
+- **WHEN** un essai contient ces gains
+- **THEN** il compte ou non comme un gros gain :
 
-#### Scenario: Gains d'une grille multiple
-- **WHEN** une grille de 7 numéros a 4 bons numéros et que ses combinaisons rapportent 3 fois 400 €, 12 fois 20 € et 6 fois 5 €
-- **THEN** elle rapporte 1 470 € et l'essai atteint le seuil, même si aucune combinaison ne l'atteint seule
-
-#### Scenario: Gains de deux grilles
-- **WHEN** deux grilles rapportent chacune 600 €, au même tirage ou non
-- **THEN** l'essai n'atteint pas le seuil
-
-#### Scenario: Petite mise
-- **WHEN** le modèle aléatoire est testé à 10 € avec 1 puis 100 passages
-- **THEN** le gros gain et sa marge sont les mêmes dans les deux tests
+| Gains | Gros gain |
+|-------|-----------|
+| Une grille rapporte 600 € au tirage principal et 400 € au 2nd tirage | oui |
+| Une grille de 7 numéros et 1 numéro Chance a 4 bons numéros, et ses combinaisons rapportent 3 fois 400 €, 12 fois 20 € et 6 fois 5 €, soit 1 470 € | oui |
+| Deux grilles rapportent chacune 600 €, au même tirage ou non | non |
 
 ### Requirement: Part récupérée médiane
 Le système SHALL calculer la médiane des gains rapportés à la mise réelle, et l'afficher aussi en euros.
@@ -46,13 +40,24 @@ Le système SHALL calculer la médiane des gains rapportés à la mise réelle, 
 - **WHEN** la médiane est de 33,6 % pour une mise de 330 €
 - **THEN** l'appli affiche 111 €
 
+### Requirement: Calcul exact quand il est possible
+Quand la loi des grilles d'un modèle est connue, le système SHALL calculer le retour et le gros gain exactement, tirage par tirage. Sinon, il les calcule sur les essais joués, comme les deux autres indicateurs.
+
+#### Scenario: Gros lot rare
+- **WHEN** le modèle aléatoire est testé avec deux graines différentes
+- **THEN** le retour par euro joué est le même
+- **AND** il ne dépend pas du fait qu'un essai ait touché le gros lot
+
+#### Scenario: Petite mise
+- **WHEN** le modèle aléatoire est testé à 10 € avec 1 puis 100 passages
+- **THEN** le gros gain et sa marge sont les mêmes dans les deux tests
+
 ### Requirement: Marge d'erreur
 Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tient compte du hasard des essais et de celui des tirages de l'historique.
 
-#### Scenario: Beaucoup d'essais, peu de gros lots
+#### Scenario: Dix fois plus d'essais
 - **WHEN** le nombre de passages est multiplié par 10
-- **THEN** la part de la marge due aux essais diminue pour les indicateurs simulés
-- **AND** la marge d'un retour ou d'un gros gain calculé exactement ne change pas
+- **THEN** la part de la marge due aux essais diminue pour les indicateurs simulés, et la marge d'un indicateur exact ne change pas
 - **AND** celle due à l'historique reste, ce que l'appli explique
 
 #### Scenario: Un seul passage
@@ -70,28 +75,23 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **THEN** l'appli affiche 0 % avec une marge d'au moins 3 essais sur 111 900, et non une marge nulle
 
 ### Requirement: Marge non fiable
-Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle dont les grilles sont trop peu variées : parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains d'au moins 1 000 € venant des numéros.
+Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un réglage quand, parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains d'au moins 1 000 € venant des numéros. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les essais qui sont trop peu nombreux.
 
 #### Scenario: Grille toujours identique
-- **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi
+- **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi, et même si elle doit un bon résultat à un seul gros gain de l'historique
 - **THEN** l'appli indique que les gros gains sont trop rares pour mesurer ces deux indicateurs
 - **AND** « finir gagnant » et la part récupérée gardent leur marge
-- **AND** le réglage ne reçoit pas de rang
-
-#### Scenario: Grille chanceuse
-- **WHEN** cette grille doit son bon résultat à un seul gros gain de l'historique
-- **THEN** son retour et son gros gain portent la même mention, car leur marge ne suffit pas à écarter un coup de chance
 
 #### Scenario: Trop peu d'essais
 - **WHEN** un modèle sans loi connue joue des grilles toutes différentes, mais trop peu pour attendre 5 de ces gains
 - **THEN** l'appli dit que les essais sont trop peu nombreux, et non que les grilles manquent de variété
 
 ### Requirement: Marge en attente
-Le système SHALL rendre les indicateurs d'un réglage consultables avant que leurs marges soient calculées, avec la mention « marge en attente ». Un réglage sans marge MUST NOT recevoir de rang ni être signalé comme battu.
+Le système SHALL rendre les indicateurs d'un réglage consultables avant que leurs marges soient calculées.
 
 #### Scenario: Modèle lent
 - **WHEN** les passages du test d'un réglage sont terminés et que ses marges restent à calculer
-- **THEN** ses indicateurs et sa note sont affichés avec « marge en attente »
+- **THEN** ses indicateurs et sa note sont affichés avec la mention « marge en attente »
 - **AND** l'utilisateur peut arrêter le test sans perdre ces résultats
 
 #### Scenario: Échec pendant les marges
@@ -99,12 +99,16 @@ Le système SHALL rendre les indicateurs d'un réglage consultables avant que le
 - **THEN** ses indicateurs et sa note restent affichés, avec la mention « marge impossible à calculer »
 
 ### Requirement: Indicateurs propres à un jeu
-Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux.
+Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux. Le jeu SHALL fournir pour chacun une valeur de référence à une mise donnée, strictement positive, qui joue le rôle du repère.
 
 #### Scenario: Jeu avec un indicateur propre
 - **WHEN** un jeu de test déclare un cinquième indicateur
 - **THEN** il apparaît dans la comparaison de ses réglages avec sa marge
-- **AND** il reçoit par défaut 10 % de la note, les autres poids étant réduits en proportion
+- **AND** il reçoit par défaut 10 % de la note, les autres poids étant réduits en proportion, sans descendre sous 5 %
+
+#### Scenario: Référence absente ou nulle
+- **WHEN** un jeu de test déclare un indicateur propre sans valeur de référence, ou avec une référence nulle
+- **THEN** le contrôle du contrat échoue et nomme cet indicateur
 
 ### Requirement: Indicateurs fixés d'avance
 Le système SHALL fixer la liste des indicateurs avant le lancement d'un test, et l'enregistrer avec lui.
@@ -112,4 +116,4 @@ Le système SHALL fixer la liste des indicateurs avant le lancement d'un test, e
 #### Scenario: Indicateur ajouté plus tard
 - **WHEN** une nouvelle version d'un jeu déclare un indicateur de plus
 - **THEN** les tests déjà enregistrés gardent leurs indicateurs d'origine
-- **AND** leurs résultats sont « à actualiser » et ne sont pas classés avec les nouveaux, car leur note n'a pas la même composition
+- **AND** leurs résultats ne sont pas classés avec les nouveaux, car leur note n'a pas la même composition

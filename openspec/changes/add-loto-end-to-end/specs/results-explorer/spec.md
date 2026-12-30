@@ -7,7 +7,7 @@ Donne accès à tous les résultats calculés, au-delà du classement, et montre
 ## ADDED Requirements
 
 ### Requirement: Tableau de toutes les données
-Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, la date et la version de l'historique.
+Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, le test, sa date et la version de l'historique.
 
 #### Scenario: Résultats de plusieurs tests
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests
@@ -38,12 +38,9 @@ Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre 
 Le tableau SHALL rester utilisable avec 1 500 000 résultats, l'ordre de grandeur du plus grand test possible au Loto : tous les réglages avec 50 mises proches de 10 000 €.
 
 #### Scenario: Tri d'un très grand tableau
-- **WHEN** 700 000 résultats sont enregistrés et que l'utilisateur trie ou filtre une colonne, note comprise
-- **THEN** les lignes affichées sont à jour en moins de 3 secondes
-
-#### Scenario: Plus grand test possible
-- **WHEN** 1 500 000 résultats sont enregistrés et que l'utilisateur trie ou filtre une colonne, note comprise
-- **THEN** l'écran indique que le tri est en cours, et les lignes affichées sont à jour en moins de 10 secondes
+- **WHEN** l'utilisateur trie ou filtre une colonne, note comprise
+- **THEN** les lignes affichées sont à jour en moins de 3 secondes avec 700 000 résultats, et en moins de 10 secondes avec 1 500 000
+- **AND** l'écran indique que le tri est en cours
 
 ### Requirement: Couverture des tests
 Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
@@ -52,34 +49,19 @@ Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL mo
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5
 - **THEN** la valeur « 7 numéros » apparaît avant « 5 numéros », avec « 2 sur 40 »
 
-#### Scenario: Nouveaux tirages
-- **WHEN** des tirages ont été ajoutés ou corrigés depuis un test
-- **THEN** ses réglages sont comptés « à actualiser », à part des réglages jamais testés
+#### Scenario: État d'un réglage
+- **WHEN** la couverture compte un réglage, où « à jour » veut dire sur la dernière version de l'historique et avec la version de calcul actuelle
+- **THEN** elle lui donne le premier état qui convient, de haut en bas :
 
-#### Scenario: Calcul corrigé
-- **WHEN** une mise à jour de l'appli ou d'un modèle change la version de calcul
-- **THEN** les résultats antérieurs concernés sont comptés « à actualiser »
-- **AND** la correction d'un modèle ne concerne que les réglages de ce modèle
+| État | Quand | « Calculer les manquants » |
+|------|-------|----------------------------|
+| Testé | Son résultat et ses marges sont à jour, et son modèle n'est pas invalide | non |
+| Déjà prévu | Un test en cours, en pause ou en attente doit encore calculer ce résultat ou ses marges, à jour | non |
+| En échec | Le calcul ou les marges ont échoué dans un test à jour, ou le modèle est invalide | non, mais l'appli permet de le réessayer à part si le modèle n'est pas invalide |
+| À actualiser | Il a un résultat, mais pas à jour | oui |
+| Manquant | Tous les autres cas : jamais testé, testé avec un autre nombre de passages, ou test arrêté avant ses marges | oui |
 
-#### Scenario: Marge en attente
-- **WHEN** un test fait sur la dernière version de l'historique et avec la version de calcul actuelle a été arrêté avant les marges d'un réglage
-- **THEN** ce réglage compte comme manquant, car il ne peut pas être classé
-- **AND** l'appli propose de reprendre ce test, sans rejouer ce qui a déjà été calculé
-- **AND** si l'une de ces versions a changé depuis, le réglage est « à actualiser » et la reprise n'est pas proposée ici
-
-#### Scenario: Calcul déjà prévu
-- **WHEN** un test en cours, en pause ou en attente doit encore calculer des réglages ou leurs marges, sur la dernière version de l'historique et avec la version de calcul actuelle
-- **THEN** ces réglages sont comptés à part, « déjà prévus », et ne sont pas repris par « Calculer les manquants »
-
-#### Scenario: Réglage en échec
-- **WHEN** le calcul d'un réglage ou de ses marges a échoué
-- **THEN** ce réglage est compté à part, « en échec », et n'est pas repris par « Calculer les manquants »
-- **AND** l'appli permet de le réessayer séparément
-- **AND** après une correction du calcul ou un changement de l'historique, il devient « à actualiser » si ses indicateurs avaient été calculés, et redevient « manquant » sinon
-
-#### Scenario: Conditions différentes
-- **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages que celui choisi dans cette vue
-- **THEN** il compte comme manquant, car ses résultats ne pourraient pas être réunis avec les autres dans l'écran Comparer
+- **AND** si un test à jour a été arrêté avant les marges d'un réglage, l'appli propose de le reprendre, sans rejouer ce qui a déjà été calculé
 
 ### Requirement: Calculer les réglages manquants
 Depuis la couverture, le système SHALL permettre de préparer un test des réglages manquants ou à actualiser, pour une valeur ou tout le jeu, sur la dernière version de l'historique, avec leur nombre et la durée estimée.
@@ -95,5 +77,5 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 - **THEN** l'appli annonce 14 247 réglages, dont 11 à actualiser
 
 #### Scenario: Rien à calculer
-- **WHEN** tous les réglages jouables, hors ceux en échec ou déjà prévus, ont été testés sur la dernière version de l'historique et avec la version de calcul actuelle
+- **WHEN** aucun réglage jouable n'est manquant ni à actualiser
 - **THEN** l'écran l'indique et n'affiche pas l'action

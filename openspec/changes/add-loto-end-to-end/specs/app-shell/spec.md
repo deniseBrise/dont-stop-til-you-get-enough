@@ -21,6 +21,7 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 #### Scenario: Appli déjà lancée
 - **WHEN** la commande est lancée une seconde fois
 - **THEN** l'interface existante s'ouvre et aucun second moteur de calcul ne démarre
+- **AND** si cette commande demande un autre nombre de cœurs, l'appli indique qu'il faut d'abord la fermer
 
 ### Requirement: Navigation
 L'interface SHALL donner accès aux écrans Tester, Comparer, Prédire et Aide depuis chaque page, avec l'état du calcul en cours.

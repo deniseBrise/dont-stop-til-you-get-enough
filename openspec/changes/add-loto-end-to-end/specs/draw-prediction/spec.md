@@ -9,14 +9,9 @@ Applique un réglage testé aux prochains tirages, puis confronte ces prédictio
 ### Requirement: Prédire les prochains tirages
 Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 30 et valant 3 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit son nombre moyen de grilles simples par tirage, arrondi à l'entier inférieur.
 
-#### Scenario: Trois tirages de Loto
-- **WHEN** l'utilisateur demande 3 tirages après celui du 28 décembre 2026
-- **THEN** l'appli affiche les grilles des 30 décembre 2026, 2 janvier 2027 et 4 janvier 2027
-
 #### Scenario: Réglage avec complément
 - **WHEN** l'utilisateur prédit 3 tirages avec un réglage « Oui » à 184,80 €, testé à 330 €
 - **THEN** chaque tirage a sa grille multiple et 66 grilles simples, soit 330 € par tirage
-- **AND** le coût, le retour attendu et la chance de finir gagnant comprennent ces grilles simples
 
 #### Scenario: Tirage déjà passé
 - **WHEN** l'historique n'est pas à jour et que l'heure limite d'un tirage est passée
@@ -24,9 +19,9 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **AND** si l'utilisateur continue sans mise à jour, les N tirages sont comptés à partir du prochain à venir : le 5 janvier 2027, 3 tirages sont ceux des 6, 9 et 11 janvier, même si le dernier connu est celui du 28 décembre
 
 #### Scenario: Fin des règles connues
-- **WHEN** l'utilisateur demande 3 tirages le 1er octobre 2027, alors que la nouvelle formule du Loto commence le 4
+- **WHEN** l'utilisateur demande 3 tirages de Loto le 1er octobre 2027, alors que la nouvelle formule commence le 4
 - **THEN** seul celui du 2 octobre est prédit, et l'appli en donne la raison
-- **AND** le coût, le retour attendu et la chance de finir gagnant portent sur ce seul tirage
+- **AND** les chiffres affichés portent sur ce seul tirage
 
 #### Scenario: Modèle lent ou bloqué
 - **WHEN** le modèle met du temps à produire les grilles
@@ -41,7 +36,11 @@ Le système SHALL permettre de prédire avec n'importe quel réglage testé, mê
 - **THEN** les grilles sont produites et le rang du réglage est rappelé
 
 ### Requirement: Présentation honnête
-L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable. Ces trois chiffres SHALL porter sur le réglage entier, Numéro7 et codes compris.
+L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable. Ces trois chiffres SHALL porter sur le réglage entier : complément, Numéro7 et codes compris.
+
+#### Scenario: Chiffres affichés
+- **WHEN** 3 tirages sont prédits avec un réglage à 3 € qui rend 0,56 € par euro joué, puis avec une grille simple et un jeu Numéro7 à 2 € avec « +ou–1 »
+- **THEN** l'appli affiche, avec leur marge, 9 € à miser et environ 5 € de retour moyen, puis 18,60 € à miser et environ 11 €
 
 #### Scenario: Chance de finir gagnant
 - **WHEN** l'utilisateur demande une prédiction pour N tirages
@@ -49,28 +48,17 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **AND** elle est affichée avec sa marge, ou la mention « marge en attente »
 - **AND** les grilles s'affichent sans attendre ce calcul
 
-#### Scenario: Modèle corrigé depuis le test
-- **WHEN** le modèle du réglage a changé de version depuis son dernier contrôle
-- **THEN** il est contrôlé avant ce calcul, et la chance n'est pas affichée s'il est refusé
-
 #### Scenario: Calcul long
 - **WHEN** le calcul de cette chance est estimé à plus de 10 secondes
 - **THEN** il n'est pas lancé, et l'appli propose de le lancer en indiquant sa durée
 - **AND** en attendant, si la loi des grilles n'est pas connue, le retour moyen est celui du résultat testé, avec la mention « estimation »
 
-#### Scenario: Chiffres affichés
-- **WHEN** 3 tirages sont prédits avec un réglage à 3 € qui rend 0,56 € par euro joué
-- **THEN** l'appli affiche 9 € à miser et environ 5 € de retour moyen, avec sa marge
-
-#### Scenario: Chiffres avec Numéro7
-- **WHEN** 3 tirages sont prédits avec une grille simple et un jeu Numéro7 à 2 € avec « +ou–1 »
-- **THEN** l'appli affiche 18,60 € à miser et environ 11 € de retour moyen, Numéro7 compris
-
-### Requirement: Éléments non prédictibles
-Quand une option attribue ses numéros au hasard au moment de jouer, le système SHALL le dire au lieu de proposer des numéros.
+#### Scenario: Modèle corrigé depuis le test
+- **WHEN** le modèle du réglage a changé de version depuis son dernier contrôle
+- **THEN** il est contrôlé avant ce calcul, et la chance n'est pas affichée s'il est refusé
 
 #### Scenario: Numéro7
-- **WHEN** le réglage comprend Numéro7
+- **WHEN** le réglage comprend une option dont les numéros sont attribués au hasard au moment de jouer, comme Numéro7
 - **THEN** l'appli indique que son numéro est attribué par la FDJ et ne peut pas être prédit
 
 ### Requirement: Enregistrement systématique
@@ -85,40 +73,32 @@ Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec 
 - **THEN** les 3 premières prédictions sont inchangées et 2 nouvelles sont enregistrées, sans doublon
 
 ### Requirement: Vérification
-Quand un tirage prédit est publié, le système SHALL signaler les bons numéros, avec une légende, et le gain réel, puis totaliser les mises et les gains des prédictions vérifiées, pertes comprises.
+Quand un tirage prédit est publié, le système SHALL signaler les bons numéros et le gain réel, puis totaliser les mises et les gains des prédictions vérifiées, pertes comprises.
 
 #### Scenario: Tirage publié
 - **WHEN** l'historique est mis à jour avec un tirage prédit
-- **THEN** la prédiction passe dans les prédictions vérifiées avec ses bons numéros et son gain
-- **AND** le total des mises et des gains est mis à jour
-
-#### Scenario: Plusieurs prédictions pour un tirage
-- **WHEN** le même réglage, avec le même complément, a servi à prédire un tirage plusieurs fois, avec des historiques différents ou après une correction du modèle
-- **THEN** toutes ces prédictions sont conservées, et seule la dernière produite avant l'heure limite de prise de jeu compte dans le total
-- **AND** les autres portent la mention « remplacée »
-
-#### Scenario: Compléments différents
-- **WHEN** un tirage est prédit avec un réglage « Oui » d'abord testé à 330 €, puis avec le même réglage testé à 1 000 €
-- **THEN** ce sont deux prédictions distinctes, avec 66 et 6 grilles simples, et toutes deux comptent dans le total
-
-#### Scenario: Prédictions identiques
-- **WHEN** un tirage est prédit avec « Oui » puis avec « Uniquement », et que le complément moyen, inférieur à une grille par tirage, est arrondi à 0
-- **THEN** ces deux demandes donnent une seule prédiction, comptée une fois dans le total
+- **THEN** la prédiction passe dans les prédictions vérifiées avec son gain, et le total est mis à jour
+- **AND** chaque bon numéro est mis en évidence dans la grille et dans le tirage, et une légende explique cette mise en évidence
 
 #### Scenario: Tirage corrigé
 - **WHEN** la FDJ corrige un tirage déjà vérifié
 - **THEN** la vérification et le total sont recalculés, et l'appli signale la correction
 - **AND** si le tirage est retiré, la prédiction repasse en attente et sort du total
 
-#### Scenario: Lecture des bons numéros
-- **WHEN** un numéro prédit est sorti
-- **THEN** il est mis en évidence dans la grille et dans le tirage, et une légende explique cette mise en évidence
-
-#### Scenario: Gains inconnus
-- **WHEN** le réglage comprend Numéro7, dont le numéro est attribué par la FDJ
-- **THEN** la mise et le gain de Numéro7 sont tous deux exclus du total, et l'appli le précise
-
-#### Scenario: Codes Loto
+#### Scenario: Numéro7 et codes exclus
 - **WHEN** une prédiction du Loto est vérifiée
-- **THEN** aucun gain au tirage au sort des codes n'est compté, car aucun code n'a été attribué, et l'appli le précise
-- **AND** le retour attendu affiché à côté du total est calculé sans les codes ni Numéro7
+- **THEN** le total exclut la mise et le gain de Numéro7, dont le numéro est attribué par la FDJ, et tout gain aux codes, car aucun code n'a été attribué
+- **AND** l'appli le précise, et calcule sur la même base le retour attendu affiché à côté du total
+
+### Requirement: Une prédiction comptée par réglage et par tirage
+Le total SHALL compter une seule prédiction par tirage et par réglage, complément compris. Toutes les prédictions sont conservées.
+
+#### Scenario: Plusieurs prédictions pour un tirage
+- **WHEN** un tirage est prédit plusieurs fois
+- **THEN** le total les compte ainsi :
+
+| Prédictions du même tirage | Compté dans le total |
+|----------------------------|----------------------|
+| Même réglage et même complément, avec des historiques différents ou après une correction du modèle | la dernière produite avant l'heure limite de prise de jeu ; les autres portent la mention « remplacée » |
+| « Oui » testé à 330 €, puis à 1 000 € : 66 et 6 grilles simples | les deux, qui sont distinctes |
+| « Oui » puis « Uniquement », quand le complément moyen, inférieur à une grille par tirage, est arrondi à 0 | une seule, car c'est la même prédiction |
