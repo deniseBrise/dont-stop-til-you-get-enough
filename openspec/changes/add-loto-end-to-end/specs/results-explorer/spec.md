@@ -53,9 +53,10 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 - **AND** la correction d'un modèle ne concerne que les réglages de ce modèle, sauf celle du modèle aléatoire, qui joue le repère et concerne donc tous les résultats
 
 #### Scenario: Marge en attente
-- **WHEN** un test a été arrêté avant le calcul des marges d'un réglage
+- **WHEN** un test fait sur la dernière version de l'historique et avec la version de calcul actuelle a été arrêté avant les marges d'un réglage
 - **THEN** ce réglage compte comme manquant, car il ne peut pas être classé
 - **AND** l'appli propose de reprendre ce test, sans rejouer ce qui a déjà été calculé
+- **AND** si l'une de ces versions a changé depuis, le réglage est « à actualiser » et la reprise n'est pas proposée ici
 
 #### Scenario: Réglage en échec
 - **WHEN** le calcul d'un réglage ou de ses marges a échoué

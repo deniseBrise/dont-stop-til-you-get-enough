@@ -75,7 +75,8 @@ Le système SHALL proposer au démarrage de reprendre un test interrompu, à par
 
 #### Scenario: Calcul corrigé entre-temps
 - **WHEN** la version de calcul a changé depuis le début d'un test en pause, arrêté ou interrompu
-- **THEN** l'appli ne le reprend pas et en donne la raison, et les résultats déjà calculés restent consultables, « à actualiser »
+- **THEN** l'appli ne le reprend pas et en donne la raison, et les résultats déjà calculés restent consultables
+- **AND** ceux que la correction concerne sont « à actualiser »
 - **AND** elle propose un nouveau test avec les mêmes réglages, mises, passages et seuil
 
 ### Requirement: Modèle bloqué

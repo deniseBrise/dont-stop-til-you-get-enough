@@ -29,7 +29,7 @@ Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages st
 - **THEN** le contrôle échoue au premier test lancé avec ce modèle, et ses réglages sont marqués « en échec » avec la cause
 
 ### Requirement: Loi des grilles
-Un modèle SHALL pouvoir déclarer la loi de ses grilles seulement si elles sont choisies indépendamment les unes des autres. Le système SHALL refuser une loi nettement contredite par les grilles réellement produites : fréquence des numéros, des paires de numéros ou des grilles répétées. Ce contrôle MUST NOT avoir lieu au démarrage : il est fait quand un test lancé par l'utilisateur a besoin de cette loi.
+Un modèle SHALL pouvoir déclarer la loi de ses grilles seulement si elles sont choisies indépendamment les unes des autres. Le système SHALL refuser une loi nettement contredite par les grilles réellement produites : fréquence des numéros, des paires de numéros ou des grilles répétées. Ce contrôle MUST NOT avoir lieu au démarrage : il est fait avant le premier calcul demandé par l'utilisateur qui rejoue l'historique avec cette version du modèle, test ou chance de finir gagnant.
 
 #### Scenario: Grilles liées
 - **WHEN** un modèle de test déclare une loi uniforme mais garde la même grille pendant tout un essai, et que le premier test ne joue qu'un tirage par essai

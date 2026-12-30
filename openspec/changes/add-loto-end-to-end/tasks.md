@@ -2,11 +2,11 @@
 
 ## 1. Socle du projet
 
-- [ ] 1.1 Créer le paquet `dontstop` avec `pyproject.toml`, `uv.lock`, licence MIT et la structure du design ; vérifier que `uv sync` puis `uv run python -c "import dontstop"` réussissent
-- [ ] 1.2 Configurer ruff et pytest avec les marqueurs `history` et `e2e` ; vérifier que `uv run ruff check .` et `uv run pytest` passent
-- [ ] 1.3 Ajouter une vérification automatique sur GitHub (lint, tests, `openspec validate --all --strict`) ; vérifier qu'elle passe sur la branche
-- [ ] 1.4 Ajouter le test qui interdit au moteur d'importer `ui` ; vérifier qu'il échoue sur un import ajouté exprès
-- [ ] 1.5 Demander au propriétaire du projet de trancher les « Open Questions » de `design.md`, puis aligner le cadrage ou les specs ; ne pas commencer le groupe 2 sans ses réponses, et vérifier qu'aucune question ne reste ouverte
+- [ ] 1.1 Demander au propriétaire du projet de trancher les « Open Questions » de `design.md`, puis aligner le cadrage ou les specs ; n'écrire aucun code avant ses réponses, et vérifier qu'aucune question ne reste ouverte
+- [ ] 1.2 Créer le paquet `dontstop` avec `pyproject.toml`, `uv.lock`, licence MIT et la structure du design ; vérifier que `uv sync` puis `uv run python -c "import dontstop"` réussissent
+- [ ] 1.3 Configurer ruff et pytest avec les marqueurs `history` et `e2e` ; vérifier que `uv run ruff check .` et `uv run pytest` passent
+- [ ] 1.4 Ajouter une vérification automatique sur GitHub (lint, tests, `openspec validate --all --strict`) ; vérifier qu'elle passe sur la branche
+- [ ] 1.5 Ajouter le test qui interdit au moteur d'importer `ui` ; vérifier qu'il échoue sur un import ajouté exprès
 
 ## 2. Jeux et règles du Loto
 
@@ -73,7 +73,7 @@
 - [ ] 9.3 Vérifier l'écran Comparer avec 20 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur le tri, des filtres combinés, la conservation des colonnes choisies, et moins de 3 secondes pour trier ou filtrer 400 000 résultats fictifs
 - [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
-- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai et un calcul estimé à plus de 10 secondes
+- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai et un calcul estimé à plus de 10 secondes, un modèle corrigé depuis le test
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 

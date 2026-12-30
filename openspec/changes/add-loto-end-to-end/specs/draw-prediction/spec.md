@@ -44,6 +44,10 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **AND** elle est affichée avec sa marge, ou la mention « marge en attente »
 - **AND** les grilles s'affichent sans attendre ce calcul
 
+#### Scenario: Modèle corrigé depuis le test
+- **WHEN** le modèle du réglage a changé de version depuis son dernier contrôle
+- **THEN** il est contrôlé avant ce calcul, et la chance n'est pas affichée s'il est refusé
+
 #### Scenario: Calcul long
 - **WHEN** le calcul de cette chance est estimé à plus de 10 secondes
 - **THEN** il n'est pas lancé, et l'appli propose de le lancer en indiquant sa durée
