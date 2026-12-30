@@ -24,15 +24,35 @@ L'écran SHALL proposer sur chaque ligne de tout cocher ou de tout décocher en 
 - **WHEN** l'utilisateur choisit « Tout cocher » sur chaque ligne
 - **THEN** toutes les combinaisons jouables du jeu sont comptées et peuvent être lancées
 
+### Requirement: Options du jeu et paramètres du modèle séparés
+L'écran SHALL présenter dans deux groupes distincts ce que le joueur choisit sur son bulletin et ce qui règle le modèle de prédiction, avec une phrase d'explication pour chaque paramètre du modèle.
+
+#### Scenario: Paramètre du modèle
+- **WHEN** l'utilisateur consulte « Numéros tirés par le modèle »
+- **THEN** ce paramètre se trouve sous le modèle aléatoire
+- **AND** l'écran précise que ce n'est pas une option de la FDJ
+
 ### Requirement: Paramètres du Loto
-Pour le Loto, l'écran SHALL proposer le 2nd tirage, Numéro7, les numéros cochés par grille, les numéros Chance cochés, les grilles par tirage et les numéros jouables.
+Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numéro7, les numéros cochés par grille, les numéros Chance cochés et les grilles par tirage.
 
 #### Scenario: Valeurs proposées
 - **WHEN** l'utilisateur ouvre l'écran Tester pour le Loto
-- **THEN** il peut cocher sans ou avec 2nd tirage, sans Numéro7 ou avec chacune de ses formules, 5 à 9 numéros, 1 à 10 numéros Chance, 1, 2, 5, 10, 30 ou 100 grilles, et les trois plages de numéros
+- **THEN** il peut cocher sans ou avec 2nd tirage, sans Numéro7 ou avec chacune de ses formules, 5 à 9 numéros, 1 à 10 numéros Chance, et 1, 2, 5, 10, 30 ou 100 grilles
 
-### Requirement: Mise et nombre d'essais
-L'écran SHALL permettre de choisir la mise par essai et le nombre de passages parmi 1, 10, 100 et 1 000, en indiquant le nombre d'essais et la précision à en attendre.
+### Requirement: Mise unique ou fourchette
+L'écran SHALL permettre de saisir une mise, ou une fourchette avec un minimum, un maximum et un pas, et afficher la liste des mises obtenues.
+
+#### Scenario: Fourchette
+- **WHEN** l'utilisateur saisit de 110 € à 330 € par pas de 110 €
+- **THEN** l'écran affiche 110, 220 et 330 €
+- **AND** le nombre de résultats à calculer est multiplié par 3
+
+#### Scenario: Mise unique
+- **WHEN** le minimum et le maximum sont égaux
+- **THEN** une seule mise est testée
+
+### Requirement: Nombre d'essais
+L'écran SHALL permettre de choisir le nombre de passages parmi 1, 10, 100 et 1 000, en indiquant le nombre d'essais et la précision à en attendre.
 
 #### Scenario: Choix de la précision
 - **WHEN** l'utilisateur choisit 100 passages avec 1 119 tirages
@@ -44,6 +64,11 @@ L'écran SHALL afficher en continu le nombre de réglages, les combinaisons injo
 #### Scenario: Estimation de durée
 - **WHEN** l'utilisateur modifie une case, la mise ou le nombre de passages
 - **THEN** le nombre de réglages et la durée estimée sont mis à jour en moins d'une seconde
+
+#### Scenario: Aucun calcul pour estimer
+- **WHEN** aucun test n'a encore été lancé sur cette machine
+- **THEN** la durée vient d'un ordre de grandeur déclaré par le modèle et porte la mention « approximative »
+- **AND** aucun essai n'est joué avant le lancement
 
 #### Scenario: Test très long
 - **WHEN** la durée estimée dépasse 10 minutes

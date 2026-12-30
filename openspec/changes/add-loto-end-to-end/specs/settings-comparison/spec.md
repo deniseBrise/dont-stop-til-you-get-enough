@@ -37,6 +37,13 @@ L'écran SHALL afficher par défaut tous les réglages, signaler les réglages b
 - **WHEN** l'utilisateur masque les réglages battus
 - **THEN** l'appli indique combien sont masqués et permet de les réafficher
 
+### Requirement: Comparaison par mise
+Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en afficher une seule ou toutes, et MUST NOT signaler un réglage comme battu par un réglage joué avec une autre mise.
+
+#### Scenario: Effet de la mise
+- **WHEN** l'utilisateur sélectionne un réglage testé avec plusieurs mises
+- **THEN** l'écran montre comment chacun de ses indicateurs évolue avec la mise
+
 ### Requirement: Détail d'un réglage
 La sélection d'un réglage SHALL afficher une explication en phrases simples : sa place pour l'objectif, son retour moyen avec sa marge, et une alerte si les données sont trop peu nombreuses.
 
@@ -49,14 +56,14 @@ La sélection d'un réglage SHALL afficher une explication en phrases simples : 
 - **THEN** l'écran Prédire s'ouvre avec ce réglage, quel que soit son rang
 
 ### Requirement: Réunir plusieurs tests
-L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont le même jeu, la même mise demandée, le même seuil de gros gain et la même version de l'historique.
+L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, le même seuil de gros gain et la même version de l'historique.
 
 #### Scenario: Tests compatibles
 - **WHEN** l'utilisateur ajoute un second test compatible
 - **THEN** les réglages des deux tests sont classés ensemble
 
 #### Scenario: Tests incompatibles
-- **WHEN** les mises ou les versions de l'historique diffèrent
+- **WHEN** le nombre de passages ou la version de l'historique diffère
 - **THEN** l'appli refuse la réunion et dit ce qui diffère
 
 ### Requirement: Grand nombre de réglages

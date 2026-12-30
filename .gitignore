@@ -10,5 +10,11 @@ __pycache__/
 
 # Local configuration
 .env
+.env.*
+!.env.example
 mise.local.toml
 .claude/settings.local.json
+
+# Other tools and systems
+node_modules/
+.DS_Store

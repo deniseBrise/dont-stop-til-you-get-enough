@@ -21,6 +21,8 @@ Changement `add-loto-end-to-end`. À la fin, on peut :
 - récupérer l'historique officiel du Loto, ou l'importer à la main ;
 - cocher des options et lancer un test, le mettre en pause, l'arrêter, le reprendre ;
 - comparer les réglages avec les quatre indicateurs, leurs marges et la note ;
+- consulter toutes les données dans un tableau triable et filtrable ;
+- voir les réglages peu testés et calculer ceux qui manquent ;
 - prédire les N prochains tirages, puis vérifier ces prédictions.
 
 **Terminé quand :** le moteur retrouve les valeurs théoriques calculées à part,
@@ -48,8 +50,8 @@ obtient un premier résultat avec le seul guide.
 
 ## Ensuite
 
-Sans ordre arrêté : modèles à valeurs fixes et par fréquences, video poker,
-anglais, export des résultats.
+Sans ordre arrêté : modèles à valeurs fixes et par fréquences, video poker, carte
+de chaleur en 3D des résultats, anglais, export des résultats.
 
 ## À chaque jalon
 

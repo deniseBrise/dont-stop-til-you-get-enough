@@ -21,8 +21,8 @@ Le système SHALL proposer tout modèle valide présent dans le dossier des mod�
 Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages strictement antérieurs à celui-ci.
 
 #### Scenario: Modèle espion
-- **WHEN** un modèle de test tente d'utiliser le tirage qu'il joue ou un tirage postérieur
-- **THEN** ces données lui sont inaccessibles
+- **WHEN** un modèle de test tente d'utiliser le tirage qu'il joue ou un tirage postérieur, en produisant des grilles ou en décrivant leur loi
+- **THEN** ces données lui sont inaccessibles dans les deux cas
 
 ### Requirement: Grilles valides
 Le système SHALL vérifier que chaque grille produite par un modèle est autorisée par le jeu, et MUST arrêter le réglage concerné dans le cas contraire.
@@ -39,8 +39,8 @@ Le système SHALL fournir un modèle qui choisit chaque grille au hasard, de fa�
 - **WHEN** le modèle produit un grand nombre de grilles
 - **THEN** la fréquence de chaque numéro ne s'écarte de la valeur attendue que dans la limite du hasard
 
-### Requirement: Numéros jouables
-Le modèle aléatoire SHALL permettre de limiter les numéros utilisés à une plage : tous, 1 à 31, ou 32 au dernier numéro du jeu.
+### Requirement: Numéros tirés par le modèle
+Le modèle aléatoire SHALL permettre de limiter les numéros qu'il tire à une plage : tous, 1 à 31, ou 32 au dernier numéro du jeu. Ce paramètre appartient au modèle, pas au jeu.
 
 #### Scenario: Plage limitée
 - **WHEN** le réglage utilise les numéros 32 à 49

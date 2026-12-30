@@ -30,47 +30,50 @@
 ## 4. Modèles
 
 - [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier avec un modèle fictif compatible et un incompatible
-- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion
+- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles et par la description de leur loi
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 
 ## 5. Moteur d'évaluation
 
-- [ ] 5.1 Implémenter mise, essais et passages ; vérifier que chaque tirage est joué exactement le même nombre de fois et les mentions « mise différente » et « injouable »
+- [ ] 5.1 Implémenter mises, essais, passages et changement de prix ; vérifier que chaque tirage est joué exactement le même nombre de fois, que la mise n'est jamais dépassée, les bornes de 20 € et 2 000 € et les mentions « mise différente » et « injouable »
 - [ ] 5.2 Implémenter le calcul par issues et le retour exact ; vérifier sur l'historique réel 0,539 € et 0,562 € hors codes et 16,7 % de grilles gagnantes
 - [ ] 5.3 Implémenter le calcul par grilles réelles ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire
-- [ ] 5.4 Implémenter les quatre indicateurs et les indicateurs propres à un jeu ; vérifier les cas limites de la spec `performance-indicators`
-- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs une couverture d'au moins 90 % pour les quatre indicateurs, des essais de 10 et 110 tirages et des grilles aléatoires, limitées et fixes ; s'arrêter pour en parler si elle n'est pas atteinte
+- [ ] 5.4 Implémenter les quatre indicateurs, les indicateurs propres à un jeu et le repère commun ; vérifier les cas limites de la spec `performance-indicators` et un repère identique dans deux tests
+- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs une couverture d'au moins 90 % pour les quatre indicateurs, des essais de 10 et 110 tirages et des grilles aléatoires, limitées et fixes, et une marge qui diminue quand les passages sont multipliés par 10 ; s'arrêter pour en parler si elle n'est pas atteinte
 - [ ] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
 - [ ] 5.7 Mesurer le test de référence à 13 réglages ; vérifier qu'il dure moins de 60 secondes sur 2 cœurs
 
 ## 6. Note et classement
 
-- [ ] 6.1 Implémenter la note, les objectifs et les poids ; vérifier les valeurs 50 et 94 de la spec, le plafond et la stabilité à l'ajout d'un réglage
+- [ ] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les valeurs 50 et 94 de la spec, le plafond, le repère nul et la stabilité à l'ajout d'un réglage
 - [ ] 6.2 Implémenter rangs, ex æquo, « incertain » et « battu » ; vérifier par des tests couvrant chaque scénario de la spec `settings-ranking`
 
 ## 7. Tâches de fond
 
-- [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression et des résultats identiques avec 1 et 2 cœurs
+- [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression et des résultats identiques, médiane comprise, avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier un arrêt en moins de 5 secondes
 - [ ] 7.3 Implémenter la reprise après plantage ; vérifier en tuant le processus que le résultat final est identique
-- [ ] 7.4 Isoler les échecs et les modèles trop lents ; vérifier avec un modèle fictif en erreur et un modèle fictif lent
-- [ ] 7.5 Estimer la durée d'un test par un court essai ; vérifier que l'écart reste inférieur à un facteur 2 sur le test de référence
+- [ ] 7.4 Isoler les échecs et les modèles trop lents ; vérifier avec trois modèles fictifs, l'un en erreur, l'un lent et l'un qui fait planter son processus, que les autres calculs continuent
+- [ ] 7.5 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
 
 ## 8. Interface : socle et écran Tester
 
 - [ ] 8.1 Créer l'appli locale, sa commande, la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier l'écoute sur la seule machine locale et le double lancement
 - [ ] 8.2 Créer la feuille de style de la maquette ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer l'accord de téléchargement et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part avant l'accord
-- [ ] 8.4 Créer l'écran Tester avec résumé, durée et suivi des tests ; vérifier dans un navigateur le comptage, « Tout cocher », le lancement, la pause et l'arrêt
+- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, résumé et durée ; vérifier dans un navigateur le comptage, « Tout cocher » et le lancement
+- [ ] 8.5 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise et l'arrêt
 
 ## 9. Interface : écrans Comparer et Prédire
 
 - [ ] 9.1 Créer l'écran Comparer avec tableau, marges, objectifs, poids, filtre et détail ; vérifier dans un navigateur les scénarios de `settings-comparison`
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles
 - [ ] 9.3 Vérifier l'écran Comparer avec 10 000 réglages fictifs ; le tri doit prendre moins de 2 secondes
-- [ ] 9.4 Implémenter les prédictions, leur enregistrement et leur vérification ; vérifier par des tests avec un tirage fictif publié après coup
-- [ ] 9.5 Créer l'écran Prédire ; vérifier dans un navigateur les dates, les coûts, la mention de Numéro7 et le total des prédictions vérifiées
-- [ ] 9.6 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
+- [ ] 9.4 Créer la vue « Toutes les données » ; vérifier dans un navigateur le tri, des filtres combinés et la conservation des colonnes choisies
+- [ ] 9.5 Créer la vue de couverture et « Calculer les manquants » ; vérifier les décomptes sur un petit jeu fictif et qu'aucun calcul ne part sans confirmation
+- [ ] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7
+- [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
+- [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 
 ## 10. Vérification d'ensemble
 

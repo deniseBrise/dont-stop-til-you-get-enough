@@ -7,7 +7,7 @@ Garantit que tous les réglages sont joués sur l'historique dans des conditions
 ## ADDED Requirements
 
 ### Requirement: Traitement identique des réglages
-Dans un même test, le système SHALL jouer tous les réglages avec la même mise demandée, le même nombre de passages, les mêmes tirages et les mêmes indicateurs.
+Dans un même test, le système SHALL jouer tous les réglages avec les mêmes mises demandées, le même nombre de passages, les mêmes tirages et les mêmes indicateurs.
 
 #### Scenario: Option réputée peu rentable
 - **WHEN** l'utilisateur coche toutes les options d'un jeu
@@ -23,15 +23,35 @@ Un passage SHALL comporter un essai commençant à chaque tirage de l'historique
 - **AND** chaque tirage est joué exactement 11 000 fois
 
 ### Requirement: Mise égale
-Le système SHALL calculer le nombre de tirages d'un essai pour que la mise réelle soit la plus proche possible de la mise demandée, avec au moins 1 tirage, et afficher la mise réelle.
+Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. Le système SHALL afficher la mise réelle.
 
 #### Scenario: Mise atteinte
 - **WHEN** la mise demandée est 330 € et que le réglage coûte 3 € par tirage
 - **THEN** chaque essai joue 110 tirages pour 330 €
 
-#### Scenario: Mise différente
-- **WHEN** la mise réelle s'écarte de plus de 5 % de la mise demandée
-- **THEN** le réglage est testé et affiché avec la mention « mise différente » et sa mise réelle
+#### Scenario: Mise non atteinte
+- **WHEN** la mise demandée est 330 € et que le réglage coûte 184,80 € par tirage
+- **THEN** chaque essai joue 1 tirage pour 184,80 €
+- **AND** le réglage est affiché avec la mention « mise différente », car l'écart dépasse 5 %
+
+### Requirement: Plusieurs mises dans un test
+Le système SHALL accepter une ou plusieurs mises par test, entre 20 € et 2 000 €, et jouer chaque réglage avec chacune.
+
+#### Scenario: Fourchette de mises
+- **WHEN** un test porte sur 6 réglages et les mises 110, 220 et 330 €
+- **THEN** 18 résultats sont calculés, chacun avec sa mise
+
+#### Scenario: Mise hors bornes
+- **WHEN** l'utilisateur demande une mise de 10 € ou de 3 000 €
+- **THEN** l'appli la refuse et rappelle les bornes
+
+### Requirement: Changement de prix pendant l'historique
+Le nombre de tirages d'un essai SHALL être fixé avec le prix en vigueur au dernier tirage de l'historique. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
+
+#### Scenario: Prix passé de 3 € à 3,50 €
+- **WHEN** le prix d'un réglage est passé de 3 € à 3,50 € et que la mise demandée est 350 €
+- **THEN** chaque essai joue 100 tirages, et chaque tirage reste joué le même nombre de fois
+- **AND** « finir gagnant » compare les gains de chaque essai à ce qu'il a réellement coûté
 
 ### Requirement: Réglages injouables
 Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Il SHALL en donner le nombre et la raison.
@@ -41,11 +61,15 @@ Le système SHALL écarter une combinaison seulement si elle est interdite par l
 - **THEN** l'appli affiche leur nombre pour chacune des trois raisons avant le lancement
 
 ### Requirement: Repère toujours calculé
-Le système SHALL évaluer dans chaque test le repère, une grille simple de Loto jouée au hasard sans option, à la même mise réelle que les réglages auxquels il est comparé.
+Le système SHALL calculer le repère à la mise réelle de chaque réglage, avec au moins 1 000 passages quel que soit le nombre choisi pour le test, et sans demander à l'utilisateur de le cocher.
 
 #### Scenario: Repère non coché
 - **WHEN** l'utilisateur lance un test sans cocher la grille simple sans option
 - **THEN** le repère est calculé et affiché comme tel
+
+#### Scenario: Repère commun aux tests
+- **WHEN** deux tests utilisent la même version de l'historique, la même mise réelle et le même seuil de gros gain
+- **THEN** ils utilisent exactement les mêmes valeurs de repère
 
 ### Requirement: Retour exact quand il est calculable
 Quand la probabilité de chaque grille d'un modèle est connue, le système SHALL calculer le retour par euro joué exactement, tirage par tirage, et non par simulation.

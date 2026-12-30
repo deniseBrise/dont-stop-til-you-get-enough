@@ -18,12 +18,13 @@ Le système SHALL donner à chaque réglage une note de 0 à 100, moyenne pondé
 - **THEN** sa note partielle est 94
 - **AND** aucune note ne dépasse 100
 
-#### Scenario: Valeurs nulles
-- **WHEN** un indicateur vaut zéro pour le réglage et pour le repère
-- **THEN** sa note partielle est 50
+#### Scenario: Repère nul
+- **WHEN** un seuil de gros gain très élevé donne un repère égal à zéro
+- **THEN** cet indicateur est retiré de la note de tous les réglages, avec une mention visible
+- **AND** l'appli propose de baisser le seuil ou d'augmenter la mise
 
 ### Requirement: Tous les indicateurs comptent
-La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun.
+La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun, sauf un indicateur dont le repère est nul.
 
 #### Scenario: Curseur au minimum
 - **WHEN** l'utilisateur baisse un poids au minimum
@@ -50,12 +51,27 @@ Pour une même mise, une même version de l'historique et les mêmes poids, la n
 - **WHEN** un nouveau réglage est testé et ajouté à la comparaison
 - **THEN** les notes déjà affichées ne changent pas
 
+### Requirement: Marge de la note
+Le système SHALL calculer la marge de la note à partir des mêmes historiques refaits que celle des indicateurs, en gardant leurs variations communes.
+
+#### Scenario: Indicateurs liés
+- **WHEN** un historique favorable fait monter ensemble le retour, « finir gagnant » et le gros gain
+- **THEN** la marge de la note reflète cette hausse commune
+
+#### Scenario: Poids modifiés
+- **WHEN** l'utilisateur change un poids
+- **THEN** la marge de la note est mise à jour sans relancer de calcul
+
 ### Requirement: Rangs et égalités
-Le système SHALL classer un réglage derrière un autre seulement si l'écart de leurs notes dépasse leur marge d'erreur combinée. Les autres sont « ex æquo ».
+Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Les réglages de même rang sont « ex æquo ».
 
 #### Scenario: Écart trop faible
 - **WHEN** deux réglages ont 55,7 et 55,2 avec une marge combinée de 0,8
 - **THEN** ils portent le même rang avec la mention « ex æquo »
+
+#### Scenario: Trois réglages proches
+- **WHEN** trois réglages ont 56,0, 55,5 et 55,0 avec une marge combinée de 0,8 pour chaque paire
+- **THEN** les deux premiers sont 1ers ex æquo et le troisième est 2e
 
 ### Requirement: Réglage incertain
 Le système SHALL afficher « incertain » à la place du rang quand la marge d'un réglage laisse possibles plus de 40 % des places, et au moins 3 places.

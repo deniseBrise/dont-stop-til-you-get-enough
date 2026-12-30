@@ -15,7 +15,7 @@ Le but, les principes et le vocabulaire sont fixés dans `docs/cadrage.md`.
 - Un moteur qui teste tous les réglages de la même façon, sur tout l'historique, à mise égale.
 - Quatre indicateurs avec leur marge d'erreur, une note sur 100 et trois objectifs.
 - Des calculs en arrière-plan : progression, pause, arrêt et reprise après une fermeture ou un plantage.
-- Trois écrans : Tester, Comparer et Prédire.
+- Trois écrans : Tester, Comparer et Prédire. Comparer donne aussi accès à toutes les données et aux réglages pas encore testés.
 - Des prédictions enregistrées, puis vérifiées quand les tirages sont publiés.
 
 Hors de ce changement : Euromillions, Super Loto, Grand Loto et la comparaison entre jeux (jalon 3), l'accueil, la visite de départ et l'installation simplifiée (jalon 4).
@@ -34,6 +34,7 @@ Hors de ce changement : Euromillions, Super Loto, Grand Loto et la comparaison e
 - `evaluation-jobs`: exécution des tests en arrière-plan, pause, arrêt et reprise.
 - `test-setup`: écran de choix des réglages à tester.
 - `settings-comparison`: écran de comparaison des réglages d'un jeu.
+- `results-explorer`: tableau de toutes les données, couverture des tests et calcul des réglages manquants.
 - `draw-prediction`: prédiction des prochains tirages et vérification.
 - `app-shell`: lancement local, navigation, messages et confidentialité.
 
@@ -44,6 +45,6 @@ Aucune : il n'existe pas encore de spec.
 ## Impact
 
 - **Code** : tout est nouveau. Le dépôt ne contient que l'outillage et la documentation.
-- **Dépendances** : Python 3.13, Dash, dash-ag-grid, NumPy, et pytest et ruff pour le développement. Toutes sont libres.
+- **Dépendances** : Python 3.13, Dash, dash-ag-grid, NumPy et platformdirs. Pour le développement : pytest, ruff et Playwright pour les tests dans un navigateur. Toutes sont libres.
 - **Réseau** : lecture du seul site de la FDJ, avec l'accord de l'utilisateur.
 - **Machine de l'utilisateur** : un dossier de données local pour l'historique, les tests et les prédictions.

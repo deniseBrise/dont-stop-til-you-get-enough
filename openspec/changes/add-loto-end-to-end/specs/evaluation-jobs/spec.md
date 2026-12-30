@@ -58,6 +58,10 @@ Si un réglage échoue, le système SHALL poursuivre les autres et afficher la c
 - **THEN** ce réglage est marqué « en échec » avec une phrase d'explication
 - **AND** les autres réglages se terminent normalement
 
+#### Scenario: Processus interrompu
+- **WHEN** un modèle fait planter le processus qui le calcule
+- **THEN** seul le réglage concerné est en échec et les calculs des autres cœurs continuent
+
 ### Requirement: Nombre de cœurs réglable
 Le système SHALL utiliser par défaut tous les cœurs sauf un, au minimum un, et permettre de changer ce nombre pour les calculs suivants.
 

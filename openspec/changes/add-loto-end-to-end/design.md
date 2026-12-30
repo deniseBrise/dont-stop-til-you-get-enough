@@ -47,23 +47,27 @@ Un jeu fournit notamment :
 
 - `parameters()` : options, valeurs, et raison si une valeur n'est pas évaluable ;
 - `is_allowed(setting)` et `cost(setting, date)` ;
-- `outcome_table(setting, draw)` : montant de chaque issue possible pour un tirage ;
-- `payout(ticket, draw)` : gain d'une grille précise ;
+- `outcome_law(setting, ticket_law, draw)` : probabilité et montant de chaque issue possible pour un tirage ;
+- `payout(setting, tickets, draw)` : gain de grilles précises, options comprises ;
 - `data_source`, `next_draw_dates(after, count)` et `redraw(history, rng)`, qui refait un historique au hasard selon la loi du jeu.
 
-Un modèle fournit `parameters()`, `supports(game)` et `tickets(context, count, rng)`. Il peut aussi fournir `outcome_probabilities(setting, draw)` quand la loi de ses grilles est connue.
+Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(setting, context)`, qui décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 ». Le modèle ne reçoit jamais le tirage joué : c'est le jeu qui en déduit la probabilité des issues.
 
-Le contexte reçu par un modèle est une vue de l'historique coupée avant le tirage joué. Les tirages suivants n'y figurent pas, un modèle ne peut donc pas les lire par erreur.
+Le contexte reçu par un modèle est une vue de l'historique coupée avant le tirage joué. Le tirage joué et les suivants n'y figurent pas, ni pour `tickets`, ni pour `ticket_law`.
 
 ### 4. Essais et passages
 
-Pour un coût `c` et une mise `m`, un essai joue `n = max(1, arrondi(m / c))` tirages consécutifs, l'historique étant refermé en boucle. Un passage lance un essai depuis chacun des `D` tirages. Chaque tirage est donc joué exactement `n` fois par passage, ce qui applique le principe « tous les tirages, de la même façon ».
+Pour un coût `c` au prix du dernier tirage de l'historique et une mise `m`, un essai joue `n = max(1, partie entière(m / c))` tirages consécutifs, l'historique étant refermé en boucle. La mise n'est donc jamais dépassée, et `n` reste constant même si le prix change en cours d'historique. Un passage lance un essai depuis chacun des `D` tirages. Chaque tirage est donc joué exactement `n` fois par passage, ce qui applique le principe « tous les tirages, de la même façon ».
 
-*Écarté :* des points de départ tirés au hasard. Les tirages ne seraient joués le même nombre de fois qu'en moyenne.
+Conséquence : à 330 €, 3 015 des 4 566 réglages jouables s'écartent de plus de 5 % de la mise, surtout les grilles multiples coûteuses. Leur note reste comparable, car leur repère est calculé à leur mise réelle.
+
+Les bornes de mise viennent du repère. À 20 €, la mise réelle dépasse toujours 10 €, donc le repère joue au moins 4 tirages et sa médiane n'est pas nulle. Au-delà de 2 461,80 €, il lui faudrait plus de tirages que l'historique n'en compte, d'où un maximum de 2 000 €.
+
+*Écartés :* des points de départ tirés au hasard, car les tirages ne seraient joués le même nombre de fois qu'en moyenne. Un arrondi au plus proche, qui ferait dépasser la mise choisie.
 
 ### 5. Deux chemins de calcul, un seul résultat
 
-- **Issues tirées selon leur loi.** Si le modèle fournit `outcome_probabilities`, le moteur tire directement l'issue de chaque grille (nombre de bons numéros, Chance) au lieu de générer la grille. Le retour par euro joué est calculé exactement, par somme des probabilités et des gains.
+- **Issues tirées selon leur loi.** Si le modèle fournit `ticket_law`, le moteur tire directement l'issue de chaque grille (nombre de bons numéros, Chance) au lieu de générer la grille. Le retour par euro joué est calculé exactement, par somme des probabilités et des gains.
 - **Grilles réelles.** Sinon, le moteur demande les grilles au modèle et appelle `payout`.
 
 Le modèle aléatoire suit le premier chemin. Un test l'oblige aussi à suivre le second, et vérifie que les deux concordent.
@@ -92,11 +96,22 @@ Essai de faisabilité sur des historiques fictifs de 1 119 tirages, pour l'indic
 
 Coût mesuré : environ 0,1 seconde par réglage dans le cas le plus lourd, avec 60 historiques refaits.
 
+Les historiques refaits utilisent peu de passages, et leur dispersion contient donc un hasard d'essais qui n'est pas celui du test. La marge est corrigée en deux parts : `√(max(0, w² − t²/p) + t²/P)`, où `w` est la demi-largeur brute, `t` le hasard d'un passage mesuré sur le vrai test, `p` et `P` les nombres de passages des historiques refaits et du test. Essai sur des essais de 10 tirages :
+
+| Réglage | Marge à 4 passages | Marge à 40 passages | Fiabilité |
+|---------|-------------------:|--------------------:|----------:|
+| Grilles aléatoires | 0,015 | 0,006 | 97 à 99 % |
+| Numéros limités à une plage | 0,018 | 0,014 | 94 à 97 % |
+
+Sans cette correction, la marge ne diminuait pas quand on multipliait les essais.
+
 *Écartés :* un intervalle binomial simple, qui ignore le hasard de l'historique. Le rééchantillonnage par blocs des tirages réels : au même essai, il ne contenait la vraie valeur que dans 14 % des cas pour une grille fixe sur 110 tirages, car il ne peut pas imaginer les gros gains absents de l'historique.
 
 ### 8. Note, rangs et réglages battus
 
-La formule et les poids sont dans `settings-ranking`. Les notes sont calculées à l'affichage à partir des indicateurs enregistrés : changer d'objectif ne relance rien. La marge de la note est propagée depuis celles des indicateurs, traités comme indépendants.
+La formule et les poids sont dans `settings-ranking`. Les notes sont calculées à l'affichage à partir des indicateurs enregistrés : changer d'objectif ne relance rien. Les résultats des quatre indicateurs sur chaque historique refait sont enregistrés ensemble : la marge de la note se calcule en notant chacun de ces historiques avec les poids choisis, ce qui conserve leurs variations communes. Le repère y reste fixe.
+
+Le repère est calculé une fois par version d'historique, mise réelle et seuil, avec au moins 1 000 passages et une graine propre. Il est donc commun à tous les tests.
 
 La forme `v / (v + repère)` a été retenue parce qu'elle reste sous 100, ne dépend pas des réglages comparés et donne 50 au repère.
 
@@ -104,25 +119,35 @@ La forme `v / (v + repère)` a été retenue parce qu'elle reste sous 100, ne d�
 
 ### 9. Tâches de fond
 
-Un superviseur unique, dans le processus de l'appli, distribue des unités de travail à un `ProcessPoolExecutor` (démarrage `spawn`, identique sur les trois systèmes). Une unité est un réglage et un groupe de passages. Son résultat agrégé est écrit dans SQLite dès qu'elle se termine.
+Un superviseur unique, dans le processus de l'appli, distribue des unités de travail à des processus qu'il crée et surveille lui-même avec `multiprocessing` (démarrage `spawn`, identique sur les trois systèmes). Une unité est un réglage, une mise et un groupe de passages.
 
-- **Pause et arrêt** : plus aucune unité n'est distribuée, les unités en cours se terminent. Leur taille vise moins de 2 secondes. Une unité trop lente est interrompue avec son processus, puis refaite.
+Son résultat est écrit dans SQLite dès qu'elle se termine, sous forme de répartition exacte : nombre d'essais par montant de gain, en centimes. Ces répartitions s'additionnent sans perte, ce qui permet de recalculer la médiane quel que soit le découpage.
+
+- **Pause et arrêt** : plus aucune unité n'est distribuée, les unités en cours se terminent. Leur taille vise moins de 2 secondes. Une unité trop lente est interrompue avec son processus, qui est remplacé, puis refaite. Les autres processus ne sont pas touchés.
 - **Reprise** : les unités absentes de la base sont recalculées.
 - **Graines** : `numpy.random.SeedSequence` dérive une graine par test, réglage et passage. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
 
-*Écartés :* des fils d'exécution, limités pour un modèle écrit en Python pur. Une file externe comme Celery ou Redis, trop lourde à installer pour une appli locale.
+*Écartés :* `ProcessPoolExecutor`, car l'arrêt d'un seul processus rend tout le groupe inutilisable. Des fils d'exécution, limités pour un modèle écrit en Python pur. Une file externe comme Celery ou Redis, trop lourde à installer pour une appli locale.
 
 ### 10. Stockage
 
 Une base SQLite en mode WAL et un dossier de fichiers officiels, rangés par empreinte SHA-256. L'emplacement suit les usages du système (`platformdirs`) et peut être changé par la variable `DONTSTOP_DATA_DIR`.
 
-Tables : `history_versions`, `draws`, `tests`, `settings`, `work_units`, `results`, `predictions`. Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde.
+Tables : `history_versions`, `draws`, `tests`, `settings`, `work_units`, `results`, `references`, `timings`, `predictions`. Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde.
 
 ### 11. Récupération des fichiers FDJ
 
 L'appli lit la page officielle des historiques et y cherche le lien du fichier couvrant la période, au lieu de figer une adresse. L'adresse connue sert de secours, puis l'import manuel. Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo.
 
-### 12. Tests
+### 12. Durée estimée
+
+Aucun calcul n'est lancé pour estimer une durée. L'estimation multiplie le nombre de tirages à jouer par le temps unitaire du modèle : celui mesuré lors des tests précédents sur la machine, sinon l'ordre de grandeur `cost_hint()` déclaré par le modèle, présenté comme approximatif. Elle s'affine dès les premières unités d'un test lancé.
+
+### 13. Toutes les données et couverture
+
+Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilise AG Grid Community, dont les filtres de base suffisent. La couverture compare les réglages jouables, énumérés par le jeu, aux réglages présents en base pour la mise et le nombre de passages choisis. « Calculer les manquants » ouvre un test prérempli, soumis à la même confirmation que les autres.
+
+### 14. Tests
 
 - Moteur : tests unitaires avec données fictives nommées comme telles.
 - Justesse : comparaison à des valeurs énumérées par un code indépendant du moteur.
@@ -132,13 +157,14 @@ L'appli lit la page officielle des historiques et y cherche le lien du fichier c
 ## Risks / Trade-offs
 
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
+- [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul des modèles lents] → nombre d'historiques refaits réduit pour ces modèles, marge élargie en conséquence, et coût compris dans la durée estimée.
 - [Les gains repris au hasard perdent le lien entre numéros populaires et petits gains] → effet limité à la marge, le résultat affiché vient toujours du vrai historique.
 - [Les prix ou les gains fixes ont changé depuis 2019] → règles datées dans le contrat. Les gains du Loto viennent de l'historique, seuls les prix et la table de Numéro7 sont supposés constants. À vérifier sur les anciens règlements au groupe 2.
 - [L'estimation des codes est biaisée par les numéros populaires] → la part des codes est petite et signalée comme estimée.
 - [Un réglage paraît bon parce qu'on en compare des milliers] → marges, rangs ex æquo et vérification des prédictions sur les tirages futurs. Le guide du jalon 4 l'expliquera.
-- [Un modèle lent rend les tests interminables] → durée estimée avant lancement par un court essai, pause et reprise.
+- [Un modèle lent rend les tests interminables] → durée estimée avant lancement sans calcul, pause et reprise.
 
 ## Migration Plan
 

@@ -33,7 +33,7 @@ Ces principes ont été décidés par le propriétaire du projet.
 | P2 | **Tout l'historique sert**, et chaque tirage est joué le même nombre de fois. L'historique n'est pas coupé en deux. |
 | P3 | **Plusieurs indicateurs**, choisis avant les calculs, jamais le seul retour par euro joué. |
 | P4 | Certains indicateurs sont **communs à tous les jeux** et servent à les comparer. D'autres peuvent être propres à un jeu. |
-| P5 | **La mise est un paramètre.** Les réglages se comparent à mise égale. |
+| P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. |
 | P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés. |
 | P7 | **Rien ne se calcule sans l'accord de l'utilisateur**, y compris au premier lancement. |
 | P8 | L'appli est dimensionnée dès le départ pour **beaucoup de données** et des **modèles lents**. |
@@ -52,11 +52,12 @@ Deux garde-fous complètent ces principes :
 |-------|------|
 | Jeu | Un jeu de hasard avec ses règles, ses prix, ses gains et ses données. |
 | Option | Un choix proposé par le jeu (2nd tirage, Étoile+, Numéro7…). |
+| Paramètre du modèle | Un choix qui règle le modèle, sans existence sur le bulletin (plage des numéros tirés…). |
 | Réglage | Une combinaison complète : options et paramètres du jeu, modèle et paramètres du modèle. |
 | Mise | La somme jouée pendant un essai. |
-| Essai | Une suite de tirages consécutifs joués avec un réglage, jusqu'à épuisement de la mise. |
+| Essai | Une suite de tirages consécutifs joués avec un réglage, jusqu'à épuisement de la mise, sans la dépasser. |
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
-| Test | Le calcul d'un ou plusieurs réglages avec la même mise et le même nombre de passages. |
+| Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
 | Repère | Une grille simple de Loto, jouée au hasard, sans option. |
 | Gros lot | Le premier rang de gain d'un jeu. |
 
@@ -113,6 +114,7 @@ permet de prouver que le moteur est juste.
 - Jeux à données générées, comme le video poker. Le contrat d'un jeu les prévoit
   dès le départ.
 - Anglais. Les textes sont regroupés pour faciliter la traduction.
+- Carte de chaleur en 3D des résultats selon plusieurs paramètres.
 - Site public hébergé, comptes, partage en ligne.
 - Achat de grilles ou connexion à un compte FDJ.
 - « Jeu en groupe » et « Packs MultiChances » : ce sont des façons de partager

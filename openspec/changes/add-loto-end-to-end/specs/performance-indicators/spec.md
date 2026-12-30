@@ -7,7 +7,7 @@ Définit les indicateurs calculés pour chaque réglage, avec leur marge d'erreu
 ## ADDED Requirements
 
 ### Requirement: Retour par euro joué
-Le système SHALL calculer le total des gains divisé par le total des mises, sur tous les essais.
+Le système SHALL calculer le total des gains divisé par le total des mises, exactement quand la loi des grilles est connue, sinon sur tous les essais joués.
 
 #### Scenario: Lecture du retour
 - **WHEN** un réglage rend 0,56 € par euro joué
@@ -44,7 +44,7 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 #### Scenario: Beaucoup d'essais, peu de gros lots
 - **WHEN** le nombre de passages est multiplié par 10
 - **THEN** la part de la marge due aux essais diminue
-- **AND** celle due à l'historique reste
+- **AND** celle due à l'historique reste, ce que l'appli explique
 
 #### Scenario: Contrôle de l'intervalle
 - **WHEN** la méthode est appliquée à de nombreux historiques fictifs dont le résultat est connu
@@ -60,7 +60,8 @@ Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'
 
 #### Scenario: Jeu avec un indicateur propre
 - **WHEN** un jeu de test déclare un cinquième indicateur
-- **THEN** il apparaît dans la comparaison de ses réglages avec sa marge et son poids
+- **THEN** il apparaît dans la comparaison de ses réglages avec sa marge
+- **AND** il reçoit par défaut 10 % de la note, les autres poids étant réduits en proportion
 
 ### Requirement: Indicateurs fixés d'avance
 Le système SHALL fixer la liste des indicateurs et le seuil de gros gain avant le lancement d'un test, et les enregistrer avec lui.
