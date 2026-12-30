@@ -1,0 +1,157 @@
+# Cadrage du projet
+
+Ce document fixe le but, les principes et le périmètre. Le comportement détaillé
+est décrit dans `openspec/`. En cas de désaccord entre les deux, le cadrage
+l'emporte et la spec est corrigée. Il ne change qu'avec l'accord du propriétaire
+du projet.
+
+## 1. But
+
+Pour un jeu de hasard donné :
+
+1. mettre en évidence les réglages (options, modèle de prédiction, paramètres)
+   qui donnent les meilleurs résultats ;
+2. prédire les N prochains tirages, postérieurs à l'historique, avec ces mêmes
+   réglages.
+
+Le projet est né d'une curiosité : certains réglages sont-ils rentables, ou
+peut-on prouver le contraire ? Les deux réponses sont de bons résultats. L'appli
+mesure le hasard, elle ne prétend pas le vaincre.
+
+## 2. Public
+
+Des curieux qui installent l'appli eux-mêmes et l'utilisent en local. Elle doit
+être simple à prendre en main, fiable, robuste et facile à étendre.
+
+## 3. Principes
+
+Ces principes ont été décidés par le propriétaire du projet.
+
+| N° | Principe |
+|----|----------|
+| P1 | **Toutes les options d'un jeu se testent de la même façon** : même mise, même nombre d'essais, mêmes tirages, mêmes indicateurs. Aucune n'est écartée d'avance parce qu'elle semble peu rentable. |
+| P2 | **Tout l'historique sert**, et chaque tirage est joué le même nombre de fois. L'historique n'est pas coupé en deux. |
+| P3 | **Plusieurs indicateurs**, choisis avant les calculs, jamais le seul retour par euro joué. |
+| P4 | Certains indicateurs sont **communs à tous les jeux** et servent à les comparer. D'autres peuvent être propres à un jeu. |
+| P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. |
+| P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés. |
+| P7 | **Rien ne se calcule ni ne se télécharge sans l'accord de l'utilisateur**, y compris au lancement. La mise à jour d'un historique est proposée, jeu par jeu. |
+| P8 | L'appli est dimensionnée dès le départ pour **beaucoup de données** et des **modèles lents**. |
+| P9 | Ajouter un jeu ou un modèle revient à **déposer un fichier**, sans toucher au reste. |
+
+Deux garde-fous complètent ces principes :
+
+- **Pas de triche avec le futur.** Pour jouer un tirage, un modèle ne voit que
+  les tirages antérieurs.
+- **Une marge d'erreur est toujours affichée.** Multiplier les essais efface la
+  chance du modèle, pas celle de l'historique.
+
+## 4. Vocabulaire
+
+| Terme | Sens |
+|-------|------|
+| Jeu | Un jeu de hasard avec ses règles, ses prix, ses gains et ses données. |
+| Option | Un choix proposé par le jeu (2nd tirage, Étoile+, Numéro7…). |
+| Paramètre du modèle | Un choix qui règle le modèle, sans existence sur le bulletin (plage des numéros tirés…). |
+| Réglage | Une combinaison complète : options et paramètres du jeu, modèle et paramètres du modèle. |
+| Mise | La somme jouée pendant un essai. |
+| Essai | Une suite de tirages consécutifs joués avec un réglage, jusqu'à épuisement de la mise, sans la dépasser. |
+| Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
+| Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
+| Repère | Une grille simple de Loto, jouée au hasard, sans option. |
+| À actualiser | Se dit d'un résultat calculé avant l'arrivée de nouveaux tirages. |
+| Gros lot | Le premier rang de gain d'un jeu. |
+
+## 5. Indicateurs et note
+
+Quatre indicateurs sont communs à tous les jeux :
+
+| Indicateur | Question à laquelle il répond |
+|------------|-------------------------------|
+| Retour par euro joué | Combien d'euros reviennent en moyenne pour 1 € joué ? |
+| Finir gagnant | Quelle part des essais rapporte plus que la mise ? |
+| Gros gain | Quelle part des essais touche au moins 1 000 € sur un tirage ? |
+| Part récupérée (médiane) | Quelle part de sa mise récupère un joueur « du milieu » ? |
+
+**Note.** Chaque indicateur donne une note partielle
+`100 × valeur / (valeur + repère)`. La note est la moyenne pondérée des notes
+partielles. Un résultat égal au repère vaut 50, et rien ne peut dépasser 100.
+
+**Objectifs.** Un objectif est un jeu de poids, modifiable. Aucun poids n'est nul.
+
+| Objectif | Retour | Part récupérée | Finir gagnant | Gros gain |
+|----------|-------:|---------------:|--------------:|----------:|
+| Perdre le moins possible | 50 % | 30 % | 10 % | 10 % |
+| Finir gagnant | 20 % | 10 % | 60 % | 10 % |
+| Viser un gros lot | 20 % | 10 % | 10 % | 60 % |
+
+**Entre deux jeux**, seuls les indicateurs communs comptent, et le gros lot est
+retiré pour tous : l'historique d'Euromillions ne donne pas son montant quand
+personne ne le gagne.
+
+## 6. Périmètre
+
+### Jeux du MVP
+
+| Jeu | Grille simple | Tirages | Historique retenu | Options |
+|-----|--------------:|---------|-------------------|---------|
+| Loto | 2,20 € | lundi, mercredi, samedi | depuis novembre 2019, 1 119 tirages | 2nd tirage, Numéro7, grilles multiples |
+| Euromillions | 2,50 € | mardi, vendredi | depuis février 2020, 721 tirages | Étoile+, grilles multiples |
+| Super Loto | 3,00 € | dates annoncées | depuis juillet 2019, 35 tirages | Numéro7, grilles multiples |
+| Grand Loto | 5,00 € | un ou deux par an | depuis décembre 2019, 9 tirages | Numéro7, grilles multiples |
+
+Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent. Ils partagent les
+mêmes numéros, mais ont leur prix, leur calendrier, leur historique et leurs
+règles de gros lot, et n'ont pas de 2nd tirage.
+
+### Modèle du MVP
+
+Le modèle **aléatoire**. Son résultat théorique se calcule exactement, ce qui
+permet de prouver que le moteur est juste.
+
+### Hors MVP
+
+- Autres modèles : valeurs fixes, fréquences des numéros, etc.
+- Jeux à données générées, comme le video poker. Le contrat d'un jeu les prévoit
+  dès le départ.
+- Anglais. Les textes sont regroupés pour faciliter la traduction.
+- Carte de chaleur en 3D des résultats selon plusieurs paramètres.
+- Section Paramètres de l'appli.
+- Site public hébergé, comptes, partage en ligne.
+- Achat de grilles ou connexion à un compte FDJ.
+- « Jeu en groupe » et « Packs MultiChances » : ce sont des façons de partager
+  des combinaisons déjà couvertes par les grilles multiples.
+
+## 7. Choix techniques
+
+- **Python 3.13**, géré par mise et uv.
+- **Dash** pour l'interface, **NumPy** pour les calculs, **SQLite** pour le
+  stockage local.
+- Uniquement des composants libres. Licence du projet : MIT.
+
+## 8. Faits vérifiés
+
+Vérifiés le 30 décembre 2026 sur les fichiers et règlements officiels.
+
+- Les historiques sont publiés par la FDJ avec les gains réels par rang :
+  [Loto, Super Loto, Grand Loto](https://www.fdj.fr/jeux-de-tirage/loto/historique),
+  [Euromillions](https://www.fdj.fr/jeux-de-tirage/euromillions-my-million/historique).
+- Prix, grilles multiples et rangs du Loto :
+  [règlement homologué, décision ANJ 2026-PR-023](https://www.anj.fr/sites/default/files/2026-02/D%C3%A9cision%20n%C2%B0%202026-PR-023_HOM%20R%C3%A8glement_Loto2dTirage_PDV-Ligne.pdf).
+- Gains et probabilités de Numéro7, nouveau nom de Joker+ depuis le 30 mars 2026 :
+  [règlement homologué, décision ANJ 2026-PR-021](https://www.anj.fr/sites/default/files/2026-02/D%C3%A9cision%20n%C2%B0%202026-PR-021_HOM%20R%C3%A8glement_Num%C3%A9ro7_PDV-Ligne.pdf).
+- Le numéro de Numéro7 est attribué par la FDJ : on peut évaluer cette option,
+  pas prédire son numéro.
+- Étoile+ paie pour une étoile seule, mais pas pour 1 numéro et 1 étoile.
+- Quand personne ne gagne le gros lot du Grand Loto, il est réparti entre les
+  autres rangs. D'après nos estimations, il a reversé un peu plus que les mises sur
+  9 tirages. Cet échantillon est trop petit pour conclure.
+
+## 9. Limites connues
+
+- **Codes Loto et My Million.** Le nombre de codes en jeu n'est pas publié. Il est
+  estimé à partir du nombre de gagnants, et l'appli le signale.
+- **Règles futures.** Une nouvelle formule du Loto est annoncée pour le
+  4 octobre 2027. Les prix et les gains doivent donc être datés.
+- **Passé et futur.** Un bon résultat passé ne garantit rien : les tirages sont
+  indépendants.

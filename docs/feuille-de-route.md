@@ -1,0 +1,72 @@
+# Feuille de route
+
+Le travail avance sur la branche `flush/openspec`, fusionnée dans `master` à
+chaque jalon. Chaque jalon correspond à un ou plusieurs changements OpenSpec.
+Seul le prochain jalon est spécifié en détail : les suivants le seront avec ce que
+le précédent aura appris.
+
+| Jalon | Contenu | État |
+|-------|---------|------|
+| 1. Cadrage | Cadrage, feuille de route, spec détaillée du jalon 2 | Terminé |
+| 2. Loto de bout en bout | Un jeu et un modèle, des données à la prédiction | Spécifié |
+| 3. Plusieurs jeux | Euromillions, Super Loto, Grand Loto, comparaison entre jeux | À spécifier |
+| 4. Accueil et installation | Accueil, visite de départ, installation simple, guide | À spécifier |
+
+**Le MVP est atteint à la fin du jalon 4.**
+
+## Jalon 2 : Loto de bout en bout
+
+Changement `add-loto-end-to-end`. À la fin, on peut :
+
+- récupérer l'historique officiel du Loto, ou l'importer à la main ;
+- cocher des options et lancer un test, le mettre en pause, l'arrêter, le reprendre ;
+- comparer les réglages avec les quatre indicateurs, leurs marges et la note ;
+- consulter toutes les données dans un tableau triable et filtrable ;
+- voir les réglages peu testés et calculer ceux qui manquent ;
+- prédire les N prochains tirages, puis vérifier ces prédictions.
+
+**Terminé quand :** le moteur retrouve les valeurs théoriques calculées à part,
+un test interrompu reprend sans perte, et le même test relancé donne le même
+résultat.
+
+## Jalon 3 : plusieurs jeux
+
+- Ajouter Euromillions, puis Super Loto et Grand Loto, qui dérivent du Loto et
+  réutilisent son code de mise à jour, sans modifier le moteur. Chaque jeu garde
+  son historique et se met à jour séparément.
+- Écran « Les jeux entre eux » : indicateurs communs, mise égale, hors gros lot.
+  Chaque jeu y est représenté par sa grille simple et son meilleur réglage testé.
+- Avertir quand un historique compte peu de tirages.
+
+**Terminé quand :** l'ajout de ces jeux n'a demandé aucun changement hors de leurs
+propres fichiers, sauf le nouvel écran de comparaison.
+
+## Jalon 4 : accueil et installation
+
+- Accueil avec le meilleur réglage déjà testé pour l'objectif choisi.
+- Visite de départ facultative, sans calcul lancé d'office.
+- Installation en quelques commandes sous Linux, macOS et Windows.
+- Guide d'utilisation et guide « ajouter un jeu ou un modèle ».
+
+**Terminé quand :** une personne qui ne connaît pas le projet installe l'appli et
+obtient un premier résultat avec le seul guide.
+
+## Ensuite
+
+Sans ordre arrêté :
+
+- modèles à valeurs fixes et par fréquences ;
+- video poker ;
+- section Paramètres de l'appli, par exemple pour le nombre de cœurs, le seuil de
+  gros gain, le dossier de données ou la proposition de mise à jour ;
+- carte de chaleur en 3D des résultats ;
+- anglais ;
+- export des résultats.
+
+## À chaque jalon
+
+1. La spec est relue et acceptée avant d'écrire du code.
+2. Le code est écrit avec ses tests.
+3. Le changement est vérifié puis archivé dans OpenSpec, ce qui met à jour
+   `openspec/specs/`.
+4. La branche est fusionnée dans `master` avec un commit de fusion.

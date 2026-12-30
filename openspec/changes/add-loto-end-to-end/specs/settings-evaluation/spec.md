@@ -1,0 +1,115 @@
+# Spec Delta
+
+## Purpose
+
+Garantit que tous les réglages sont joués sur l'historique dans des conditions identiques, pour que leurs différences viennent des réglages et non de la façon de les tester.
+
+## ADDED Requirements
+
+### Requirement: Traitement identique des réglages
+Dans un même test, le système SHALL jouer tous les réglages avec les mêmes mises demandées, le même nombre de passages, les mêmes tirages et les mêmes indicateurs.
+
+#### Scenario: Option réputée peu rentable
+- **WHEN** l'utilisateur coche toutes les options d'un jeu
+- **THEN** chaque combinaison jouable est testée dans les mêmes conditions
+- **AND** aucune n'est retirée au motif de son rendement supposé
+
+### Requirement: Chaque tirage joué le même nombre de fois
+Un passage SHALL comporter un essai commençant à chaque tirage de l'historique. Un essai qui atteint le dernier tirage continue au premier.
+
+#### Scenario: Décompte des tirages joués
+- **WHEN** un réglage de 110 tirages par essai est testé avec 100 passages sur 1 119 tirages
+- **THEN** 111 900 essais sont joués
+- **AND** chaque tirage est joué exactement 11 000 fois
+
+### Requirement: Mise égale
+Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. Le système SHALL afficher la mise réelle.
+
+#### Scenario: Mise atteinte
+- **WHEN** la mise demandée est 330 € et que le réglage coûte 3 € par tirage
+- **THEN** chaque essai joue 110 tirages pour 330 €
+
+#### Scenario: Mise non atteinte
+- **WHEN** la mise demandée est 330 € et que le réglage coûte 184,80 € par tirage
+- **THEN** chaque essai joue 1 tirage pour 184,80 €
+- **AND** le réglage est affiché avec la mention « mise différente », car l'écart dépasse 5 %
+
+### Requirement: Plusieurs mises dans un test
+Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €, et jouer chaque réglage avec chacune.
+
+#### Scenario: Fourchette de mises
+- **WHEN** un test porte sur 6 réglages et les mises 110, 220 et 330 €
+- **THEN** 18 résultats sont calculés, chacun avec sa mise
+
+#### Scenario: Mise hors bornes
+- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €
+- **THEN** l'appli la refuse et rappelle les bornes
+
+#### Scenario: Trop de mises
+- **WHEN** la fourchette donne plus de 50 mises
+- **THEN** le lancement est impossible et l'appli demande d'augmenter le pas
+
+### Requirement: Changement de prix pendant l'historique
+Le nombre de tirages d'un essai SHALL être fixé avec le prix en vigueur au dernier tirage de l'historique. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
+
+#### Scenario: Prix passé de 3 € à 3,50 €
+- **WHEN** le prix d'un réglage est passé de 3 € à 3,50 € et que la mise demandée est 350 €
+- **THEN** chaque essai joue 100 tirages, et chaque tirage reste joué le même nombre de fois
+- **AND** « finir gagnant » compare les gains de chaque essai à ce qu'il a réellement coûté
+
+### Requirement: Réglages injouables
+Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Il SHALL en donner le nombre et la raison.
+
+#### Scenario: Combinaisons retirées
+- **WHEN** des combinaisons cochées ne peuvent pas être jouées
+- **THEN** l'appli affiche leur nombre pour chacune des trois raisons avant le lancement
+
+### Requirement: Repère toujours calculé
+Le système SHALL calculer le repère à la mise réelle de chaque réglage, avec au moins 1 000 passages quel que soit le nombre choisi pour le test, et sans demander à l'utilisateur de le cocher.
+
+#### Scenario: Repère non coché
+- **WHEN** l'utilisateur lance un test sans cocher la grille simple sans option
+- **THEN** le repère est calculé et affiché comme tel
+
+#### Scenario: Petite mise
+- **WHEN** la mise réelle d'un réglage est de 6 €
+- **THEN** le repère joue quand même 4 tirages, pour 8,80 €, afin que sa médiane ne soit pas nulle
+
+#### Scenario: Grosse mise
+- **WHEN** la mise réelle demanderait au repère plus de tirages que l'historique n'en compte
+- **THEN** il joue plusieurs grilles simples par tirage, le plus petit nombre qui convienne
+
+#### Scenario: Repère commun aux tests
+- **WHEN** deux tests utilisent la même version de l'historique, la même mise réelle et le même seuil de gros gain
+- **THEN** ils utilisent exactement les mêmes valeurs de repère
+
+### Requirement: Retour exact quand il est calculable
+Quand la probabilité de chaque grille d'un modèle est connue, le système SHALL calculer le retour par euro joué exactement, tirage par tirage, et non par simulation.
+
+#### Scenario: Gros lot rare
+- **WHEN** le modèle aléatoire est testé avec deux graines différentes
+- **THEN** le retour par euro joué est le même
+- **AND** il ne dépend pas du fait qu'un essai ait touché le gros lot
+
+### Requirement: Justesse démontrable
+Le système SHALL fournir un contrôle qui compare les résultats du moteur aux valeurs théoriques calculées par une autre méthode, pour chaque option du jeu.
+
+#### Scenario: Contrôle réussi
+- **WHEN** le contrôle est lancé sur l'historique du 6 novembre 2019 au 28 décembre 2026, hors codes
+- **THEN** le retour d'une grille simple est 0,539 € par euro joué à 0,001 près
+- **AND** celui d'une grille avec 2nd tirage est 0,562 € à 0,001 près
+- **AND** la part de grilles simples gagnantes est 16,7 % à 0,1 point près
+
+### Requirement: Vitesse de calcul
+Le système SHALL terminer un test de 13 réglages, à 330 € et 100 passages, en moins de 60 secondes sur un ordinateur à 2 cœurs, avec le modèle aléatoire.
+
+#### Scenario: Test de référence
+- **WHEN** le test de référence est lancé sur une machine à 2 cœurs
+- **THEN** il se termine en moins de 60 secondes
+
+### Requirement: Test rejouable
+Le système SHALL enregistrer avec chaque test ses réglages, sa mise, son nombre de passages, sa graine, la version de l'historique et celle de l'appli.
+
+#### Scenario: Relance à l'identique
+- **WHEN** l'utilisateur rejoue un test enregistré avec la même version de l'appli
+- **THEN** tous les indicateurs, marges et notes sont identiques
