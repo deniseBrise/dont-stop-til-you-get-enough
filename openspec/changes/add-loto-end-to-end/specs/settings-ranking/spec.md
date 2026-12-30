@@ -174,7 +174,7 @@ Le système SHALL afficher « incertain » à la place du rang quand plus de 40 
 - **THEN** son rang est « incertain » et sa note reste affichée avec sa marge
 
 ### Requirement: Réglage battu
-Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs retenus dans la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage affiché à mise égale.
+Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs retenus dans la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage affiché, à mise égale : la mise demandée est la même, et les mises réelles, au prix le plus élevé, s'écartent de 5 % au plus.
 
 #### Scenario: Signification affichée
 - **WHEN** l'écran signale des réglages battus
@@ -184,6 +184,10 @@ Le système SHALL signaler comme « battu » un réglage dont tous les indicateu
 - **WHEN** un réglage est signalé comme battu
 - **THEN** il reste affiché par défaut, testable et utilisable pour prédire
 
-#### Scenario: Mise différente
-- **WHEN** un réglage porte la mention « mise différente »
-- **THEN** il ne rend aucun autre réglage battu et n'est pas signalé comme battu
+#### Scenario: Mises réelles éloignées
+- **WHEN** la mise demandée est 330 €, qu'un réglage « Uniquement » joue 184,80 € et qu'un autre réglage joue 330 €
+- **THEN** aucun des deux ne rend l'autre battu
+
+#### Scenario: Mises réelles égales
+- **WHEN** la mise demandée est 10 € et que deux réglages jouent chacun 8,80 €, donc avec la mention « mise différente »
+- **THEN** l'un est signalé comme battu si tous ses indicateurs sont inférieurs à ceux de l'autre au-delà des marges combinées

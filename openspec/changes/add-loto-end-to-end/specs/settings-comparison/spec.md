@@ -44,6 +44,10 @@ Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en 
 - **WHEN** l'utilisateur sélectionne un réglage testé avec plusieurs mises
 - **THEN** l'écran montre comment chacun de ses indicateurs évolue avec la mise
 
+#### Scenario: Complément variable
+- **WHEN** l'utilisateur sélectionne un réglage « Oui » testé à 330 et 1 000 €, dont le complément est de 66 puis 34 grilles simples par essai
+- **THEN** l'écran montre ses résultats aux deux mises, car les valeurs choisies sont les mêmes
+
 ### Requirement: Détail d'un réglage
 La sélection d'un réglage SHALL afficher une explication en phrases simples : sa place pour l'objectif, son retour moyen avec sa marge, et une alerte si les données sont trop peu nombreuses.
 
