@@ -61,8 +61,12 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **WHEN** une grille fixe doit son bon résultat à un seul gros gain
 - **THEN** sa marge est assez large pour ne pas la distinguer du hasard
 
+#### Scenario: Aucun cas observé
+- **WHEN** aucun des 111 900 essais d'un réglage n'atteint le seuil de gros gain
+- **THEN** l'appli affiche 0 % avec une marge d'au moins 3 essais sur 111 900, et non une marge nulle
+
 ### Requirement: Marge non fiable
-Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle qui joue peu de grilles différentes : une même grille y a plus d'une chance sur 1 000 d'être jouée ou, si sa loi n'est pas connue, moins de 5 historiques refaits sur 60 contiennent un gros gain.
+Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un modèle qui joue trop peu de grilles différentes : parmi tous les couples différents d'une grille et d'un tirage qu'il joue, on attend moins de 5 gros gains venant des numéros.
 
 #### Scenario: Grille toujours identique
 - **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi

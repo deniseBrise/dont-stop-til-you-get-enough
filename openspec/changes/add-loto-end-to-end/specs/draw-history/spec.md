@@ -16,7 +16,7 @@ Le système SHALL télécharger l'historique depuis le site officiel de la FDJ, 
 
 #### Scenario: Téléchargement réussi
 - **WHEN** l'utilisateur lance le téléchargement et que le site répond
-- **THEN** les tirages depuis novembre 2019 sont enregistrés
+- **THEN** les tirages depuis novembre 2019 sont enregistrés, même si la FDJ les répartit dans plusieurs fichiers
 - **AND** l'appli affiche leur nombre, la première et la dernière date
 
 ### Requirement: Échec de téléchargement
@@ -44,7 +44,7 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 
 #### Scenario: Fichier d'une autre période de règles
 - **WHEN** l'utilisateur importe un fichier de tirages antérieurs à la première date retenue par le jeu, le 6 novembre 2019 pour le Loto
-- **THEN** ces tirages sont ignorés et l'appli l'indique
+- **THEN** ces tirages sont ignorés et l'appli l'indique, même si le fichier n'a pas les mêmes colonnes que les fichiers récents
 
 #### Scenario: Fichier d'une période suivante
 - **WHEN** la FDJ publie les nouveaux tirages dans un fichier qui commence après ceux déjà connus

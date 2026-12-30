@@ -39,7 +39,7 @@
 - [ ] 5.2 Implémenter le calcul par issues et le retour exact ; vérifier sur l'historique réel 0,539 € et 0,562 € hors codes et 16,7 % de grilles gagnantes
 - [ ] 5.3 Implémenter le calcul par grilles réelles ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire, Numéro7 et codes compris
 - [ ] 5.4 Implémenter les quatre indicateurs, les indicateurs propres à un jeu et le repère, calculé en une fois pour toutes les mises ; vérifier les cas limites de la spec `performance-indicators`, un repère identique dans deux tests et inchangé quand une mise plus grosse le prolonge, et les mises de 10 € et 10 000 €
-- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs la couverture d'au moins 90 % décrite dans la spec `performance-indicators`, la mention « marge non fiable » et une marge qui diminue quand les passages sont multipliés par 10, sauf pour un retour exact ; s'arrêter pour en parler si elle n'est pas atteinte
+- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs la couverture d'au moins 90 % décrite dans la spec `performance-indicators`, la mention « marge non fiable » avec et sans loi déclarée, une marge non nulle quand aucun gros gain n'est observé, et une marge qui diminue quand les passages sont multipliés par 10, sauf pour un retour exact ; s'arrêter pour en parler si elle n'est pas atteinte
 - [ ] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
 - [ ] 5.7 Mesurer le test de référence décrit dans la spec `settings-evaluation`, repère et marges compris ; vérifier qu'il dure moins de 60 secondes sur 2 cœurs
 

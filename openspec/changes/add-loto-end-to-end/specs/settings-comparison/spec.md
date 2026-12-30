@@ -71,8 +71,8 @@ L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont
 - **THEN** l'appli refuse la réunion et dit ce qui diffère
 
 ### Requirement: Grand nombre de réglages
-L'écran SHALL rester utilisable avec 20 000 réglages, avec tri et filtre par option.
+L'écran SHALL rester utilisable avec 20 000 lignes, avec tri et filtre par option. Au-delà, il SHALL demander de choisir une mise.
 
 #### Scenario: Tri d'un grand test
-- **WHEN** un test compte 20 000 réglages et que l'utilisateur trie une colonne
+- **WHEN** 20 000 lignes sont affichées et que l'utilisateur trie une colonne
 - **THEN** le tableau est à jour en moins de 2 secondes

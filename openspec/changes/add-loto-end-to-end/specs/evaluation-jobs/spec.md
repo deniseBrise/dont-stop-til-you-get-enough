@@ -42,6 +42,7 @@ Le système SHALL permettre de mettre un test en pause, de le reprendre et de l'
 - **WHEN** l'utilisateur arrête un test
 - **THEN** plus aucun cœur ne travaille pour ce test après 5 secondes
 - **AND** les réglages calculés restent consultables et le test est marqué « arrêté »
+- **AND** il quitte la file, et peut être repris plus tard là où il s'est arrêté
 
 #### Scenario: Pause avec un modèle lent
 - **WHEN** l'utilisateur met en pause puis reprend un test dont un seul passage dure 20 minutes

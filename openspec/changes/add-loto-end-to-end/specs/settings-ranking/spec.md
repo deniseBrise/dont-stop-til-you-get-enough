@@ -41,6 +41,10 @@ Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de l
 - **WHEN** un indicateur propre à un jeu vaut zéro pour le repère à la mise demandée
 - **THEN** il est retiré de la note de la même façon
 
+#### Scenario: Repère nul à la mise réelle
+- **WHEN** un indicateur est conservé à la mise demandée mais que le repère vaut zéro à la mise réelle d'un réglage
+- **THEN** la note partielle de ce réglage utilise le repère de la mise demandée
+
 #### Scenario: Ajout d'un réglage moins coûteux
 - **WHEN** un réglage dont la mise réelle est plus basse est ajouté à la comparaison
 - **THEN** les indicateurs pris en compte et les notes déjà affichées ne changent pas
@@ -134,7 +138,7 @@ Tant que des réglages affichés attendent leur marge, le système SHALL présen
 - **THEN** le classement n'est pas provisoire, et l'appli indique qu'un réglage n'a pas pu être classé
 
 ### Requirement: Réglage incertain
-Le système SHALL afficher « incertain » à la place du rang quand la marge d'un réglage laisse possibles plus de 40 % des places, et au moins 3 places.
+Le système SHALL afficher « incertain » à la place du rang quand plus de 40 % des places, et au moins 5, restent possibles pour un réglage. Les places possibles vont de son rang à la dernière place, moins le nombre de réglages nettement moins bons que lui.
 
 #### Scenario: Marge très large
 - **WHEN** un réglage peut se trouver entre la 3e et la 11e place sur 13

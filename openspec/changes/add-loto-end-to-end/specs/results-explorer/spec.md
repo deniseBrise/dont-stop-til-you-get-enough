@@ -15,7 +15,7 @@ Le système SHALL présenter tous les résultats enregistrés dans un seul table
 
 #### Scenario: Détail des essais
 - **WHEN** l'utilisateur cherche le résultat de chaque essai
-- **THEN** l'écran indique que les essais sont regroupés par montant de gain, et affiche cette répartition pour le réglage choisi
+- **THEN** l'écran indique que les essais sont regroupés par tranche de gain, et affiche cette répartition pour le réglage choisi
 
 ### Requirement: Tri et filtres
 Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre et par intervalle pour un nombre. Les filtres SHALL se combiner.
@@ -47,10 +47,12 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 #### Scenario: Marge en attente
 - **WHEN** un test a été arrêté avant le calcul des marges d'un réglage
 - **THEN** ce réglage compte comme manquant, car il ne peut pas être classé
+- **AND** l'appli propose de reprendre ce test, sans rejouer ce qui a déjà été calculé
 
-#### Scenario: Marge impossible à calculer
-- **WHEN** le calcul des marges d'un réglage a échoué
+#### Scenario: Réglage en échec
+- **WHEN** le calcul d'un réglage ou de ses marges a échoué
 - **THEN** ce réglage est compté à part, « en échec », et n'est pas repris par « Calculer les manquants »
+- **AND** l'appli permet de le réessayer séparément
 
 #### Scenario: Conditions différentes
 - **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages ou un autre seuil que ceux choisis dans cette vue
@@ -70,5 +72,5 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 - **THEN** l'appli annonce 7 608 réglages, dont 11 à actualiser
 
 #### Scenario: Rien à calculer
-- **WHEN** tous les réglages jouables ont été testés sur la dernière version de l'historique et avec la version de calcul actuelle
+- **WHEN** tous les réglages jouables, hors ceux en échec, ont été testés sur la dernière version de l'historique et avec la version de calcul actuelle
 - **THEN** l'écran l'indique et n'affiche pas l'action
