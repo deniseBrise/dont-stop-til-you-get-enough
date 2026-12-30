@@ -18,7 +18,7 @@ Le système SHALL accepter les grilles multiples admises par le règlement, et l
 
 #### Scenario: Limites du règlement
 - **WHEN** les combinaisons autorisées sont listées
-- **THEN** elles comportent 5 ou 6 numéros avec 1 à 10 numéros Chance, 7 numéros avec 1 à 8, 8 numéros avec 1 à 3, ou 9 numéros avec 1 seul
+- **THEN** ce sont la grille simple, et des grilles multiples de 5 ou 6 numéros avec 1 à 10 numéros Chance, 7 numéros avec 1 à 8, 8 numéros avec 1 à 3, ou 9 numéros avec 1 seul
 
 #### Scenario: Coût d'une grille de 7 numéros
 - **WHEN** un réglage joue 1 grille de 7 numéros et 2 numéros Chance

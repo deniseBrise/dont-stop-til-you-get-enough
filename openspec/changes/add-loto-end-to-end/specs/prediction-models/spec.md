@@ -42,7 +42,7 @@ Un modèle SHALL pouvoir déclarer la loi de ses grilles seulement si elles sont
 
 #### Scenario: Contrôle interrompu
 - **WHEN** le modèle se bloque ou plante pendant ce contrôle pour une forme de grille et des paramètres du modèle
-- **THEN** seuls les réglages de cette forme et de ces paramètres sont en échec, les autres sont calculés et le modèle n'est pas signalé comme invalide
+- **THEN** seuls les réglages qui jouent cette forme avec ces paramètres, même en complément, sont en échec, les autres sont calculés et le modèle n'est pas signalé comme invalide
 
 #### Scenario: Loi juste
 - **WHEN** un modèle dont la loi est juste est contrôlé pour toutes les formes de grille du Loto et trois valeurs de paramètre

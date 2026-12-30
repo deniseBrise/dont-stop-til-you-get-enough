@@ -17,6 +17,11 @@ L'écran Tester SHALL présenter chaque option et paramètre du jeu et du modèl
 - **WHEN** une ligne n'a aucune valeur cochée
 - **THEN** le lancement est impossible et l'appli demande de cocher au moins une valeur sur cette ligne
 
+#### Scenario: Aucune combinaison
+- **WHEN** l'utilisateur ne coche que « uniquement » pour les grilles multiples, avec 5 numéros et 1 numéro Chance
+- **THEN** l'appli annonce 0 réglage et le lancement est impossible
+- **AND** elle explique que c'est une grille simple, à tester avec la valeur « non »
+
 ### Requirement: Tout cocher
 L'écran SHALL proposer sur chaque ligne de tout cocher ou de tout décocher en une action.
 

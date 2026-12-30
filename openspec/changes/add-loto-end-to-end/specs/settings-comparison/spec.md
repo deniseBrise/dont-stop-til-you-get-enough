@@ -53,7 +53,7 @@ La sélection d'un réglage SHALL afficher une explication en phrases simples : 
 
 #### Scenario: Passage à la prédiction
 - **WHEN** l'utilisateur choisit « Prédire avec ce réglage »
-- **THEN** l'écran Prédire s'ouvre avec ce réglage, quel que soit son rang
+- **THEN** l'écran Prédire s'ouvre avec ce réglage et la mise de ce résultat, quel que soit son rang
 
 ### Requirement: Réunir plusieurs tests
 L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, la même version de l'historique et la même version de calcul du moteur et du jeu.

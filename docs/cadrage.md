@@ -56,7 +56,7 @@ Deux garde-fous complètent ces principes :
 | Paramètre du modèle | Un choix qui règle le modèle, sans existence sur le bulletin (plage des numéros tirés…). |
 | Réglage | Une combinaison complète : options et paramètres du jeu, modèle et paramètres du modèle. |
 | Mise | La somme jouée pendant un essai. |
-| Grille multiple | Un groupe de grilles simples qui ont la plupart de leurs numéros en commun. |
+| Grille multiple | Une grille qui réunit plusieurs grilles simples, dont la plupart des numéros sont en commun. Elle se joue, et gagne, comme une seule grille. |
 | Complément | Les grilles simples achetées avec l'argent que le réglage laisse sur la mise. |
 | Essai | Une suite de tirages consécutifs joués avec un réglage. Leur nombre dépend de la mise et du prix le plus élevé de l'historique : la mise n'est jamais dépassée. |
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |

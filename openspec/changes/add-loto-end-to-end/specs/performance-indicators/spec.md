@@ -21,11 +21,15 @@ Le système SHALL calculer la part des essais dont les gains dépassent strictem
 - **THEN** il ne compte pas comme gagnant
 
 ### Requirement: Gros gain
-Le système SHALL calculer la part des essais où au moins une grille, un jeu Numéro7 ou un code rapporte à lui seul au moins 1 000 €. Ce seuil est le même pour toutes les mises et tous les jeux. Elle est calculée exactement quand la loi des grilles est connue, sinon sur les essais joués.
+Le système SHALL calculer la part des essais où au moins une grille, un jeu Numéro7 ou un code rapporte à lui seul au moins 1 000 €. Une grille multiple compte comme une seule grille, pour la somme de ses combinaisons. Ce seuil est le même pour toutes les mises et tous les jeux. Elle est calculée exactement quand la loi des grilles est connue, sinon sur les essais joués.
 
 #### Scenario: Gains d'une même grille
 - **WHEN** une grille rapporte 600 € au tirage principal et 400 € au 2nd tirage
 - **THEN** l'essai atteint le seuil de 1 000 €
+
+#### Scenario: Gains d'une grille multiple
+- **WHEN** une grille de 7 numéros a 4 bons numéros et que ses combinaisons rapportent 3 fois 400 €, 12 fois 20 € et 6 fois 5 €
+- **THEN** elle rapporte 1 470 € et l'essai atteint le seuil, même si aucune combinaison ne l'atteint seule
 
 #### Scenario: Gains de deux grilles
 - **WHEN** deux grilles rapportent chacune 600 €, au même tirage ou non

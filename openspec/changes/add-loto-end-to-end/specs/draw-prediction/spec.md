@@ -73,14 +73,14 @@ Quand une option attribue ses numéros au hasard au moment de jouer, le système
 - **THEN** l'appli indique que son numéro est attribué par la FDJ et ne peut pas être prédit
 
 ### Requirement: Enregistrement systématique
-Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, sa graine, la version de l'historique et sa dernière date, et la version de calcul. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
+Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, son nombre de grilles de complément, sa graine, la version de l'historique et sa dernière date, et la version de calcul. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
 
 #### Scenario: Prédiction produite
 - **WHEN** l'utilisateur demande 3 tirages
 - **THEN** les 3 prédictions sont enregistrées sans autre action et apparaissent en attente de résultat
 
 #### Scenario: Demande répétée
-- **WHEN** l'utilisateur passe de 3 à 5 tirages avec le même réglage et le même historique
+- **WHEN** l'utilisateur passe de 3 à 5 tirages avec le même réglage, le même complément et le même historique
 - **THEN** les 3 premières prédictions sont inchangées et 2 nouvelles sont enregistrées, sans doublon
 
 ### Requirement: Vérification
@@ -92,9 +92,13 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **AND** le total des mises et des gains est mis à jour
 
 #### Scenario: Plusieurs prédictions pour un tirage
-- **WHEN** le même réglage a servi à prédire un tirage plusieurs fois, avec des historiques différents ou après une correction du modèle
+- **WHEN** le même réglage, avec le même complément, a servi à prédire un tirage plusieurs fois, avec des historiques différents ou après une correction du modèle
 - **THEN** toutes ces prédictions sont conservées, et seule la dernière produite avant l'heure limite de prise de jeu compte dans le total
 - **AND** les autres portent la mention « remplacée »
+
+#### Scenario: Compléments différents
+- **WHEN** un tirage est prédit avec un réglage « Oui » d'abord testé à 330 €, puis avec le même réglage testé à 1 000 €
+- **THEN** ce sont deux prédictions distinctes, avec 66 et 6 grilles simples, et toutes deux comptent dans le total
 
 #### Scenario: Tirage corrigé
 - **WHEN** la FDJ corrige un tirage déjà vérifié
