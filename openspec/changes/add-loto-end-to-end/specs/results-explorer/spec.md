@@ -37,8 +37,12 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 - **THEN** la valeur « 7 numéros » apparaît avant « 5 numéros », avec « 2 sur 40 »
 
 #### Scenario: Nouveaux tirages
-- **WHEN** des tirages ont été ajoutés depuis un test
+- **WHEN** des tirages ont été ajoutés ou corrigés depuis un test
 - **THEN** ses réglages sont comptés « à actualiser », à part des réglages jamais testés
+
+#### Scenario: Marge en attente
+- **WHEN** un test a été arrêté avant le calcul des marges d'un réglage
+- **THEN** ce réglage compte comme manquant, car il ne peut pas être classé
 
 #### Scenario: Conditions différentes
 - **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages ou un autre seuil que ceux choisis dans cette vue
@@ -50,6 +54,7 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 #### Scenario: Compléter une valeur
 - **WHEN** l'utilisateur choisit « Calculer les manquants » sur « 7 numéros »
 - **THEN** l'appli annonce 38 réglages et une durée estimée
+- **AND** le test ne contient que ces 38 réglages, même s'ils ne correspondent pas à un croisement complet de cases
 - **AND** le calcul démarre seulement après confirmation
 
 #### Scenario: Après une mise à jour

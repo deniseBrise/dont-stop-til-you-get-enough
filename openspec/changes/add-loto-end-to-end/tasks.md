@@ -16,12 +16,12 @@
 - [ ] 2.5 Implémenter les gains du tirage principal, des grilles multiples et du 2nd tirage ; vérifier par énumération complète sur un petit jeu fictif et par les scénarios de la spec
 - [ ] 2.6 Enregistrer la table de Numéro7 et ses gains ; vérifier qu'un jeu à 1 € rend 0,566 € sans « +ou–1 » (payé 1 €) et 1,230 € avec (payé 2 €), et le double pour un jeu à 2 €
 - [ ] 2.7 Implémenter l'estimation des codes Loto ; vérifier sur un tirage fictif dont le nombre de combinaisons est connu
-- [ ] 2.8 Implémenter le calendrier du Loto et la loi de ses tirages ; vérifier les trois dates qui suivent le 28 décembre 2026 et l'équité des historiques refaits
+- [ ] 2.8 Implémenter le calendrier du Loto et la loi de ses tirages ; vérifier les trois dates qui suivent le 28 décembre 2026, le passage de l'heure limite de 20 h 15 avec une machine sur un autre fuseau, et l'équité des historiques refaits
 
 ## 3. Historique et stockage
 
 - [ ] 3.1 Créer la base SQLite, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
-- [ ] 3.2 Lire et contrôler le fichier officiel ; vérifier avec des fichiers fictifs valides, un numéro 50, un gain manquant, une date en double, une colonne absente et un fichier plus ancien que l'historique
+- [ ] 3.2 Lire et contrôler le fichier officiel ; vérifier avec des fichiers fictifs valides, un numéro 50, un gain manquant, une date en double, une colonne absente, un fichier plus ancien que l'historique et un tirage corrigé
 - [ ] 3.3 Implémenter l'import manuel en ZIP et en CSV ; vérifier que les deux donnent la même version d'historique
 - [ ] 3.4 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture ; vérifier qu'un jeu fictif dérivé la réutilise telle quelle ; vérifier avec un serveur de test (succès, échecs répétés, page modifiée) et l'absence de toute requête sans action de l'utilisateur
 - [ ] 3.5 Implémenter les versions d'historique et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un ancien test retrouve sa version et devient « à actualiser »
@@ -39,21 +39,21 @@
 - [ ] 5.2 Implémenter le calcul par issues et le retour exact ; vérifier sur l'historique réel 0,539 € et 0,562 € hors codes et 16,7 % de grilles gagnantes
 - [ ] 5.3 Implémenter le calcul par grilles réelles ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire
 - [ ] 5.4 Implémenter les quatre indicateurs, les indicateurs propres à un jeu et le repère, calculé en une fois pour toutes les mises ; vérifier les cas limites de la spec `performance-indicators`, un repère identique dans deux tests et les mises de 10 € et 10 000 €
-- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs une couverture d'au moins 90 % pour les quatre indicateurs, avec 1 et 100 passages, des essais de 10 et 110 tirages et des grilles aléatoires, limitées et fixes, et une marge qui diminue quand les passages sont multipliés par 10 ; s'arrêter pour en parler si elle n'est pas atteinte
+- [ ] 5.5 Implémenter les marges d'erreur ; vérifier sur des historiques fictifs une couverture d'au moins 90 % pour les quatre indicateurs, avec 1 et 100 passages, des essais de 10 et 110 tirages et des grilles aléatoires, limitées et fixes, et une marge qui diminue quand les passages sont multipliés par 10, sauf pour un retour exact ; s'arrêter pour en parler si elle n'est pas atteinte
 - [ ] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
 - [ ] 5.7 Mesurer le test de référence décrit dans la spec `settings-evaluation`, repère et marges compris ; vérifier qu'il dure moins de 60 secondes sur 2 cœurs
 
 ## 6. Note et classement
 
 - [ ] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les valeurs 50 et 94 de la spec, le plafond, l'indicateur trop rare, une marge qui diminue avec les passages et la stabilité à l'ajout d'un réglage
-- [ ] 6.2 Implémenter rangs, ex æquo, « incertain » et « battu » ; vérifier par des tests couvrant chaque scénario de la spec `settings-ranking`
+- [ ] 6.2 Implémenter marge combinée, rangs, ex æquo, « incertain » et « battu » ; vérifier par des tests couvrant chaque scénario de la spec `settings-ranking`
 
 ## 7. Tâches de fond
 
 - [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression et les quatre indicateurs identiques avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'un essai au plus par cœur
-- [ ] 7.3 Implémenter la reprise après plantage ; vérifier en tuant le processus que le résultat final est identique
-- [ ] 7.4 Isoler les échecs et les modèles trop lents ; vérifier avec trois modèles fictifs, l'un en erreur, l'un bloqué et l'un qui fait planter son processus, que leur réglage est en échec sans être relancé et que les autres calculs continuent
+- [ ] 7.3 Implémenter la reprise après plantage ; vérifier que le résultat final est identique après avoir tué le processus, et après une pause au milieu d'une unité, pendant le test comme pendant les marges
+- [ ] 7.4 Isoler les échecs et les modèles trop lents ; vérifier avec trois modèles fictifs, l'un en erreur, l'un bloqué et l'un qui fait planter son processus, que leur réglage est en échec sans être relancé, que les autres calculs continuent, et qu'un modèle à 0,5 seconde par tirage n'est pas jugé bloqué à grosse mise
 - [ ] 7.5 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
 
 ## 8. Interface : socle et écran Tester
@@ -71,8 +71,8 @@
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles
 - [ ] 9.3 Vérifier l'écran Comparer avec 20 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données » ; vérifier dans un navigateur le tri, des filtres combinés et la conservation des colonnes choisies
-- [ ] 9.5 Créer la vue de couverture et « Calculer les manquants » ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
-- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée et des codes exclus du total
+- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants » et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
+- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé et des codes exclus du total
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 

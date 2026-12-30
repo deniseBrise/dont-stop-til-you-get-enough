@@ -75,11 +75,15 @@ Le système SHALL inclure le tirage au sort des codes dans les gains de chaque c
 - **THEN** l'appli indique que le nombre de codes en jeu est estimé à partir du nombre de gagnants
 
 ### Requirement: Calendrier du Loto
-Le système SHALL connaître les jours de tirage du Loto : lundi, mercredi et samedi.
+Le système SHALL connaître les jours de tirage du Loto, lundi, mercredi et samedi, et l'heure limite de prise de jeu, 20 h 15 à l'heure de Paris.
 
 #### Scenario: Prochains tirages
 - **WHEN** le dernier tirage connu est celui du lundi 28 décembre 2026
 - **THEN** les trois suivants sont ceux des 30 décembre 2026, 2 janvier 2027 et 4 janvier 2027
+
+#### Scenario: Soir de tirage
+- **WHEN** il est 23 h à Paris un lundi de tirage
+- **THEN** le prochain tirage est celui du mercredi, quel que soit le fuseau horaire de la machine
 
 ### Requirement: Façons de jouer non modélisées
 Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », et mélange de grilles de formes différentes sur un même tirage.

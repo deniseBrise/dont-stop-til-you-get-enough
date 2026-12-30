@@ -43,12 +43,13 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 
 #### Scenario: Beaucoup d'essais, peu de gros lots
 - **WHEN** le nombre de passages est multiplié par 10
-- **THEN** la part de la marge due aux essais diminue
+- **THEN** la part de la marge due aux essais diminue pour les indicateurs simulés
+- **AND** la marge d'un retour calculé exactement ne change pas
 - **AND** celle due à l'historique reste, ce que l'appli explique
 
 #### Scenario: Un seul passage
 - **WHEN** un test est lancé avec 1 passage
-- **THEN** chaque indicateur a une marge, plus large qu'avec 10 passages
+- **THEN** chaque indicateur a une marge, plus large qu'avec 10 passages pour les indicateurs simulés
 
 #### Scenario: Contrôle de l'intervalle
 - **WHEN** la méthode est appliquée à de nombreux historiques fictifs dont le résultat est connu
@@ -58,6 +59,14 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 #### Scenario: Grille chanceuse
 - **WHEN** une grille fixe doit son bon résultat à un seul gros gain
 - **THEN** sa marge est assez large pour ne pas la distinguer du hasard
+
+### Requirement: Marge en attente
+Le système SHALL rendre les indicateurs d'un réglage consultables avant que leurs marges soient calculées, avec la mention « marge en attente ». Un réglage sans marge MUST NOT recevoir de rang ni être signalé comme battu.
+
+#### Scenario: Modèle lent
+- **WHEN** les passages du test d'un réglage sont terminés et que ses marges restent à calculer
+- **THEN** ses indicateurs et sa note sont affichés avec « marge en attente »
+- **AND** l'utilisateur peut arrêter le test sans perdre ces résultats
 
 ### Requirement: Indicateurs propres à un jeu
 Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux.

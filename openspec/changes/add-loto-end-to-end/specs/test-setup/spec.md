@@ -43,6 +43,13 @@ Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numér
 - **WHEN** l'utilisateur ouvre l'écran Tester pour le Loto
 - **THEN** il peut cocher sans ou avec 2nd tirage, le premier et le second jeu Numéro7 avec leur formule, 5 à 9 numéros, 1 à 10 numéros Chance, et 1, 2, 5, 10, 30 ou 100 grilles
 
+### Requirement: Liste de réglages préparée
+Quand un test est préparé depuis la vue des réglages à compléter, l'écran SHALL afficher la liste exacte de ses réglages à la place des cases, et permettre d'y renoncer pour revenir aux cases.
+
+#### Scenario: Réglages manquants
+- **WHEN** l'utilisateur arrive avec 38 réglages manquants
+- **THEN** l'écran indique « 38 réglages choisis », permet de consulter leur liste et affiche la durée estimée
+
 ### Requirement: Mise unique ou fourchette
 L'écran SHALL permettre de saisir une mise, ou une fourchette avec un minimum, un maximum et un pas, et afficher la liste des mises obtenues.
 
@@ -79,7 +86,8 @@ L'écran SHALL afficher en continu le nombre de réglages et de résultats à ca
 
 #### Scenario: Estimation de durée
 - **WHEN** l'utilisateur modifie une case, la mise ou le nombre de passages
-- **THEN** le nombre de réglages et la durée estimée, repère et marges compris, sont mis à jour en moins d'une seconde
+- **THEN** le nombre de réglages et la durée estimée sont mis à jour en moins d'une seconde
+- **AND** la durée distingue le temps des premiers résultats et celui du test complet, repère et marges compris
 
 #### Scenario: Aucun calcul pour estimer
 - **WHEN** aucun test n'a encore été lancé sur cette machine

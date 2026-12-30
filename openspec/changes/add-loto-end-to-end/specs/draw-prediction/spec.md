@@ -14,7 +14,7 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **THEN** l'appli affiche les grilles des 30 décembre 2026, 2 janvier 2027 et 4 janvier 2027
 
 #### Scenario: Tirage déjà passé
-- **WHEN** l'historique n'est pas à jour et qu'un tirage a déjà eu lieu
+- **WHEN** l'historique n'est pas à jour et que l'heure limite d'un tirage est passée
 - **THEN** l'appli le signale et propose de mettre à jour l'historique avant de prédire
 - **AND** si l'utilisateur continue sans mise à jour, seuls les tirages à venir sont prédits
 
@@ -65,8 +65,12 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 
 #### Scenario: Plusieurs prédictions pour un tirage
 - **WHEN** le même réglage a servi à prédire un tirage plusieurs fois, avec des historiques différents
-- **THEN** toutes ces prédictions sont conservées, et seule la dernière produite avant le tirage compte dans le total
+- **THEN** toutes ces prédictions sont conservées, et seule la dernière produite avant l'heure limite de prise de jeu compte dans le total
 - **AND** les autres portent la mention « remplacée »
+
+#### Scenario: Tirage corrigé
+- **WHEN** la FDJ corrige un tirage déjà vérifié
+- **THEN** la vérification et le total sont recalculés, et l'appli signale la correction
 
 #### Scenario: Lecture des bons numéros
 - **WHEN** un numéro prédit est sorti

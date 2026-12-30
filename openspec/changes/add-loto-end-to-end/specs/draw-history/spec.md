@@ -44,6 +44,7 @@ Le système MUST NOT remplacer un historique par un fichier où il manque des ti
 #### Scenario: Tirage corrigé par la FDJ
 - **WHEN** un nouveau fichier donne un résultat différent pour un tirage déjà connu
 - **THEN** il est accepté comme une nouvelle version et l'appli signale les tirages modifiés
+- **AND** les résultats calculés sur l'ancienne version passent « à actualiser »
 
 ### Requirement: Contrôle des tirages
 Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide et unique, numéros dans les bornes et sans doublon, gains présents pour chaque rang. Un fichier non conforme MUST être refusé en entier.
@@ -75,7 +76,7 @@ Le système SHALL proposer la mise à jour du jeu sélectionné quand son calend
 - **THEN** l'appli affiche la date de la dernière mise à jour, sans affirmer qu'un tirage a eu lieu
 
 ### Requirement: Résultats à actualiser
-Après l'ajout de tirages, le système SHALL garder les résultats existants et les signaler comme « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
+Après l'ajout ou la correction de tirages, le système SHALL garder les résultats existants et les signaler comme « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
 
 #### Scenario: Nouveau tirage
 - **WHEN** un tirage est ajouté alors que 11 réglages ont été testés

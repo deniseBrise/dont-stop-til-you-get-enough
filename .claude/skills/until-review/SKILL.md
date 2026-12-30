@@ -13,8 +13,11 @@ donne lieu à aucun commit**, et pas avant.
 
 1. Travailler sur une branche, jamais directement sur `master`, avec un dépôt
    sans modification en attente.
-2. Fixer la cible : l'argument reçu, sinon `origin/master...HEAD`. Elle reste la
-   même pour toutes les passes. Si elle est vide, le dire et s'arrêter.
+2. Fixer la cible : l'argument reçu, sinon `origin/master...HEAD`. Si elle est
+   vide, le dire et s'arrêter.
+3. Garder le même point de départ pour toutes les passes, et toujours aller
+   jusqu'à `HEAD`. Si l'argument désigne un commit ou une plage déjà terminée,
+   l'étendre à `HEAD` dès la deuxième passe, pour relire aussi les corrections.
 
 ## Une passe
 

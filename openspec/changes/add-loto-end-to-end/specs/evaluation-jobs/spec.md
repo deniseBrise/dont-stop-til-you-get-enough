@@ -52,15 +52,19 @@ Le système SHALL proposer au démarrage de reprendre un test interrompu, à par
 #### Scenario: Fermeture brutale
 - **WHEN** l'appli est tuée pendant un test puis relancée
 - **THEN** elle propose de reprendre le test sans le lancer d'office
-- **AND** le résultat final est identique à celui d'un test non interrompu
+- **AND** le résultat final est identique à celui d'un test non interrompu, même s'il avait été mis en pause au milieu d'un réglage
 
 ### Requirement: Modèle bloqué
-Le système SHALL interrompre un réglage dont un seul essai dure plus de 5 minutes, le marquer « en échec » et poursuivre les autres. Il MUST NOT le relancer de lui-même.
+Le système SHALL interrompre un réglage dont le modèle met plus de 5 minutes à répondre pour un seul tirage, le marquer « en échec » et poursuivre les autres. Il MUST NOT le relancer de lui-même.
 
 #### Scenario: Boucle sans fin
 - **WHEN** un modèle ne rend jamais ses grilles
 - **THEN** le réglage est marqué « en échec » avec la mention « modèle trop lent ou bloqué »
 - **AND** le test se termine avec les autres réglages
+
+#### Scenario: Modèle lent à grosse mise
+- **WHEN** un modèle répond en 0,5 seconde par tirage et qu'un essai compte 1 090 tirages
+- **THEN** le réglage n'est pas considéré comme bloqué
 
 ### Requirement: Échec isolé
 Si un réglage échoue, le système SHALL poursuivre les autres et afficher la cause de l'échec.

@@ -34,7 +34,7 @@ Ces principes ont été décidés par le propriétaire du projet.
 | P3 | **Plusieurs indicateurs**, choisis avant les calculs, jamais le seul retour par euro joué. |
 | P4 | Certains indicateurs sont **communs à tous les jeux** et servent à les comparer. D'autres peuvent être propres à un jeu. |
 | P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. |
-| P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés. |
+| P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés, sauf un indicateur trop rare pour être mesuré à la mise choisie (voir § 5). |
 | P7 | **Rien ne se calcule ni ne se télécharge sans l'accord de l'utilisateur**, y compris au lancement. La mise à jour d'un historique est proposée, jeu par jeu. |
 | P8 | L'appli est dimensionnée dès le départ pour **beaucoup de données** et des **modèles lents**. |
 | P9 | Ajouter un jeu ou un modèle revient à **déposer un fichier**, sans toucher au reste. |
@@ -43,8 +43,9 @@ Deux garde-fous complètent ces principes :
 
 - **Pas de triche avec le futur.** Pour jouer un tirage, un modèle ne voit que
   les tirages antérieurs.
-- **Une marge d'erreur est toujours affichée.** Multiplier les essais efface la
-  chance du modèle, pas celle de l'historique.
+- **Un résultat est toujours donné avec sa marge d'erreur.** Multiplier les essais
+  efface la chance du modèle, pas celle de l'historique. Tant que la marge n'est
+  pas calculée, l'appli le dit et ne classe pas le résultat.
 
 ## 4. Vocabulaire
 
@@ -61,7 +62,7 @@ Deux garde-fous complètent ces principes :
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
 | Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises, le même nombre de passages et le même seuil de gros gain. |
 | Repère | Une grille simple de Loto, jouée au hasard, sans option. |
-| À actualiser | Se dit d'un résultat calculé avant l'arrivée de nouveaux tirages. |
+| À actualiser | Se dit d'un résultat calculé avant l'ajout ou la correction de tirages. |
 | Gros lot | Le premier rang de gain d'un jeu. |
 
 ## 5. Indicateurs et note
@@ -146,6 +147,8 @@ Vérifiés le 30 décembre 2026 sur les fichiers et règlements officiels.
   [règlement homologué, décision ANJ 2026-PR-023](https://www.anj.fr/sites/default/files/2026-02/D%C3%A9cision%20n%C2%B0%202026-PR-023_HOM%20R%C3%A8glement_Loto2dTirage_PDV-Ligne.pdf).
 - Gains et probabilités de Numéro7, nouveau nom de Joker+ depuis le 30 mars 2026 :
   [règlement homologué, décision ANJ 2026-PR-021](https://www.anj.fr/sites/default/files/2026-02/D%C3%A9cision%20n%C2%B0%202026-PR-021_HOM%20R%C3%A8glement_Num%C3%A9ro7_PDV-Ligne.pdf).
+- Le Loto se joue jusqu'à 20 h 15 les jours de tirage, à l'heure de Paris :
+  [page « Comment jouer » de la FDJ](https://www.fdj.fr/jeux-de-tirage/loto/comment-jouer).
 - Le numéro de Numéro7 est attribué par la FDJ : on peut évaluer cette option,
   pas prédire son numéro.
 - Étoile+ paie pour une étoile seule, mais pas pour 1 numéro et 1 étoile.

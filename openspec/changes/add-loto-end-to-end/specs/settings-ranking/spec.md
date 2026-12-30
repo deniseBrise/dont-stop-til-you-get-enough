@@ -26,7 +26,7 @@ La note SHALL prendre en compte tous les indicateurs calculés pour le réglage,
 - **THEN** l'indicateur garde 5 % de la note et les autres poids sont ajustés pour totaliser 100 %
 
 ### Requirement: Indicateur trop rare
-Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de la note un indicateur que moins de 20 essais du repère atteignent à cette mise. Cette règle vaut pour tous les réglages joués à cette mise et MUST NOT dépendre des réglages affichés.
+Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de la note « finir gagnant » ou le gros gain si moins de 20 essais du repère y parviennent à cette mise. Cette règle vaut pour tous les réglages joués à cette mise et MUST NOT dépendre des réglages affichés.
 
 #### Scenario: Seuil démesuré
 - **WHEN** le seuil de gros gain est de 5 000 000 € et que 3 essais du repère l'atteignent
@@ -36,6 +36,10 @@ Pour une mise demandée et un seuil de gros gain, le système SHALL retirer de l
 #### Scenario: Ajout d'un réglage moins coûteux
 - **WHEN** un réglage dont la mise réelle est plus basse est ajouté à la comparaison
 - **THEN** les indicateurs pris en compte et les notes déjà affichées ne changent pas
+
+#### Scenario: Indicateurs différents selon la mise
+- **WHEN** plusieurs mises sont affichées ensemble et que le gros gain n'est retenu que pour certaines
+- **THEN** les réglages sont classés mise par mise, sans rang commun, et l'appli dit pourquoi
 
 ### Requirement: Objectifs
 Le système SHALL proposer trois objectifs, qui fixent les poids des indicateurs, et permettre de modifier ces poids puis d'y revenir.
@@ -73,15 +77,26 @@ Le système SHALL calculer la marge de la note à partir des mêmes historiques 
 - **WHEN** l'utilisateur change un poids
 - **THEN** la marge de la note est mise à jour sans relancer de calcul
 
+### Requirement: Marge combinée
+La marge combinée de deux réglages SHALL être la racine carrée de la somme des carrés de leurs marges s'ils ont le même modèle avec les mêmes paramètres du modèle, et la somme de leurs marges sinon.
+
+#### Scenario: Même modèle
+- **WHEN** deux réglages du modèle aléatoire sur tous les numéros ont chacun une marge de 0,6
+- **THEN** leur marge combinée est 0,85
+
+#### Scenario: Plages de numéros différentes
+- **WHEN** un réglage joue les numéros 1 à 31 et l'autre 32 à 49, chacun avec une marge de 0,6
+- **THEN** leur marge combinée est 1,2
+
 ### Requirement: Rangs et égalités
-Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Celle-ci est la racine carrée de la somme des carrés de leurs deux marges. Les réglages de même rang sont « ex æquo ».
+Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Les réglages de même rang sont « ex æquo ».
 
 #### Scenario: Écart trop faible
-- **WHEN** deux réglages ont 56,0 et 55,2, chacun avec une marge de 0,6, soit une marge combinée de 0,85
+- **WHEN** deux réglages ont 56,0 et 55,2 avec une marge combinée de 0,85
 - **THEN** ils portent le même rang avec la mention « ex æquo »
 
 #### Scenario: Écart suffisant
-- **WHEN** deux réglages ont 56,0 et 55,0, chacun avec une marge de 0,6
+- **WHEN** deux réglages ont 56,0 et 55,0 avec une marge combinée de 0,85
 - **THEN** le second est classé derrière le premier
 
 #### Scenario: Trois réglages proches
