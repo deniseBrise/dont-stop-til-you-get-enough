@@ -47,6 +47,7 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 #### Scenario: Prédiction demandée pendant un test
 - **WHEN** l'utilisateur demande une prédiction alors qu'un long test est en cours
 - **THEN** ses grilles sont produites aussitôt, sans attendre la fin du test ni celle de l'essai en cours
+- **AND** la chance de finir gagnant, si son calcul est estimé à moins de 10 secondes, n'attend pas non plus, même derrière un test en pause
 
 ### Requirement: Pause, reprise et arrêt
 Le système SHALL permettre de mettre un test en pause, de le reprendre et de l'arrêter, en gardant les réglages déjà calculés. La pause et l'arrêt MUST prendre effet en moins de 5 secondes, quel que soit le modèle.

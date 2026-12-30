@@ -29,7 +29,7 @@
 
 ## 4. Modèles
 
-- [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle du modèle, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, un dont les numéros d'une grille sont liés, un qui se bloque pour une seule forme de grille, un dont la loi est juste sur toutes les formes de grille, et un qui ne répond jamais, sans effet sur la découverte
+- [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle du modèle, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, un dont les numéros d'une grille sont liés, un qui se bloque pour une seule forme de grille, un dont la loi est juste sur toutes les formes de grille, un utilisé par deux jeux fictifs aux bornes différentes, et un qui ne répond jamais, sans effet sur la découverte
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi, en déclarant à tort qu'elle ne dépend pas de l'historique, et en gardant en mémoire l'historique des appels précédents, dans ses grilles ou seulement dans leur loi ; vérifier aussi qu'un modèle qui modifie l'historique reçu ne change rien aux autres essais
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 
@@ -45,7 +45,7 @@
 
 ## 6. Note et classement
 
-- [ ] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les valeurs 50 et 94 de la spec, le plafond, l'indicateur propre et sa référence, une marge qui diminue avec les passages et la stabilité à l'ajout d'un réglage
+- [ ] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les valeurs 50 et 94 de la spec, le plafond, l'indicateur propre et sa référence, une marge qui diminue avec les passages, son minimum quand aucun gros gain n'est observé et la stabilité à l'ajout d'un réglage
 - [ ] 6.2 Implémenter marge combinée, rangs provisoires ou définitifs, ex æquo, « incertain » et « battu » ; vérifier par des tests couvrant chaque scénario de la spec `settings-ranking`
 
 ## 7. Tâches de fond
@@ -58,7 +58,7 @@
 
 ## 8. Interface : socle et écran Tester
 
-- [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier l'écoute sur la seule machine locale, le refus d'une requête avec un en-tête `Host` ou `Origin` étranger, le double lancement et le nombre de cœurs utilisés
+- [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier l'écoute sur la seule machine locale, le refus d'une requête avec un en-tête `Host`, `Origin` ou `Sec-Fetch-Site` étranger et de l'affichage dans un cadre, le double lancement et le nombre de cœurs utilisés
 - [ ] 8.2 Créer la feuille de style de la maquette ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer la proposition de téléchargement ou de mise à jour et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part au démarrage ni au changement de jeu
 - [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, résumé et durée ; vérifier dans un navigateur le comptage à une et à plusieurs mises, dont les 15 formules de Numéro7, les trois valeurs de « Grilles multiples », « Tout cocher » et le lancement, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
@@ -72,7 +72,7 @@
 - [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur le tri, des filtres combinés, la conservation des colonnes choisies, et le temps pour trier ou filtrer des résultats fictifs, et pour afficher la fin du tableau : moins de 3 secondes pour 700 000, moins de 10 pour 1 500 000
 - [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage, dont un réglage en échec pendant ses marges, un réglage déjà prévu par un test en pause et un résultat commun à deux valeurs, et qu'aucun calcul ne part sans confirmation
-- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont une demande avec un historique en retard de plusieurs tirages, un réglage avec Numéro7, un réglage avec deux compléments différents, « Oui » et « Uniquement » sans complément, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai, un calcul estimé à plus de 10 secondes et son retour signalé comme une estimation, et un modèle corrigé depuis le test
+- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont une demande avec un historique en retard de plusieurs tirages, un réglage avec Numéro7, un réglage avec deux compléments différents, « Oui » et « Uniquement » sans complément, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai et une autre derrière un test en pause, chance de finir gagnant comprise, un calcul estimé à plus de 10 secondes et son retour signalé comme une estimation, et un modèle corrigé depuis le test
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 

@@ -15,7 +15,7 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 - **AND** elle n'est pas joignable depuis une autre machine du réseau
 
 #### Scenario: Page d'un autre site
-- **WHEN** une page d'un autre site, ouverte sur la même machine, envoie une requête à l'appli, même par un nom de domaine qui désigne cette machine
+- **WHEN** une page d'un autre site, ouverte sur la même machine, tente de joindre l'appli ou de l'afficher dans un cadre, même par un nom de domaine qui désigne cette machine
 - **THEN** la requête est refusée, et rien n'est lu, calculé ni téléchargé
 
 #### Scenario: Appli déjà lancée

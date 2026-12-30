@@ -102,6 +102,10 @@ Le système SHALL calculer la marge de la note à partir des mêmes historiques 
 - **WHEN** le nombre de passages est multiplié par 10
 - **THEN** la part de la marge de la note due aux essais diminue, comme pour les indicateurs
 
+#### Scenario: Gros gain jamais observé
+- **WHEN** la loi des grilles n'est pas connue, qu'aucun des 111 900 essais à 330 € ne touche un gros gain et que l'objectif est « Viser un gros lot »
+- **THEN** la marge de la note est d'au moins 1,16 point : la marge de 3 essais donne 1,95 sur 100 à cet indicateur, qui compte pour 60 %
+
 #### Scenario: Poids modifiés
 - **WHEN** l'utilisateur change un poids
 - **THEN** la marge de la note est mise à jour sans relancer de calcul
