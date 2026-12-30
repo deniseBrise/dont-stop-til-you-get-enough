@@ -61,7 +61,7 @@
 - [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier l'écoute sur la seule machine locale, le double lancement et le nombre de cœurs utilisés
 - [ ] 8.2 Créer la feuille de style de la maquette ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer la proposition de téléchargement ou de mise à jour et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part au démarrage ni au changement de jeu
-- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, résumé et durée ; vérifier dans un navigateur le comptage, dont les 15 formules de Numéro7, les trois valeurs de « Grilles multiples », « Tout cocher » et le lancement, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
+- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, résumé et durée ; vérifier dans un navigateur le comptage à une et à plusieurs mises, dont les 15 formules de Numéro7, les trois valeurs de « Grilles multiples », « Tout cocher » et le lancement, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
 - [ ] 8.5 Créer l'aide, sa recherche, les définitions affichées sur place et l'explication des façons de jouer non proposées ; vérifier que chaque terme du cadrage y est défini
 - [ ] 8.6 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise, l'arrêt et le rejeu, avec son avertissement quand la version de calcul a changé
 

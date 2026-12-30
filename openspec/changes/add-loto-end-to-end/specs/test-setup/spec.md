@@ -66,7 +66,7 @@ L'écran SHALL permettre de saisir une mise, ou une fourchette avec un minimum, 
 #### Scenario: Fourchette
 - **WHEN** l'utilisateur saisit de 110 € à 330 € par pas de 110 €
 - **THEN** l'écran affiche 110, 220 et 330 €
-- **AND** le nombre de résultats à calculer est multiplié par 3
+- **AND** le nombre de résultats à calculer est la somme des réglages jouables à chacune des trois mises, sans les doublons
 
 #### Scenario: Mise unique
 - **WHEN** le minimum et le maximum sont égaux

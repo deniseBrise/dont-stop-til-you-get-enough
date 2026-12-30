@@ -48,6 +48,10 @@ Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en 
 - **WHEN** l'utilisateur sélectionne un réglage « Oui » testé à 330 et 1 000 €, dont le complément est de 66 puis 34 grilles simples par essai
 - **THEN** l'écran montre ses résultats aux deux mises, car les valeurs choisies sont les mêmes
 
+#### Scenario: Choix réunis à une seule mise
+- **WHEN** l'utilisateur sélectionne un résultat à 924 € qui réunit « Oui » et « Uniquement », alors que ces deux choix ont chacun leur résultat à 330 €
+- **THEN** l'écran montre une évolution pour chaque choix, et les deux passent par le résultat à 924 €
+
 ### Requirement: Détail d'un réglage
 La sélection d'un réglage SHALL afficher une explication en phrases simples : sa place pour l'objectif, son retour moyen avec sa marge, et une alerte si les données sont trop peu nombreuses.
 
