@@ -36,7 +36,7 @@ Le système SHALL permettre de prédire avec n'importe quel réglage testé, mê
 - **THEN** les grilles sont produites et le rang du réglage est rappelé
 
 ### Requirement: Présentation honnête
-L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable.
+L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable. Ces trois chiffres SHALL porter sur le réglage entier, Numéro7 et codes compris.
 
 #### Scenario: Chance de finir gagnant
 - **WHEN** l'utilisateur demande une prédiction pour N tirages
@@ -55,6 +55,10 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 #### Scenario: Chiffres affichés
 - **WHEN** 3 tirages sont prédits avec un réglage à 3 € qui rend 0,56 € par euro joué
 - **THEN** l'appli affiche 9 € à miser et environ 5 € de retour moyen, avec sa marge
+
+#### Scenario: Chiffres avec Numéro7
+- **WHEN** 3 tirages sont prédits avec une grille simple et un jeu Numéro7 à 2 € avec « +ou–1 »
+- **THEN** l'appli affiche 18,60 € à miser et environ 11 € de retour moyen, Numéro7 compris
 
 ### Requirement: Éléments non prédictibles
 Quand une option attribue ses numéros au hasard au moment de jouer, le système SHALL le dire au lieu de proposer des numéros.

@@ -185,7 +185,7 @@ Les répartitions s'additionnent sans perte, ce qui permet de reprendre n'import
 - le nombre d'essais par tranche de gain de 0,1 % de la mise réelle, jusqu'à 300 %, plus une tranche pour le reste, pour la médiane ;
 - le nombre d'essais dont les gains dépassent leur coût réel, pour « finir gagnant » ;
 - le nombre d'essais où une grille, un code ou un jeu Numéro7 atteint le seuil à lui seul, pour le gros gain des modèles sans loi connue ;
-- les totaux des gains et des mises, séparés entre les grilles, Numéro7 et les codes, car le retour affiché avec les prédictions ne porte que sur les grilles ;
+- les totaux des gains et des mises, séparés entre les grilles, Numéro7 et les codes, car le retour affiché à côté des prédictions vérifiées ne porte que sur les grilles (décision 14) ;
 - pour les modèles sans loi connue, une estimation du nombre de couples grille-tirage différents (HyperLogLog, 4 Ko, erreur d'environ 2 %), qui se réunit elle aussi sans perte. Un simple compteur ne suffirait pas : une grille toujours identique, jouée 20 fois à chaque tirage, y compterait 22 380 couples au lieu de 1 119 ;
 - ce que le jeu déclare pour ses indicateurs propres, sous une forme qui s'additionne aussi.
 
@@ -243,7 +243,7 @@ La graine d'une prédiction dérive du réglage, de la date du tirage, de la ver
 
 La chance de finir gagnant sur `N` tirages vient du même moteur, à qui l'on demande directement des essais de `N` tirages au lieu de passer par une mise. Les bornes de mise ne s'appliquent donc pas. Le calcul utilise 100 passages et la graine de la prédiction, et s'affiche avec sa marge. Il n'est lancé d'office que s'il est estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoire. Sinon, l'utilisateur décide, et il passe par la file d'attente comme un autre test.
 
-Le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mise comprise, et les codes, puisqu'aucune vraie grille n'a été jouée. Le retour attendu affiché à côté est calculé sur la même base.
+Avant le tirage, le coût, le retour attendu et la chance de finir gagnant portent sur le réglage entier, Numéro7 et codes compris. Après, le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mise comprise, et les codes, puisqu'aucune vraie grille n'a été jouée. Le retour attendu affiché à côté est calculé sur la même base.
 
 ### 15. Tests
 
@@ -279,4 +279,5 @@ Sur ces points, les specs s'écartent de `docs/cadrage.md` ou le cadrage laisse 
 3. **Résultat sans marge : affiché ou non ?** Pour le cadrage, une marge d'erreur est toujours affichée. `performance-indicators` montre le résultat avant sa marge, avec la mention « marge en attente » et sans rang, pour ne pas bloquer un modèle lent. Deux autres cas durent : « marge impossible à calculer », quand le modèle échoue pendant ce calcul, et « marge non fiable », quand ses grilles sont trop peu variées.
 4. **Repère : le même pour tous les jeux ?** Le cadrage retient une grille simple de Loto. Elle n'a pas de valeur pour un indicateur propre à un autre jeu, et suppose que l'historique du Loto soit présent : dans ce changement, seuls les jeux fictifs des tests sont concernés. De plus, `settings-evaluation` lui fait jouer au moins 4 tirages, même si le réglage comparé coûte moins, et plusieurs grilles par tirage au-delà de 2 461,80 €.
 5. **Mises réelles différentes : classées ensemble ou non ?** Pour le cadrage (P5), les réglages se comparent à mise égale. `settings-ranking` classe ensemble tous les réglages d'une même mise demandée, même ceux qui en jouent bien moins, comme 184,80 € sur 330 €. Ils portent la mention « mise différente », et leur note se rapporte à un repère joué à leur mise réelle.
-6. **« À actualiser ».** Le cadrage ne vise que l'arrivée de nouveaux tirages. Les specs l'emploient aussi quand un tirage est corrigé ou retiré, et quand le calcul est corrigé.
+6. **Essai après une hausse de prix.** Pour le cadrage, un essai joue jusqu'à épuisement de la mise. `settings-evaluation` fixe le nombre de tirages avec le prix le plus élevé, pour que chaque tirage soit joué le même nombre de fois (P2) : un essai joué à l'ancien prix laisse donc une partie de la mise.
+7. **« À actualiser ».** Le cadrage ne vise que l'arrivée de nouveaux tirages. Les specs l'emploient aussi quand un tirage est corrigé ou retiré, et quand le calcul est corrigé.
