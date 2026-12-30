@@ -29,6 +29,13 @@ Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre 
 - **WHEN** l'utilisateur masque ou déplace une colonne
 - **THEN** son choix est conservé à la prochaine ouverture
 
+### Requirement: Grand nombre de résultats
+Le tableau SHALL rester utilisable avec 400 000 résultats, l'ordre de grandeur de tous les réglages jouables à 330 € testés avec 50 mises.
+
+#### Scenario: Tri d'un très grand tableau
+- **WHEN** 400 000 résultats sont enregistrés et que l'utilisateur trie ou filtre une colonne, note comprise
+- **THEN** les lignes affichées sont à jour en moins de 3 secondes
+
 ### Requirement: Couverture des tests
 Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gain, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
 
@@ -43,7 +50,7 @@ Pour un jeu, un modèle, une mise, un nombre de passages et un seuil de gros gai
 #### Scenario: Calcul corrigé
 - **WHEN** une mise à jour de l'appli ou d'un modèle change la version de calcul
 - **THEN** les résultats antérieurs concernés sont comptés « à actualiser »
-- **AND** la correction d'un modèle ne concerne que les réglages de ce modèle
+- **AND** la correction d'un modèle ne concerne que les réglages de ce modèle, sauf celle du modèle aléatoire, qui joue le repère et concerne donc tous les résultats
 
 #### Scenario: Marge en attente
 - **WHEN** un test a été arrêté avant le calcul des marges d'un réglage

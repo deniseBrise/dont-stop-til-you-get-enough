@@ -10,18 +10,18 @@
 ## 2. Jeux et règles du Loto
 
 - [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier par des tests avec un jeu fictif valide, un invalide et un dérivé d'un autre jeu
-- [ ] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif dont le prix monte puis un autre dont il baisse
+- [ ] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif dont le prix monte, un autre dont il baisse et un dont les règles prennent fin
 - [ ] 2.3 Comparer les prix du Loto, du 2nd tirage et de Joker+/Numéro7 aux règlements publiés depuis 2019 ; consigner les sources dans `docs/sources-loto.md` et dater les règles en conséquence
 - [ ] 2.4 Implémenter combinaisons autorisées et coûts du Loto ; vérifier avec les exemples de la spec `loto-game`, dont 92,40 €, 39,60 € + 4,80 € et les 15 formules de Numéro7
 - [ ] 2.5 Implémenter les gains du tirage principal, des grilles multiples et du 2nd tirage ; vérifier par énumération complète sur un petit jeu fictif et par les scénarios de la spec
 - [ ] 2.6 Enregistrer la table de Numéro7 et ses gains ; vérifier qu'un jeu à 1 € rend 0,566 € sans « +ou–1 » (payé 1 €) et 1,230 € avec (payé 2 €), et le double pour un jeu à 2 €
 - [ ] 2.7 Implémenter l'estimation des codes Loto ; vérifier sur un tirage fictif dont le nombre de combinaisons est connu
-- [ ] 2.8 Implémenter le calendrier du Loto et la loi de ses tirages ; vérifier les trois dates qui suivent le 28 décembre 2026, le passage de l'heure limite de 20 h 15 avec une machine sur un autre fuseau, et l'équité des historiques refaits
+- [ ] 2.8 Implémenter le calendrier du Loto et la loi de ses tirages ; vérifier les trois dates qui suivent le 28 décembre 2026, le passage de l'heure limite de 20 h 15 avec une machine sur un autre fuseau, l'absence de date à partir du 4 octobre 2027 et l'équité des historiques refaits
 
 ## 3. Historique et stockage
 
 - [ ] 3.1 Créer la base SQLite, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
-- [ ] 3.2 Lire et contrôler le fichier officiel ; vérifier avec des fichiers fictifs valides, un numéro 50, un gain manquant, une date en double, une colonne absente, un fichier plus ancien, un fichier d'avant novembre 2019, un fichier de la période suivante, un tirage disparu, un tirage corrigé et un fichier importé de même date
+- [ ] 3.2 Lire et contrôler le fichier officiel ; vérifier avec des fichiers fictifs valides, un numéro 50, un gain manquant, une date en double, une colonne absente, un fichier plus ancien, un fichier d'avant novembre 2019, un fichier de la période suivante, un tirage de la nouvelle formule, un tirage disparu, un tirage corrigé et un fichier importé de même date
 - [ ] 3.3 Implémenter l'import manuel en ZIP et en CSV ; vérifier que les deux donnent la même version d'historique
 - [ ] 3.4 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture ; vérifier qu'un jeu fictif dérivé la réutilise telle quelle ; vérifier avec un serveur de test (succès, échecs répétés, page modifiée, deux fichiers dont un refusé) et l'absence de toute requête sans action de l'utilisateur
 - [ ] 3.5 Implémenter les versions d'historique et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un ancien test retrouve sa version et devient « à actualiser »
@@ -29,7 +29,7 @@
 
 ## 4. Modèles
 
-- [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier avec un modèle fictif compatible, un incompatible et un dont la loi déclarée est fausse
+- [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle de la loi, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, et un qui ne répond jamais, sans effet sur la découverte
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 
@@ -50,19 +50,19 @@
 
 ## 7. Tâches de fond
 
-- [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression et les quatre indicateurs identiques avec 1 et 2 cœurs et des découpages différents
+- [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants, le contrôle de la loi au premier test d'un modèle et les quatre indicateurs identiques avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'un essai au plus par cœur
-- [ ] 7.3 Implémenter la reprise après plantage ; vérifier que le résultat final est identique après avoir tué le processus, et après une pause au milieu d'une unité, pendant le test comme pendant les marges
+- [ ] 7.3 Implémenter la reprise après plantage ; vérifier que le résultat final est identique après avoir tué le processus, et après une pause au milieu d'une unité, pendant le test comme pendant les marges, que l'ajout d'un tirage n'y change rien, que rien ne démarre seul après un redémarrage et qu'un test n'est pas repris si la version de calcul a changé
 - [ ] 7.4 Isoler les échecs et les modèles trop lents ; vérifier avec trois modèles fictifs, l'un en erreur, l'un bloqué et l'un qui fait planter son processus, que leur réglage est en échec sans être relancé, comme tous ceux qui partagent l'étape bloquée, que le modèle est abandonné après 3 blocages, que les autres calculs continuent, et qu'un modèle à 0,5 seconde par tirage n'est pas jugé bloqué à grosse mise
 - [ ] 7.5 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
 
 ## 8. Interface : socle et écran Tester
 
-- [ ] 8.1 Créer l'appli locale, sa commande, la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier l'écoute sur la seule machine locale et le double lancement
+- [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier l'écoute sur la seule machine locale, le double lancement et le nombre de cœurs utilisés
 - [ ] 8.2 Créer la feuille de style de la maquette ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer la proposition de téléchargement ou de mise à jour et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part au démarrage ni au changement de jeu
-- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, seuil de gros gain, résumé et durée ; vérifier dans un navigateur le comptage, dont les 15 formules de Numéro7, « Tout cocher » et le lancement
-- [ ] 8.5 Créer l'aide, sa recherche et les définitions affichées sur place ; vérifier que chaque terme du cadrage y est défini
+- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, seuil de gros gain, résumé et durée ; vérifier dans un navigateur le comptage, dont les 15 formules de Numéro7, « Tout cocher » et le lancement, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
+- [ ] 8.5 Créer l'aide, sa recherche, les définitions affichées sur place et l'explication des façons de jouer non proposées ; vérifier que chaque terme du cadrage y est défini
 - [ ] 8.6 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise et l'arrêt
 
 ## 9. Interface : écrans Comparer et Prédire
@@ -70,7 +70,7 @@
 - [ ] 9.1 Créer l'écran Comparer avec tableau, marges, objectifs, poids, filtre et détail ; vérifier dans un navigateur les scénarios de `settings-comparison`
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles et le réglage présent dans deux tests
 - [ ] 9.3 Vérifier l'écran Comparer avec 20 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
-- [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres ; vérifier dans un navigateur le tri, des filtres combinés et la conservation des colonnes choisies
+- [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur le tri, des filtres combinés, la conservation des colonnes choisies, et moins de 3 secondes pour trier ou filtrer 400 000 résultats fictifs
 - [ ] 9.5 Créer la vue de couverture, « Calculer les manquants » et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage et avec deux seuils de gros gain, et qu'aucun calcul ne part sans confirmation
 - [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué et un calcul estimé à plus de 10 secondes
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
@@ -85,4 +85,5 @@
 ## Workflow follow-up
 
 - Archiver le changement après l'accord du propriétaire du projet.
-- Mettre à jour `docs/feuille-de-route.md` puis fusionner la branche dans `master`.
+- Mettre à jour `docs/feuille-de-route.md`.
+- Lancer la skill `until-review`, puis fusionner la branche dans `master`.

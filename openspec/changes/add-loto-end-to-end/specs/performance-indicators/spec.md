@@ -61,10 +61,6 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **AND** cela vaut avec 1 et 100 passages, et pour des essais de 10 et de 110 tirages, pour les quatre indicateurs du modèle aléatoire, avec ou sans plage de numéros
 - **AND** pour une grille toujours identique, cela vaut pour « finir gagnant » et la part récupérée
 
-#### Scenario: Grille chanceuse
-- **WHEN** une grille fixe doit son bon résultat à un seul gros gain
-- **THEN** sa marge est assez large pour ne pas la distinguer du hasard
-
 #### Scenario: Aucun cas observé
 - **WHEN** la loi des grilles n'est pas connue et qu'aucun des 111 900 essais d'un réglage n'atteint le seuil de gros gain
 - **THEN** l'appli affiche 0 % avec une marge d'au moins 3 essais sur 111 900, et non une marge nulle
@@ -78,8 +74,12 @@ Le système SHALL afficher « marge non fiable » pour le retour et le gros gain
 - **AND** « finir gagnant » et la part récupérée gardent leur marge
 - **AND** le réglage ne reçoit pas de rang
 
+#### Scenario: Grille chanceuse
+- **WHEN** cette grille doit son bon résultat à un seul gros gain de l'historique
+- **THEN** son retour et son gros gain portent la même mention, car leur marge ne suffit pas à écarter un coup de chance
+
 #### Scenario: Seuil relevé
-- **WHEN** le modèle aléatoire est testé avec un seuil de 5 000 000 €
+- **WHEN** le modèle aléatoire est testé à 330 € avec un seuil de 5 000 000 €
 - **THEN** le gros gain est retiré de la note, le retour reste fiable et le réglage reste classé
 
 #### Scenario: Trop peu d'essais

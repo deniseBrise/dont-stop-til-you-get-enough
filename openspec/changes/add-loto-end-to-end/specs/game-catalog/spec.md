@@ -43,12 +43,17 @@ Chaque jeu SHALL fournir la mise à jour de son propre historique. Un jeu dériv
 - **THEN** aucune requête n'est envoyée
 
 ### Requirement: Règles datées
-Un jeu SHALL associer ses prix et ses gains fixes à une période de validité, et le système MUST appliquer à chaque tirage les règles en vigueur à sa date.
+Un jeu SHALL associer ses prix et ses gains fixes à une période de validité, avec une date de fin si une nouvelle formule est annoncée. Le système MUST appliquer à chaque tirage les règles en vigueur à sa date, et MUST NOT jouer un tirage dont le jeu ne connaît pas les règles.
 
 #### Scenario: Changement de prix
 - **WHEN** un jeu déclare un nouveau prix à partir d'une date
 - **THEN** les tirages antérieurs sont joués à l'ancien prix
 - **AND** les tirages à partir de cette date sont joués au nouveau prix
+
+#### Scenario: Règles pas encore connues
+- **WHEN** un tirage a lieu après la fin des dernières règles déclarées par le jeu
+- **THEN** il est ignoré, au téléchargement comme à l'import, et l'appli invite à installer une version qui connaît les nouvelles règles
+- **AND** la mise à jour de l'historique n'est plus proposée pour ces tirages, et aucun n'est prédit
 
 ### Requirement: Source de données réelle ou générée
 Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés.

@@ -29,11 +29,20 @@ Le système SHALL calculer d'abord tous les réglages d'un test, puis leurs marg
 - **AND** les 8 résultats sont consultables et les 5 premiers classés
 
 ### Requirement: File d'attente
-Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre.
+Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre. Un test en pause garde sa place et retient les suivants.
 
 #### Scenario: Deuxième test
 - **WHEN** l'utilisateur lance un test pendant qu'un autre tourne
 - **THEN** le second est affiché « en attente » puis démarre à la fin du premier
+
+#### Scenario: Test en pause devant d'autres
+- **WHEN** l'utilisateur met en pause un test et que d'autres sont en attente
+- **THEN** ils restent « en attente », et l'appli en donne la raison
+- **AND** elle propose d'arrêter le test en pause, ce qui démarre le suivant
+
+#### Scenario: File après un redémarrage
+- **WHEN** l'appli redémarre alors que des tests étaient en cours, en pause ou en attente
+- **THEN** la file garde son ordre et rien ne démarre sans action de l'utilisateur
 
 #### Scenario: Prédiction demandée pendant un test
 - **WHEN** l'utilisateur demande une prédiction alors qu'un long test est en cours
@@ -53,12 +62,21 @@ Le système SHALL permettre de mettre un test en pause, de le reprendre et de l'
 - **THEN** au plus l'essai en cours sur chaque cœur est à refaire
 
 ### Requirement: Reprise après une fermeture ou un plantage
-Le système SHALL proposer au démarrage de reprendre un test interrompu, à partir du travail déjà enregistré.
+Le système SHALL proposer au démarrage de reprendre un test interrompu, à partir du travail déjà enregistré. Un test MUST être repris avec la version de l'historique et la version de calcul enregistrées avec lui, jamais avec d'autres.
 
 #### Scenario: Fermeture brutale
 - **WHEN** l'appli est tuée pendant un test puis relancée
 - **THEN** elle propose de reprendre le test sans le lancer d'office
 - **AND** le résultat final est identique à celui d'un test non interrompu, même s'il avait été mis en pause au milieu d'un réglage
+
+#### Scenario: Historique mis à jour entre-temps
+- **WHEN** l'utilisateur reprend un test après l'ajout de tirages
+- **THEN** le test se termine sur la version de l'historique avec laquelle il a commencé
+
+#### Scenario: Calcul corrigé entre-temps
+- **WHEN** la version de calcul a changé depuis le début d'un test en pause, arrêté ou interrompu
+- **THEN** l'appli ne le reprend pas et en donne la raison, et les résultats déjà calculés restent consultables, « à actualiser »
+- **AND** elle propose un nouveau test avec les mêmes réglages, mises, passages et seuil
 
 ### Requirement: Modèle bloqué
 Le système SHALL interrompre un réglage dont le modèle met plus de 5 minutes à répondre pour un seul tirage, le marquer « en échec » et poursuivre les autres. Il MUST NOT le relancer de lui-même.

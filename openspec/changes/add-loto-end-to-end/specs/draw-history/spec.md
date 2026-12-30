@@ -53,9 +53,14 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 - **THEN** ces tirages sont ignorés et l'appli l'indique, même si le fichier n'a pas les mêmes colonnes que les fichiers récents
 
 #### Scenario: Fichier d'une période suivante
-- **WHEN** la FDJ publie les nouveaux tirages dans un fichier qui commence après ceux déjà connus
+- **WHEN** la FDJ publie de nouveaux tirages, dont le jeu connaît les règles, dans un fichier qui commence après ceux déjà connus
 - **THEN** ils s'ajoutent à l'historique
 - **AND** l'appli signale les dates de tirage manquantes entre les deux, s'il y en a
+
+#### Scenario: Nouvelle formule du jeu
+- **WHEN** un fichier contient des tirages postérieurs aux règles connues du jeu, à partir du 4 octobre 2027 pour le Loto
+- **THEN** ces tirages sont ignorés et l'appli l'indique, même si le fichier a les mêmes colonnes que les précédents
+- **AND** les tirages antérieurs sont enregistrés
 
 #### Scenario: Tirage disparu
 - **WHEN** un tirage connu est absent d'un fichier qui couvre sa date

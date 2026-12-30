@@ -41,7 +41,7 @@ Dash reste en Python, sert localement, gère les mises à jour partielles et acc
 
 ### 3. Contrat et découverte
 
-Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle son contrat. Une erreur d'import ou de contrat est isolée et signalée.
+Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle la structure de son contrat : méthodes présentes, identité et paramètres bien formés. Aucune grille ni aucune loi n'est demandée à ce stade. Une erreur d'import ou de contrat est isolée et signalée.
 
 Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : prix, options, calendrier, nom et première date de l'historique, et règles du gros lot. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
 
@@ -54,9 +54,12 @@ Un jeu fournit notamment :
 - `win_probability(setting, ticket_law, draw, amount)` : probabilité qu'une grille rapporte au moins un montant ;
 - `side_law(setting, draw)` : probabilité et montant des gains qui ne dépendent pas des grilles, comme Numéro7 et les codes. Les deux chemins de calcul l'utilisent, avec la graine du moteur ;
 - `update_history(client, store)`, qui cherche, lit et contrôle ses tirages ;
-- `data_source`, `next_draws(after, count)`, qui donne la date et l'heure limite de prise de jeu à l'heure de Paris, et `redraw(history, rng)`, qui refait un historique au hasard selon la loi du jeu.
+- `data_source`, `next_draws(after, count)`, qui donne la date et l'heure limite de prise de jeu à l'heure de Paris, et `redraw(history, rng)`, qui refait un historique au hasard selon la loi du jeu ;
+- `rules_end`, la date de fin des dernières règles connues, s'il y en a une. Pour le Loto, c'est le 3 octobre 2027, veille de la nouvelle formule annoncée. Au-delà, les tirages lus sont ignorés et `next_draws` ne donne plus de date.
 
-Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Un modèle ne peut déclarer une loi que si ses grilles sont choisies indépendamment les unes des autres, d'une grille à l'autre comme d'un tirage à l'autre. Le contrôle du contrat compare les deux chemins de calcul pour le vérifier. Elle ne reçoit rien d'autre : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi. Le modèle ne reçoit jamais le tirage joué : c'est le jeu qui en déduit la probabilité des issues.
+Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Un modèle ne peut déclarer une loi que si ses grilles sont choisies indépendamment les unes des autres, d'une grille à l'autre comme d'un tirage à l'autre. Elle ne reçoit rien d'autre : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi. Le modèle ne reçoit jamais le tirage joué : c'est le jeu qui en déduit la probabilité des issues.
+
+**Contrôle de la loi.** Le moteur demande au modèle les grilles de quelques essais entiers sur un court historique fictif. Il compare à la loi déclarée leurs issues et la fréquence des grilles répétées, qui trahit des grilles liées entre elles. Ce contrôle n'a pas lieu au démarrage, où rien ne doit être calculé et où rien n'arrêterait un modèle bloqué. Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par version du modèle, paramètres et forme de grille, quand un test en a besoin pour la première fois. S'il échoue, les réglages du modèle sont « en échec » et le modèle est signalé comme invalide. Le modèle aléatoire en est dispensé, car les tests du projet le contrôlent.
 
 Le contexte reçu par un modèle est une vue de l'historique coupée avant le tirage joué. Le tirage joué et les suivants n'y figurent pas, ni pour `tickets`, ni pour `ticket_law`.
 
@@ -157,10 +160,11 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 - un essai, si le modèle fournit ses grilles ;
 - un passage, si le modèle déclare la loi de ses grilles. Cette loi est demandée au modèle une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Une loi déclarée indépendante de l'historique est demandée avec un historique vide : le modèle ne peut donc pas s'en servir sans le dire. Le passage lui-même est alors un calcul du moteur, en quelques millisecondes.
 
-**Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a quatre natures :
+**Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a cinq natures :
 
 | Nature | Repérée par | Résultat conservé |
 |--------|-------------|-------------------|
+| Contrôle de la loi | modèle et ses paramètres, forme de grille | loi conforme ou refusée |
 | Loi des grilles | modèle et ses paramètres, forme de grille, et si elle en dépend : historique et tirage | la loi déclarée par le modèle |
 | Test | test, réglage, mise, grains | les répartitions décrites ci-dessous |
 | Historique refait | test, réglage, mise, numéro de l'historique, passage, grains | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
@@ -182,13 +186,14 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 
 Les deux compteurs sont nécessaires : le gain total d'un essai ne dit ni s'il vient d'une seule grille, ni ce que l'essai a coûté quand le prix a changé.
 
-**Ordre.** Le repère d'abord s'il manque, sans lequel aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
+**Ordre.** Le contrôle des lois encore jamais contrôlées, le repère s'il manque, sans lequel aucune note n'est possible, puis les passages de tous les réglages, puis leurs marges. Un réglage est « calculé » après ses passages, et « terminé » après ses marges.
 
 Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat. Un processus transmet chaque grain dès qu'il est fini : si le processus est tué, le superviseur enregistre les grains déjà reçus.
 
 - **Pause et arrêt** : plus aucune unité n'est distribuée, et celles en cours s'arrêtent après leur grain. Les grains faits sont enregistrés comme une unité plus courte. Un processus encore occupé après 3 secondes est tué et remplacé, pour tenir les 5 secondes de la spec. Seul son grain en cours est perdu, et les autres processus ne sont pas touchés.
 - **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes fait tuer son processus et marque « en échec » tous les réglages qui dépendent de cet appel : un seul pour une grille, tous ceux qui partagent la loi pour une loi. Rien n'est relancé, et après 3 blocages d'un même modèle dans un test, ses réglages restants échouent sans être essayés. Si l'échec survient pendant les marges, les résultats déjà calculés sont gardés. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise.
-- **Reprise** : les grains absents de la base sont calculés, et eux seuls.
+- **Reprise** : les grains absents de la base sont calculés, et eux seuls, sur la version de l'historique du test. Si la version de calcul a changé pour un de ses réglages, le test n'est pas repris, car ses résultats mélangeraient deux calculs : l'appli propose un nouveau test identique.
+- **File** : un test en pause garde sa place et retient les suivants, un test arrêté la libère. C'est la seule différence entre les deux, puisqu'un test arrêté peut aussi être repris. Après un redémarrage, la file attend une action de l'utilisateur.
 - **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant une section Paramètres.
 - **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise, numéro de l'historique refait s'il y en a un, passage et essai, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits et le repère partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
 
@@ -206,7 +211,7 @@ La mise à jour appartient au jeu : `Loto.update_history` connaît la page, le n
 
 Le moteur fournit au jeu un client réseau commun, qui gère les délais et les nouvelles tentatives. Ce client n'est créé que pour une action de l'utilisateur et n'est valable que pour elle : un jeu ne peut donc rien télécharger de lui-même. La proposition de mise à jour vient du calendrier du jeu, sans requête.
 
-La mise à jour lit la page officielle des historiques et y cherche les liens de tous les fichiers couvrant la période retenue, au lieu de figer une adresse. Il n'y en a qu'un aujourd'hui, mais la nouvelle formule du Loto en ouvrira sans doute un autre. Les fichiers sont réunis après contrôle, et la période est vérifiée avant les colonnes. L'adresse connue sert de secours, puis l'import manuel. Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo.
+La mise à jour lit la page officielle des historiques et y cherche les liens de tous les fichiers couvrant la période retenue, au lieu de figer une adresse. Il n'y en a qu'un aujourd'hui, mais la nouvelle formule du Loto en ouvrira sans doute un autre. Les fichiers sont réunis après contrôle, et la période est vérifiée avant les colonnes : les tirages de la nouvelle formule sont donc ignorés, avec un message, tant que le jeu n'en déclare pas les règles. L'adresse connue sert de secours, puis l'import manuel. Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo.
 
 ### 12. Durée estimée
 
@@ -219,7 +224,7 @@ Ces temps sont ceux des tests précédents sur la machine, sinon l'ordre de gran
 
 ### 13. Toutes les données et couverture
 
-Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilise AG Grid Community. Ses filtres gratuits conviennent aux nombres, mais le filtre par liste de valeurs appartient à l'édition payante. Les filtres des paramètres sont donc des cases à cocher de l'appli, au-dessus du tableau, qui filtrent les données avant l'affichage. La couverture compare les réglages jouables, énumérés par le jeu, aux réglages présents en base pour la mise, le nombre exact de passages, le seuil de gros gain, la dernière version de l'historique et la version de calcul actuelle. Ce sont les mêmes conditions que pour réunir des tests dans l'écran Comparer. Un résultat obtenu sur une version plus ancienne est « à actualiser », que la nouvelle ajoute des tirages ou en corrige. « Calculer les manquants » prépare un test avec la liste exacte des réglages concernés, car ils ne forment en général pas un croisement complet de cases. L'écran Tester affiche alors cette liste en résumé au lieu des cases, et demande la même confirmation.
+Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau peut compter des centaines de milliers de lignes : 380 400 pour les 7 608 réglages jouables à 330 € testés avec 50 mises. SQLite se charge donc du tri, des filtres et de la note, et le navigateur ne reçoit que les lignes proches de celles affichées. Mesuré sur 380 400 lignes fictives en mémoire : 1,6 seconde pour trier par note. Le tableau utilise AG Grid Community, dont le mode de défilement « infinite » le permet. Ses filtres gratuits conviennent aux nombres, mais le filtre par liste de valeurs appartient à l'édition payante. Les filtres des paramètres sont donc des cases à cocher de l'appli, au-dessus du tableau, qui filtrent les données avant l'affichage. La couverture compare les réglages jouables, énumérés par le jeu, aux réglages présents en base pour la mise, le nombre exact de passages, le seuil de gros gain, la dernière version de l'historique et la version de calcul actuelle. Ce sont les mêmes conditions que pour réunir des tests dans l'écran Comparer. Un résultat obtenu sur une version plus ancienne est « à actualiser », que la nouvelle ajoute des tirages ou en corrige. « Calculer les manquants » prépare un test avec la liste exacte des réglages concernés, car ils ne forment en général pas un croisement complet de cases. L'écran Tester affiche alors cette liste en résumé au lieu des cases, et demande la même confirmation.
 
 ### 14. Prédictions
 
@@ -257,3 +262,13 @@ Le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mi
 ## Migration Plan
 
 Aucune donnée existante à migrer. Le retour en arrière consiste à revenir au commit de fusion précédent. Le dossier de données local n'est jamais supprimé par l'appli.
+
+## Open Questions
+
+Sur ces points, les specs s'écartent de `docs/cadrage.md` ou le cadrage laisse un doute. Le cadrage l'emporte et seul le propriétaire du projet peut le changer : sa décision est nécessaire avant de coder les groupes 5 et 6 de `tasks.md`.
+
+1. **Gros gain : par tirage ou par grille ?** Le cadrage compte les essais qui touchent au moins 1 000 € « sur un tirage ». `performance-indicators` demande qu'une grille, un code ou un jeu Numéro7 atteigne le seuil à lui seul, ce qui permet un calcul exact (décision 7).
+2. **Indicateur trop rare : compté ou retiré ?** Pour le cadrage (P6), la note prend en compte tous les indicateurs calculés. `settings-ranking` retire celui que le repère n'atteint presque jamais, car un seul coup de chance ferait passer sa note partielle de 0 à presque 100.
+3. **Résultat sans marge : affiché ou non ?** Pour le cadrage, une marge d'erreur est toujours affichée. `performance-indicators` montre le résultat avant sa marge, avec la mention « marge en attente » et sans rang, pour ne pas bloquer un modèle lent.
+4. **Repère : le même pour tous les jeux ?** Le cadrage retient une grille simple de Loto. Elle n'a pas de valeur pour un indicateur propre à un autre jeu, et suppose que l'historique du Loto soit présent. Dans ce changement, seuls les jeux fictifs des tests sont concernés.
+5. **« À actualiser ».** Le cadrage ne vise que l'arrivée de nouveaux tirages. Les specs l'emploient aussi quand un tirage est corrigé ou retiré, et quand le calcul est corrigé.

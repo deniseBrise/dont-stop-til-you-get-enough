@@ -61,6 +61,7 @@ Le nombre de tirages d'un essai SHALL être fixé avec le prix le plus élevé d
 - **THEN** chaque essai joue 100 tirages, et chaque tirage reste joué le même nombre de fois
 - **AND** aucun essai ne coûte plus de 350 €
 - **AND** « finir gagnant » compare les gains de chaque essai à ce qu'il a réellement coûté
+- **AND** le réglage ne porte pas la mention « mise différente », car l'écart à la mise demandée se mesure au prix le plus élevé
 
 ### Requirement: Réglages injouables
 Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Il SHALL en donner le nombre et la raison.

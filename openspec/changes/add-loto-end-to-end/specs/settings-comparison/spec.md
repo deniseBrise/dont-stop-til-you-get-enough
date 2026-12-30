@@ -67,12 +67,13 @@ L'écran SHALL permettre de réunir des réglages de tests différents s'ils ont
 - **THEN** il n'apparaît qu'une fois, avec son résultat le plus récent dont la marge est calculée ou, à défaut, avec le plus récent
 
 #### Scenario: Modèle corrigé depuis
-- **WHEN** un des tests réunis contient des réglages calculés avec une ancienne version de leur modèle
+- **WHEN** un des tests réunis contient des réglages calculés avec une ancienne version de leur modèle, autre que le modèle aléatoire
 - **THEN** ces réglages sont signalés « à actualiser », sans rang, et un résultat à jour du même réglage est toujours préféré
 
 #### Scenario: Tests incompatibles
 - **WHEN** le nombre de passages, le seuil de gros gain, la version de l'historique, celle du moteur ou celle du jeu diffère
 - **THEN** l'appli refuse la réunion et dit ce qui diffère
+- **AND** une correction du modèle aléatoire, qui joue le repère, compte comme une correction du moteur
 
 ### Requirement: Grand nombre de réglages
 L'écran SHALL rester utilisable avec 20 000 lignes, avec tri et filtre par option. Au-delà, il SHALL demander de choisir une mise.

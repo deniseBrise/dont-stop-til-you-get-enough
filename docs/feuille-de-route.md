@@ -69,4 +69,6 @@ Sans ordre arrêté :
 2. Le code est écrit avec ses tests.
 3. Le changement est vérifié puis archivé dans OpenSpec, ce qui met à jour
    `openspec/specs/`.
-4. La branche est fusionnée dans `master` avec un commit de fusion.
+4. La branche est relue avec la skill `until-review` jusqu'à ce qu'il n'y ait plus
+   rien à corriger.
+5. La branche est fusionnée dans `master` avec un commit de fusion.
