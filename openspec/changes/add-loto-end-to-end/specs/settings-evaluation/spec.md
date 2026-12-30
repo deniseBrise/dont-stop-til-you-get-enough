@@ -42,14 +42,21 @@ Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la d
 - **THEN** chaque essai joue 5 tirages, les 4 premiers avec 7 grilles simples et le dernier avec 6, pour 998,80 €
 - **AND** sur un passage, chaque tirage de l'historique reçoit au total 34 grilles simples
 
-#### Scenario: Rien à compléter
-- **WHEN** la mise demandée est 924 €, soit exactement 5 tirages de ce réglage
-- **THEN** « Oui » et « Uniquement » forment un seul réglage, calculé une fois et présenté avec les deux valeurs
-
 #### Scenario: Mise non atteinte
 - **WHEN** la mise demandée est 330 € et qu'un réglage « Uniquement » coûte 184,80 € par tirage
 - **THEN** chaque essai joue 1 tirage pour 184,80 €
 - **AND** le réglage est affiché avec la mention « mise différente », car l'écart dépasse 5 %
+
+### Requirement: Réglages identiques
+Quand des réglages cochés jouent exactement les mêmes grilles, avec les mêmes options, à une mise donnée, le système SHALL n'en faire qu'un seul : compté, calculé et classé une fois, et présenté avec toutes les valeurs concernées.
+
+#### Scenario: Rien à compléter
+- **WHEN** un réglage à 184,80 € par tirage est testé avec une mise de 924 €, soit exactement 5 tirages
+- **THEN** « Oui » et « Uniquement » forment un seul réglage
+
+#### Scenario: Même total de grilles simples
+- **WHEN** la mise est de 20 € et que des réglages « Non » jouent 1, 2 ou 5 grilles par tirage avec deux jeux Numéro7 à 2 € avec « +ou–1 »
+- **THEN** ils forment un seul réglage, car le complément les amène tous à 1 tirage de 5 grilles simples pour 19 €
 
 ### Requirement: Plusieurs mises dans un test
 Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €, et jouer chaque réglage avec chacune.

@@ -88,7 +88,7 @@ Pour le Loto, l'option « Grilles multiples » décide du complément :
 | Oui | multiples | oui | 6 639 |
 | Uniquement | multiples | non | 7 068 |
 
-Quand le reste ne suffit pas pour une grille simple, « Oui » et « Uniquement » jouent la même chose : c'est le cas de 429 réglages à 330 €. Ils forment alors un seul réglage, calculé une fois et présenté avec les deux valeurs. Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 330 €. Sans lui, c'est le cas de 4 830 réglages « Uniquement » : ils portent la mention « mise différente », et leur note se rapporte au repère à leur mise réelle.
+Deux réglages peuvent jouer exactement la même chose. C'est le cas de « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €. C'est aussi le cas, sous 100 €, de réglages « Non » que le complément amène au même nombre de grilles : à 10 €, 153 n'en font que 114. Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions. Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 330 €. Sans lui, c'est le cas de 4 830 réglages « Uniquement » : ils portent la mention « mise différente », et leur note se rapporte au repère à leur mise réelle.
 
 Un réglage qui demanderait plus de tirages que l'historique n'en compte est injouable. À grosse mise, il faut donc jouer plusieurs grilles par tirage.
 

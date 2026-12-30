@@ -100,6 +100,10 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **WHEN** un tirage est prédit avec un réglage « Oui » d'abord testé à 330 €, puis avec le même réglage testé à 1 000 €
 - **THEN** ce sont deux prédictions distinctes, avec 66 et 6 grilles simples, et toutes deux comptent dans le total
 
+#### Scenario: Prédictions identiques
+- **WHEN** un tirage est prédit avec « Oui » puis avec « Uniquement », et que le complément moyen, inférieur à une grille par tirage, est arrondi à 0
+- **THEN** ces deux demandes donnent une seule prédiction, comptée une fois dans le total
+
 #### Scenario: Tirage corrigé
 - **WHEN** la FDJ corrige un tirage déjà vérifié
 - **THEN** la vérification et le total sont recalculés, et l'appli signale la correction
