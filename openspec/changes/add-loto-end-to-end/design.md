@@ -47,8 +47,9 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 
 Un jeu fournit notamment :
 
-- `parameters()` : options, valeurs, et raison si une valeur n'est pas évaluable ;
-- `is_allowed(setting)` et `cost(setting, date)` ;
+- `parameters()` : options, valeurs, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée ;
+- `settings(choices)` : les réglages que donnent des valeurs cochées. Par défaut, c'est leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » et « Uniquement » avec 5 numéros et 1 numéro Chance ;
+- `is_allowed(setting)`, selon le règlement, et `cost(setting, date)` ;
 - `filler(setting)`, la grille simple qui sert de complément à un réglage, ou rien s'il n'en veut pas ;
 - pour chaque indicateur propre, sa valeur de référence à une mise donnée, strictement positive ;
 - `outcome_law(setting, ticket_law, draw)` : probabilité et montant de chaque issue possible des grilles pour un tirage ;
@@ -68,7 +69,7 @@ Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(s
 
 Ce contrôle n'a pas lieu au démarrage, où rien ne doit être calculé et où rien n'arrêterait un modèle bloqué. Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par version du modèle, paramètres et forme de grille. S'il échoue, les réglages du modèle sont « en échec » et le modèle est signalé comme invalide. Un appel bloqué ou un plantage n'est pas un échec du contrôle : il suit les règles du modèle bloqué (décision 9), et seuls les réglages qui jouent cette forme avec ces paramètres, même en complément, sont « en échec ». Le modèle aléatoire en est dispensé, car les tests du projet le contrôlent.
 
-Le contexte reçu par un modèle est une vue de l'historique coupée avant le tirage joué. Le tirage joué et les suivants n'y figurent pas, ni pour `tickets`, ni pour `ticket_law`.
+Le contexte reçu par un modèle est une copie de l'historique, coupée avant le tirage joué. Le tirage joué et les suivants n'y figurent pas, ni pour `tickets`, ni pour `ticket_law`. Une simple vue NumPy ne suffirait pas : elle donne accès au tableau complet par son attribut `base`, et un modèle qui la trierait modifierait l'historique des essais suivants. Mesuré : 5 ms pour les 1 119 copies d'un passage.
 
 ### 4. Essais et passages
 

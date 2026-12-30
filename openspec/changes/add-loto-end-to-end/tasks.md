@@ -9,7 +9,7 @@
 
 ## 2. Jeux et règles du Loto
 
-- [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier par des tests avec un jeu fictif valide, un invalide et un dérivé d'un autre jeu
+- [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier par des tests avec un jeu fictif valide, un invalide, un dérivé d'un autre jeu et un dont un paramètre dépend d'une option
 - [ ] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif dont le prix monte, un autre dont il baisse et un dont les règles prennent fin
 - [ ] 2.3 Comparer les prix du Loto, du 2nd tirage et de Joker+/Numéro7 aux règlements publiés depuis 2019 ; consigner les sources dans `docs/sources-loto.md` et dater les règles en conséquence
 - [ ] 2.4 Implémenter combinaisons autorisées, coûts du Loto et option « Grilles multiples » avec son complément ; vérifier avec les exemples de la spec `loto-game`, dont 92,40 €, 39,60 € + 4,80 € et les 15 formules de Numéro7
@@ -30,7 +30,7 @@
 ## 4. Modèles
 
 - [ ] 4.1 Écrire le contrat de modèle, la découverte, la compatibilité avec un jeu et le contrôle du modèle, séparé de la découverte ; vérifier avec un modèle fictif compatible, un incompatible, un dont la loi déclarée est fausse, un dont les grilles sont liées, un dont les numéros d'une grille sont liés, un qui se bloque pour une seule forme de grille, un dont la loi est juste sur toutes les formes de grille, et un qui ne répond jamais, sans effet sur la découverte
-- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi, en déclarant à tort qu'elle ne dépend pas de l'historique, et en gardant en mémoire l'historique des appels précédents, dans ses grilles ou seulement dans leur loi
+- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi, en déclarant à tort qu'elle ne dépend pas de l'historique, et en gardant en mémoire l'historique des appels précédents, dans ses grilles ou seulement dans leur loi ; vérifier aussi qu'un modèle qui modifie l'historique reçu ne change rien aux autres essais
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 
 ## 5. Moteur d'évaluation
@@ -71,7 +71,7 @@
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles et le réglage présent dans deux tests
 - [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur le tri, des filtres combinés, la conservation des colonnes choisies, et le temps pour trier ou filtrer des résultats fictifs, et pour afficher la fin du tableau : moins de 3 secondes pour 700 000, moins de 10 pour 1 500 000
-- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage, et qu'aucun calcul ne part sans confirmation
+- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage, dont un réglage en échec pendant ses marges, et qu'aucun calcul ne part sans confirmation
 - [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7, un réglage avec deux compléments différents, « Oui » et « Uniquement » sans complément, une prédiction remplacée, un tirage corrigé, des codes exclus du total, un modèle bloqué, une demande faite pendant un très long essai, un calcul estimé à plus de 10 secondes et son retour signalé comme une estimation, et un modèle corrigé depuis le test
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf

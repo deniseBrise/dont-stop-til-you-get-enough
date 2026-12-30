@@ -178,7 +178,7 @@ Le système SHALL afficher « incertain » à la place du rang quand plus de 40 
 - **THEN** son rang est « incertain » et sa note reste affichée avec sa marge
 
 ### Requirement: Réglage battu
-Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs retenus dans la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage affiché, à mise égale : la mise demandée est la même, et les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande.
+Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs retenus dans la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage affiché, à mise égale : la mise demandée est la même, et les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande. Seul un réglage classé, même « incertain », peut être signalé ainsi.
 
 #### Scenario: Signification affichée
 - **WHEN** l'écran signale des réglages battus
@@ -187,6 +187,10 @@ Le système SHALL signaler comme « battu » un réglage dont tous les indicateu
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu
 - **THEN** il reste affiché par défaut, testable et utilisable pour prédire
+
+#### Scenario: Marge non fiable
+- **WHEN** un réglage à « marge non fiable » a tous ses indicateurs inférieurs à ceux d'un réglage classé
+- **THEN** il est affiché sans rang et n'est pas signalé comme battu, car ses marges ne permettent pas de conclure
 
 #### Scenario: Mises réelles éloignées
 - **WHEN** la mise demandée est 330 €, qu'un réglage « Uniquement » joue 184,80 € et qu'un autre réglage joue 330 €

@@ -66,7 +66,7 @@ Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL mo
 - **WHEN** le calcul d'un réglage ou de ses marges a échoué
 - **THEN** ce réglage est compté à part, « en échec », et n'est pas repris par « Calculer les manquants »
 - **AND** l'appli permet de le réessayer séparément
-- **AND** il redevient « manquant » après une correction du calcul ou un changement de l'historique
+- **AND** après une correction du calcul ou un changement de l'historique, il devient « à actualiser » si ses indicateurs avaient été calculés, et redevient « manquant » sinon
 
 #### Scenario: Conditions différentes
 - **WHEN** un réglage n'a été testé qu'avec un autre nombre de passages que celui choisi dans cette vue

@@ -20,12 +20,16 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** un message nomme le fichier et l'élément manquant ou faux
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, les combinaisons autorisées, le coût d'un tirage pour un réglage, le calcul des gains, la grille simple qui sert de complément, sa source de données et la première date retenue, la loi de ses tirages, son calendrier et ses indicateurs propres éventuels, chacun avec sa valeur de référence.
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, les cas où chacun s'applique, les combinaisons autorisées, le coût d'un tirage pour un réglage, le calcul des gains, la grille simple qui sert de complément, sa source de données et la première date retenue, la loi de ses tirages, son calendrier et ses indicateurs propres éventuels, chacun avec sa valeur de référence.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
 - **THEN** chaque élément obligatoire est présent
 - **AND** le coût et le gain sont calculables pour chaque combinaison autorisée
+
+#### Scenario: Paramètre qui dépend d'une option
+- **WHEN** un jeu de test déclare un paramètre à 3 valeurs qui ne s'applique qu'avec la valeur « oui » d'une option, et que toutes les cases sont cochées
+- **THEN** l'appli annonce 4 réglages, un pour « non » et trois pour « oui », sans code propre à ce jeu hors de son fichier
 
 ### Requirement: Mise à jour des données portée par le jeu
 Chaque jeu SHALL fournir la mise à jour de son propre historique. Un jeu dérivé d'un autre SHALL pouvoir réutiliser le même code, en ne déclarant que ce qui le distingue. Chaque jeu garde son historique et se met à jour séparément.

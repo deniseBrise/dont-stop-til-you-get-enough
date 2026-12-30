@@ -112,9 +112,13 @@ Après l'ajout, la correction ou le retrait de tirages, le système SHALL garder
 - **THEN** ces 11 résultats restent consultables avec la date de leur dernier tirage et la mention « à actualiser »
 
 ### Requirement: Versions conservées
-Le système SHALL identifier chaque version de l'historique, et conserver celles utilisées par un test enregistré.
+Le système SHALL identifier chaque version de l'historique, et conserver celles utilisées par un test ou une prédiction enregistrés.
 
 #### Scenario: Test ancien
 - **WHEN** l'historique a été mis à jour après un test
 - **THEN** le test indique la version et la dernière date utilisées
 - **AND** il peut être rejoué sur cette version, à l'identique si la version de calcul est la même
+
+#### Scenario: Version utilisée par une seule prédiction
+- **WHEN** une prédiction est faite sur une version de l'historique qu'aucun test n'a utilisée, puis que l'historique est mis à jour
+- **THEN** cette version est conservée
