@@ -166,7 +166,7 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 - pour le contrôle du modèle, un des 10 tirages comparés, soit 3 appels, 6 avec une loi, ou un des 50 tirages dont on vérifie la loi ;
 - un passage, si le modèle déclare la loi de ses grilles. Cette loi est demandée au modèle une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Une loi déclarée indépendante de l'historique est demandée avec un historique vide : le modèle ne peut donc pas s'en servir sans le dire. Le passage lui-même est alors un calcul du moteur, en quelques millisecondes.
 
-**Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a cinq natures :
+**Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a sept natures :
 
 | Nature | Repérée par | Résultat conservé |
 |--------|-------------|-------------------|
@@ -174,6 +174,8 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 | Loi des grilles | modèle et ses paramètres, forme de grille, et si elle en dépend : historique et tirage | la loi déclarée par le modèle |
 | Test | test, réglage, mise, grains | les répartitions décrites ci-dessous |
 | Historique refait | test, réglage, mise, numéro de l'historique, passage, grains | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
+| Prédiction | réglage, date du tirage, version de l'historique | les grilles à jouer |
+| Chance sur N tirages | réglage, N, version de l'historique, numéro de l'historique refait s'il y en a un, grains | les mêmes répartitions que pour un test |
 | Repère | version de l'historique, nombre de grilles, seuil, longueur couverte, passages | les répartitions pour chaque nombre de tirages jusqu'à cette longueur, sous une forme compacte |
 
 Chaque clé comprend aussi une **version de calcul**, faite de trois numéros : moteur, jeu et modèle. Chacun augmente quand une correction change les résultats. Corriger un modèle ne périme que ses réglages, corriger le moteur ou le jeu périme tout. Le modèle aléatoire fait exception : il joue le repère, dont dépendent toutes les notes, et sa correction compte comme une correction du moteur. Pour réunir deux tests, seuls les numéros du moteur et du jeu doivent être identiques. Un réglage calculé avec une ancienne version de son modèle y figure « à actualiser », sans rang.
@@ -202,7 +204,7 @@ Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans l
 - **Reprise** : les grains absents de la base sont calculés, et eux seuls, sur la version de l'historique du test. Si la version de calcul a changé pour un de ses réglages, le test n'est pas repris, car ses résultats mélangeraient deux calculs : l'appli propose un nouveau test identique.
 - **File** : un test en pause garde sa place et retient les suivants, un test arrêté la libère. C'est la seule différence entre les deux, puisqu'un test arrêté peut aussi être repris. Après un redémarrage, la file attend une action de l'utilisateur.
 - **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant une section Paramètres.
-- **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise, numéro de l'historique refait s'il y en a un, passage et essai, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits et le repère partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
+- **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise ou nombre N de tirages, numéro de l'historique refait s'il y en a un, passage et essai, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits et le repère partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
 
 *Écartés :* `ProcessPoolExecutor`, car l'arrêt d'un seul processus rend tout le groupe inutilisable. Des fils d'exécution, limités pour un modèle écrit en Python pur. Une file externe comme Celery ou Redis, trop lourde à installer pour une appli locale.
 
@@ -241,7 +243,7 @@ Une prédiction n'est acceptée que jusqu'à l'heure limite de prise de jeu, 20 
 
 La graine d'une prédiction dérive du réglage, de la date du tirage, de la version de l'historique et de la version de calcul : la même demande redonne la même grille, sans doublon. Après une mise à jour, une nouvelle prédiction peut donc s'ajouter pour un tirage déjà prédit. Toutes sont gardées, mais le total n'en compte qu'une par réglage et par tirage, la dernière enregistrée avant l'heure limite. Si la FDJ corrige un tirage déjà vérifié, la vérification est refaite et signalée.
 
-La chance de finir gagnant sur `N` tirages vient du même moteur, à qui l'on demande directement des essais de `N` tirages au lieu de passer par une mise. Les bornes de mise ne s'appliquent donc pas. Le calcul utilise 100 passages et la graine de la prédiction, et s'affiche avec sa marge. Il n'est lancé d'office que s'il est estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoire. Sinon, l'utilisateur décide, et il passe par la file d'attente comme un autre test.
+La chance de finir gagnant sur `N` tirages vient du même moteur, à qui l'on demande directement des essais de `N` tirages au lieu de passer par une mise. Les bornes de mise ne s'appliquent donc pas. Le calcul utilise 100 passages et une graine tirée du réglage, de N, de la version de l'historique et de la version de calcul. Il s'affiche avec sa marge. Il n'est lancé d'office que s'il est estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoire. Sinon, l'utilisateur décide, et il passe par la file d'attente comme un autre test.
 
 Avant le tirage, le coût, le retour attendu et la chance de finir gagnant portent sur le réglage entier, Numéro7 et codes compris. Après, le gain vérifié ne porte que sur les numéros prédits. Il exclut Numéro7, mise comprise, et les codes, puisqu'aucune vraie grille n'a été jouée. Le retour attendu affiché à côté est calculé sur la même base.
 
