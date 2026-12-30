@@ -22,6 +22,11 @@ OpenSpec accepté.
 - **Dépendances.** Libres uniquement, et ajoutées avec `uv add`.
 - **Commits.** Format `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
 
+## Avant une fusion
+
+Lancer la skill `until-review` (`.claude/skills/until-review`) : elle enchaîne les
+revues de code jusqu'à ce qu'une passe ne demande plus de correction.
+
 ## Outils
 
 ```sh
