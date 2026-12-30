@@ -36,18 +36,26 @@ Pour un jeu, un modèle et une mise, le système SHALL montrer pour chaque valeu
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5
 - **THEN** la valeur « 7 numéros » apparaît avant « 5 numéros », avec « 2 sur 40 »
 
+#### Scenario: Nouveaux tirages
+- **WHEN** des tirages ont été ajoutés depuis un test
+- **THEN** ses réglages sont comptés « à actualiser », à part des réglages jamais testés
+
 #### Scenario: Nombre de passages différent
 - **WHEN** un réglage n'a été testé qu'avec moins de passages que ceux choisis dans cette vue
 - **THEN** il compte comme manquant pour ce nombre de passages
 
 ### Requirement: Calculer les réglages manquants
-Depuis la couverture, le système SHALL permettre de préparer un test des seuls réglages manquants, pour une valeur ou pour tout le jeu, et afficher leur nombre et la durée estimée avant le lancement.
+Depuis la couverture, le système SHALL permettre de préparer un test des réglages manquants ou à actualiser, pour une valeur ou tout le jeu, sur la dernière version de l'historique, avec leur nombre et la durée estimée.
 
 #### Scenario: Compléter une valeur
 - **WHEN** l'utilisateur choisit « Calculer les manquants » sur « 7 numéros »
 - **THEN** l'appli annonce 38 réglages et une durée estimée
 - **AND** le calcul démarre seulement après confirmation
 
+#### Scenario: Après une mise à jour
+- **WHEN** 11 réglages sont à actualiser et 4 555 n'ont jamais été testés
+- **THEN** l'appli annonce 4 566 réglages, dont 11 à actualiser
+
 #### Scenario: Rien à calculer
-- **WHEN** tous les réglages jouables ont été testés
+- **WHEN** tous les réglages jouables ont été testés sur la dernière version de l'historique
 - **THEN** l'écran l'indique et n'affiche pas l'action

@@ -59,6 +59,7 @@ Deux garde-fous complètent ces principes :
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
 | Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
 | Repère | Une grille simple de Loto, jouée au hasard, sans option. |
+| À actualiser | Se dit d'un résultat calculé avant l'arrivée de nouveaux tirages. |
 | Gros lot | Le premier rang de gain d'un jeu. |
 
 ## 5. Indicateurs et note
@@ -99,7 +100,7 @@ personne ne le gagne.
 | Super Loto | 3,00 € | dates annoncées | depuis juillet 2019, 35 tirages | Numéro7, grilles multiples |
 | Grand Loto | 5,00 € | un ou deux par an | depuis décembre 2019, 9 tirages | Numéro7, grilles multiples |
 
-Super Loto et Grand Loto sont des **jeux séparés** du Loto. Ils partagent les
+Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent. Ils partagent les
 mêmes numéros, mais ont leur prix, leur calendrier, leur historique et leurs
 règles de gros lot, et n'ont pas de 2nd tirage.
 

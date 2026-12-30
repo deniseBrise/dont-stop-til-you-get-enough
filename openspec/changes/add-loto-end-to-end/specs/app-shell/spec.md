@@ -19,11 +19,26 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 - **THEN** l'interface existante s'ouvre et aucun second moteur de calcul ne démarre
 
 ### Requirement: Navigation
-L'interface SHALL donner accès aux écrans Tester, Comparer et Prédire depuis chaque page, avec l'état du calcul en cours.
+L'interface SHALL donner accès aux écrans Tester, Comparer, Prédire et Aide depuis chaque page, avec l'état du calcul en cours.
 
 #### Scenario: Calcul en cours
 - **WHEN** un test est en cours
 - **THEN** chaque page affiche son avancement et un accès à son suivi
+
+### Requirement: Aide et vocabulaire
+L'interface SHALL proposer une aide qui définit en langage simple chaque terme de l'appli : vocabulaire du cadrage, indicateurs, note et mentions du classement, avec une recherche.
+
+#### Scenario: Terme inconnu
+- **WHEN** l'utilisateur active un terme du vocabulaire dans un écran
+- **THEN** sa définition s'affiche sans quitter l'écran, avec un lien vers l'aide complète
+
+#### Scenario: Recherche
+- **WHEN** l'utilisateur cherche « battu » dans l'aide
+- **THEN** la définition apparaît, quels que soient les majuscules et les accents saisis
+
+#### Scenario: Vocabulaire complet
+- **WHEN** un terme du vocabulaire du cadrage n'a pas de définition dans l'aide
+- **THEN** un contrôle automatique le signale
 
 ### Requirement: Écrans vides utiles
 Un écran sans donnée SHALL expliquer quoi faire ensuite, avec un accès direct à cette action.

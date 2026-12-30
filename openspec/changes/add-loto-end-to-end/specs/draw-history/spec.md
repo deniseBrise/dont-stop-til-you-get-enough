@@ -47,12 +47,22 @@ Le système SHALL vérifier chaque tirage avant de l'enregistrer : date, numéro
 - **THEN** le fichier est refusé et le message nomme la colonne
 
 ### Requirement: Mise à jour
-Quand l'utilisateur a accepté les téléchargements, le système SHALL chercher de nouveaux tirages au plus une fois par jour, et à la demande. L'utilisateur SHALL pouvoir désactiver cette recherche.
+Quand l'utilisateur a accepté les téléchargements, le système SHALL chercher de nouveaux tirages à l'ouverture, au plus une fois par jour, et à tout moment avec un bouton. La recherche automatique SHALL pouvoir être désactivée.
 
-#### Scenario: Nouveaux tirages
-- **WHEN** la FDJ a publié des tirages plus récents
+#### Scenario: Mise à jour automatique
+- **WHEN** l'appli s'ouvre pour la première fois de la journée et que la FDJ a publié de nouveaux tirages
 - **THEN** ils sont ajoutés et l'appli indique combien
-- **AND** aucun test n'est relancé sans demande de l'utilisateur
+
+#### Scenario: Mise à jour à la demande
+- **WHEN** l'utilisateur choisit « Mettre à jour maintenant »
+- **THEN** la recherche est lancée aussitôt et l'appli affiche la date du dernier tirage connu
+
+### Requirement: Résultats à actualiser
+Après l'ajout de tirages, le système SHALL garder les résultats existants et les signaler comme « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
+
+#### Scenario: Nouveau tirage
+- **WHEN** un tirage est ajouté alors que 11 réglages ont été testés
+- **THEN** ces 11 résultats restent consultables avec la date de leur dernier tirage et la mention « à actualiser »
 
 ### Requirement: Versions conservées
 Le système SHALL identifier chaque version de l'historique, et conserver celles utilisées par un test enregistré.

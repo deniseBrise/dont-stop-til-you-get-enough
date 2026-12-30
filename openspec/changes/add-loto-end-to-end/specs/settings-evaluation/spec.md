@@ -35,15 +35,19 @@ Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la d
 - **AND** le réglage est affiché avec la mention « mise différente », car l'écart dépasse 5 %
 
 ### Requirement: Plusieurs mises dans un test
-Le système SHALL accepter une ou plusieurs mises par test, entre 20 € et 2 000 €, et jouer chaque réglage avec chacune.
+Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €, et jouer chaque réglage avec chacune.
 
 #### Scenario: Fourchette de mises
 - **WHEN** un test porte sur 6 réglages et les mises 110, 220 et 330 €
 - **THEN** 18 résultats sont calculés, chacun avec sa mise
 
 #### Scenario: Mise hors bornes
-- **WHEN** l'utilisateur demande une mise de 10 € ou de 3 000 €
+- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €
 - **THEN** l'appli la refuse et rappelle les bornes
+
+#### Scenario: Trop de mises
+- **WHEN** la fourchette donne plus de 50 mises
+- **THEN** le lancement est impossible et l'appli demande d'augmenter le pas
 
 ### Requirement: Changement de prix pendant l'historique
 Le nombre de tirages d'un essai SHALL être fixé avec le prix en vigueur au dernier tirage de l'historique. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
@@ -66,6 +70,14 @@ Le système SHALL calculer le repère à la mise réelle de chaque réglage, ave
 #### Scenario: Repère non coché
 - **WHEN** l'utilisateur lance un test sans cocher la grille simple sans option
 - **THEN** le repère est calculé et affiché comme tel
+
+#### Scenario: Petite mise
+- **WHEN** la mise réelle d'un réglage est de 6 €
+- **THEN** le repère joue quand même 4 tirages, pour 8,80 €, afin que sa médiane ne soit pas nulle
+
+#### Scenario: Grosse mise
+- **WHEN** la mise réelle demanderait au repère plus de tirages que l'historique n'en compte
+- **THEN** il joue plusieurs grilles simples par tirage, le plus petit nombre qui convienne
 
 #### Scenario: Repère commun aux tests
 - **WHEN** deux tests utilisent la même version de l'historique, la même mise réelle et le même seuil de gros gain

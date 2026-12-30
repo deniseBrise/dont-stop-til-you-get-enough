@@ -83,6 +83,10 @@ Le système SHALL afficher « incertain » à la place du rang quand la marge d'
 ### Requirement: Réglage battu
 Le système SHALL signaler comme « battu » un réglage dont tous les indicateurs sont inférieurs, au-delà des marges, à ceux d'un même autre réglage affiché à mise égale.
 
+#### Scenario: Signification affichée
+- **WHEN** l'écran signale des réglages battus
+- **THEN** une phrase explique ce que « battu » signifie, à côté du filtre qui permet de les masquer
+
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu
 - **THEN** il reste affiché par défaut, testable et utilisable pour prédire

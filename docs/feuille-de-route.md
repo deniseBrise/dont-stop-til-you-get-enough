@@ -31,8 +31,10 @@ résultat.
 
 ## Jalon 3 : plusieurs jeux
 
-- Ajouter Euromillions, Super Loto et Grand Loto sans modifier le moteur.
+- Ajouter Euromillions, puis Super Loto et Grand Loto, qui dérivent du Loto et
+  réutilisent sa mise à jour de l'historique, sans modifier le moteur.
 - Écran « Les jeux entre eux » : indicateurs communs, mise égale, hors gros lot.
+  Chaque jeu y est représenté par sa grille simple et son meilleur réglage testé.
 - Avertir quand un historique compte peu de tirages.
 
 **Terminé quand :** l'ajout de ces jeux n'a demandé aucun changement hors de leurs

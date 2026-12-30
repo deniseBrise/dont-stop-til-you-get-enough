@@ -41,7 +41,9 @@ Dash reste en Python, sert localement, gère les mises à jour partielles et acc
 
 ### 3. Contrat et découverte
 
-Un jeu et un modèle sont des classes qui respectent un `Protocol` typé. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle son contrat. Une erreur d'import ou de contrat est isolée et signalée.
+Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle son contrat. Une erreur d'import ou de contrat est isolée et signalée.
+
+Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : prix, options, calendrier, nom de l'historique et règles du gros lot. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
 
 Un jeu fournit notamment :
 
@@ -49,6 +51,7 @@ Un jeu fournit notamment :
 - `is_allowed(setting)` et `cost(setting, date)` ;
 - `outcome_law(setting, ticket_law, draw)` : probabilité et montant de chaque issue possible pour un tirage ;
 - `payout(setting, tickets, draw)` : gain de grilles précises, options comprises ;
+- `update_history(client, store)`, qui cherche, lit et contrôle ses tirages ;
 - `data_source`, `next_draw_dates(after, count)` et `redraw(history, rng)`, qui refait un historique au hasard selon la loi du jeu.
 
 Un modèle fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(setting, context)`, qui décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 ». Le modèle ne reçoit jamais le tirage joué : c'est le jeu qui en déduit la probabilité des issues.
@@ -61,7 +64,12 @@ Pour un coût `c` au prix du dernier tirage de l'historique et une mise `m`, un 
 
 Conséquence : à 330 €, 3 015 des 4 566 réglages jouables s'écartent de plus de 5 % de la mise, surtout les grilles multiples coûteuses. Leur note reste comparable, car leur repère est calculé à leur mise réelle.
 
-Les bornes de mise viennent du repère. À 20 €, la mise réelle dépasse toujours 10 €, donc le repère joue au moins 4 tirages et sa médiane n'est pas nulle. Au-delà de 2 461,80 €, il lui faudrait plus de tirages que l'historique n'en compte, d'où un maximum de 2 000 €.
+La mise va de 10 à 10 000 €, ce qui demande deux règles pour le repère :
+
+- **Au moins 4 tirages.** Avec 3 grilles simples, plus d'un essai sur deux ne gagne rien et la médiane est nulle. Avec 4, elle vaut 2,20 €.
+- **Plusieurs grilles par tirage au-delà de 2 461,80 €**, car il faudrait plus de tirages que l'historique n'en compte. Le résultat n'en dépend presque pas : à 2 200 €, la part d'essais gagnants est de 0,75, 0,76 et 0,75 % avec 1, 2 et 5 grilles par tirage, et le gros gain de 1,05, 1,06 et 1,02 %.
+
+Les réglages testés, eux, gardent leur nombre de grilles. Ceux qui demanderaient trop de tirages à grosse mise sont signalés comme injouables.
 
 *Écartés :* des points de départ tirés au hasard, car les tirages ne seraient joués le même nombre de fois qu'en moyenne. Un arrondi au plus proche, qui ferait dépasser la mise choisie.
 
@@ -137,7 +145,9 @@ Tables : `history_versions`, `draws`, `tests`, `settings`, `work_units`, `result
 
 ### 11. Récupération des fichiers FDJ
 
-L'appli lit la page officielle des historiques et y cherche le lien du fichier couvrant la période, au lieu de figer une adresse. L'adresse connue sert de secours, puis l'import manuel. Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo.
+La mise à jour appartient au jeu : `Loto.update_history` connaît la page, le nom du fichier et ses colonnes, et ses jeux dérivés la réutilisent. Le moteur lui fournit un client réseau commun, qui gère les délais et les nouvelles tentatives, et refuse toute requête tant que l'utilisateur n'a pas donné son accord. Un jeu ne peut donc pas contourner cet accord.
+
+La mise à jour lit la page officielle des historiques et y cherche le lien du fichier couvrant la période, au lieu de figer une adresse. L'adresse connue sert de secours, puis l'import manuel. Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo.
 
 ### 12. Durée estimée
 
@@ -145,7 +155,7 @@ Aucun calcul n'est lancé pour estimer une durée. L'estimation multiplie le nom
 
 ### 13. Toutes les données et couverture
 
-Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilise AG Grid Community, dont les filtres de base suffisent. La couverture compare les réglages jouables, énumérés par le jeu, aux réglages présents en base pour la mise et le nombre de passages choisis. « Calculer les manquants » ouvre un test prérempli, soumis à la même confirmation que les autres.
+Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilise AG Grid Community, dont les filtres de base suffisent. La couverture compare les réglages jouables, énumérés par le jeu, aux réglages présents en base pour la mise, le nombre de passages et la dernière version de l'historique. Un résultat obtenu sur une version plus ancienne est « à actualiser ». « Calculer les manquants » ouvre un test prérempli, soumis à la même confirmation que les autres.
 
 ### 14. Tests
 
@@ -156,6 +166,7 @@ Les deux vues lisent les résultats enregistrés, sans calcul. Le tableau utilis
 
 ## Risks / Trade-offs
 
+- [Trois nouveaux tirages par semaine rendent les résultats « à actualiser » en permanence] → les résultats restent consultables, un tirage de plus sur 1 119 les change peu, et l'utilisateur choisit quand recalculer.
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.

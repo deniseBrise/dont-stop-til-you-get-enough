@@ -16,7 +16,8 @@ Le but, les principes et le vocabulaire sont fixés dans `docs/cadrage.md`.
 - Quatre indicateurs avec leur marge d'erreur, une note sur 100 et trois objectifs.
 - Des calculs en arrière-plan : progression, pause, arrêt et reprise après une fermeture ou un plantage.
 - Trois écrans : Tester, Comparer et Prédire. Comparer donne aussi accès à toutes les données et aux réglages pas encore testés.
-- Des prédictions enregistrées, puis vérifiées quand les tirages sont publiés.
+- Des prédictions toutes enregistrées d'office, puis vérifiées quand les tirages sont publiés.
+- Une aide qui définit le vocabulaire de l'appli.
 
 Hors de ce changement : Euromillions, Super Loto, Grand Loto et la comparaison entre jeux (jalon 3), l'accueil, la visite de départ et l'installation simplifiée (jalon 4).
 

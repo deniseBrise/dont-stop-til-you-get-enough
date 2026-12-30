@@ -9,7 +9,7 @@
 
 ## 2. Jeux et règles du Loto
 
-- [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier par des tests avec un jeu fictif valide et un jeu fictif invalide
+- [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier par des tests avec un jeu fictif valide, un invalide et un dérivé d'un autre jeu
 - [ ] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif qui change de prix
 - [ ] 2.3 Comparer les prix du Loto, du 2nd tirage et de Joker+/Numéro7 aux règlements publiés depuis 2019 ; consigner les sources dans `docs/sources-loto.md` et dater les règles en conséquence
 - [ ] 2.4 Implémenter combinaisons autorisées et coûts du Loto ; vérifier avec les exemples de la spec `loto-game`, dont 92,40 € et 39,60 € + 4,80 €
@@ -23,8 +23,8 @@
 - [ ] 3.1 Créer la base SQLite, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
 - [ ] 3.2 Lire et contrôler le fichier officiel ; vérifier avec des fichiers fictifs valides, un numéro 50, un gain manquant et une colonne absente
 - [ ] 3.3 Implémenter l'import manuel en ZIP et en CSV ; vérifier que les deux donnent la même version d'historique
-- [ ] 3.4 Implémenter la recherche du lien, le téléchargement et les nouvelles tentatives ; vérifier avec un serveur de test (succès, échecs répétés, page modifiée) et l'absence de toute requête sans accord
-- [ ] 3.5 Implémenter les versions d'historique et la mise à jour quotidienne désactivable ; vérifier qu'un ancien test retrouve sa version
+- [ ] 3.4 Écrire le client réseau commun soumis à l'accord, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture ; vérifier qu'un jeu fictif dérivé la réutilise telle quelle ; vérifier avec un serveur de test (succès, échecs répétés, page modifiée) et l'absence de toute requête sans accord
+- [ ] 3.5 Implémenter les versions d'historique, la mise à jour quotidienne désactivable et celle à la demande ; vérifier qu'un ancien test retrouve sa version et devient « à actualiser »
 - [ ] 3.6 Télécharger le vrai fichier et lancer les tests `history` ; vérifier au moins 1 119 tirages depuis le 6 novembre 2019
 
 ## 4. Modèles
@@ -35,7 +35,7 @@
 
 ## 5. Moteur d'évaluation
 
-- [ ] 5.1 Implémenter mises, essais, passages et changement de prix ; vérifier que chaque tirage est joué exactement le même nombre de fois, que la mise n'est jamais dépassée, les bornes de 20 € et 2 000 € et les mentions « mise différente » et « injouable »
+- [ ] 5.1 Implémenter mises, essais, passages et changement de prix ; vérifier que chaque tirage est joué exactement le même nombre de fois, que la mise n'est jamais dépassée, les bornes de 10 € et 10 000 €, la limite de 50 mises et les mentions « mise différente » et « injouable »
 - [ ] 5.2 Implémenter le calcul par issues et le retour exact ; vérifier sur l'historique réel 0,539 € et 0,562 € hors codes et 16,7 % de grilles gagnantes
 - [ ] 5.3 Implémenter le calcul par grilles réelles ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire
 - [ ] 5.4 Implémenter les quatre indicateurs, les indicateurs propres à un jeu et le repère commun ; vérifier les cas limites de la spec `performance-indicators` et un repère identique dans deux tests
@@ -62,7 +62,8 @@
 - [ ] 8.2 Créer la feuille de style de la maquette ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer l'accord de téléchargement et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part avant l'accord
 - [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, résumé et durée ; vérifier dans un navigateur le comptage, « Tout cocher » et le lancement
-- [ ] 8.5 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise et l'arrêt
+- [ ] 8.5 Créer l'aide, sa recherche et les définitions affichées sur place ; vérifier que chaque terme du cadrage y est défini
+- [ ] 8.6 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise et l'arrêt
 
 ## 9. Interface : écrans Comparer et Prédire
 
@@ -70,8 +71,8 @@
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles
 - [ ] 9.3 Vérifier l'écran Comparer avec 10 000 réglages fictifs ; le tri doit prendre moins de 2 secondes
 - [ ] 9.4 Créer la vue « Toutes les données » ; vérifier dans un navigateur le tri, des filtres combinés et la conservation des colonnes choisies
-- [ ] 9.5 Créer la vue de couverture et « Calculer les manquants » ; vérifier les décomptes sur un petit jeu fictif et qu'aucun calcul ne part sans confirmation
-- [ ] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7
+- [ ] 9.5 Créer la vue de couverture et « Calculer les manquants » ; vérifier les décomptes sur un petit jeu fictif, avant et après l'ajout d'un tirage, et qu'aucun calcul ne part sans confirmation
+- [ ] 9.6 Implémenter les prédictions, leur enregistrement systématique et sans doublon, leur vérification et la chance de finir gagnant sur N tirages ; vérifier par des tests avec un tirage fictif publié après coup, dont un réglage avec Numéro7
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 

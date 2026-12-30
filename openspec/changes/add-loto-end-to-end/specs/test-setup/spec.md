@@ -51,6 +51,10 @@ L'écran SHALL permettre de saisir une mise, ou une fourchette avec un minimum, 
 - **WHEN** le minimum et le maximum sont égaux
 - **THEN** une seule mise est testée
 
+#### Scenario: Pas trop petit
+- **WHEN** l'utilisateur saisit de 10 € à 10 000 € par pas de 10 €
+- **THEN** l'écran indique le nombre de mises obtenues, la limite de 50 et demande d'augmenter le pas
+
 ### Requirement: Nombre d'essais
 L'écran SHALL permettre de choisir le nombre de passages parmi 1, 10, 100 et 1 000, en indiquant le nombre d'essais et la précision à en attendre.
 

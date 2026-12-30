@@ -43,13 +43,16 @@ Quand une option attribue ses numéros au hasard au moment de jouer, le système
 - **WHEN** le réglage comprend Numéro7
 - **THEN** l'appli indique que son numéro est attribué par la FDJ et ne peut pas être prédit
 
-### Requirement: Enregistrement des prédictions
-Le système SHALL permettre d'enregistrer une prédiction avec son réglage, sa graine et la dernière date connue de l'historique. Une prédiction enregistrée MUST NOT être modifiable.
+### Requirement: Enregistrement systématique
+Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, sa graine et la dernière date connue de l'historique. Une prédiction enregistrée MUST NOT être modifiée ni retirée du total.
 
-#### Scenario: Enregistrement
-- **WHEN** l'utilisateur enregistre une prédiction
-- **THEN** elle apparaît dans la liste des prédictions en attente de résultat
-- **AND** elle peut être supprimée après confirmation
+#### Scenario: Prédiction produite
+- **WHEN** l'utilisateur demande 3 tirages
+- **THEN** les 3 prédictions sont enregistrées sans autre action et apparaissent en attente de résultat
+
+#### Scenario: Demande répétée
+- **WHEN** l'utilisateur passe de 3 à 5 tirages avec le même réglage et le même historique
+- **THEN** les 3 premières prédictions sont inchangées et 2 nouvelles sont enregistrées, sans doublon
 
 ### Requirement: Vérification
 Quand un tirage prédit est publié, le système SHALL signaler les bons numéros, avec une légende, et le gain réel, puis totaliser les mises et les gains des prédictions vérifiées, pertes comprises.
