@@ -56,11 +56,13 @@ Deux garde-fous complètent ces principes :
 | Paramètre du modèle | Un choix qui règle le modèle, sans existence sur le bulletin (plage des numéros tirés…). |
 | Réglage | Une combinaison complète : options et paramètres du jeu, modèle et paramètres du modèle. |
 | Mise | La somme jouée pendant un essai. |
-| Essai | Une suite de tirages consécutifs joués avec un réglage, jusqu'à épuisement de la mise, sans la dépasser. |
+| Grille multiple | Un groupe de grilles simples qui ont la plupart de leurs numéros en commun. |
+| Complément | Les grilles simples achetées avec l'argent que le réglage laisse sur la mise. |
+| Essai | Une suite de tirages consécutifs joués avec un réglage. Leur nombre dépend de la mise et du prix le plus élevé de l'historique : la mise n'est jamais dépassée. |
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
 | Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
-| Repère | Une grille simple de Loto, jouée au hasard, sans option. |
-| À actualiser | Se dit d'un résultat calculé avant l'arrivée de nouveaux tirages. |
+| Repère | Une loterie étalon : un ticket fictif aux règles figées, le même pour tous les jeux. |
+| À actualiser | Se dit d'un résultat calculé avant l'ajout, la correction ou le retrait de tirages, ou avant une correction du calcul. |
 | Gros lot | Le premier rang de gain d'un jeu. |
 
 ## 5. Indicateurs et note
@@ -87,7 +89,7 @@ partielles. Un résultat égal au repère vaut 50, et rien ne peut dépasser 100
 | Viser un gros lot | 20 % | 10 % | 10 % | 60 % |
 
 **Entre deux jeux**, seuls les indicateurs communs comptent, et le gros lot est
-retiré pour tous : l'historique d'Euromillions ne donne pas son montant quand
+retiré pour tous, repère compris : l'historique d'Euromillions ne donne pas son montant quand
 personne ne le gagne.
 
 ## 6. Périmètre

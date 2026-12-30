@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Définit ce qu'est un modèle de prédiction, ce qu'il a le droit de voir et comment on en ajoute un, en commençant par le modèle aléatoire qui sert de repère.
+Définit ce qu'est un modèle de prédiction, ce qu'il a le droit de voir et comment on en ajoute un, en commençant par le modèle aléatoire.
 
 ## ADDED Requirements
 

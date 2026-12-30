@@ -19,22 +19,56 @@ Le système SHALL donner à chaque réglage une note de 0 à 100, moyenne pondé
 - **AND** aucune note ne dépasse 100
 
 ### Requirement: Tous les indicateurs comptent
-La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun, sauf un indicateur propre à un jeu que le repère n'atteint jamais. Les quatre indicateurs communs comptent toujours.
+La note SHALL prendre en compte tous les indicateurs calculés pour le réglage, avec un poids d'au moins 5 % chacun.
 
 #### Scenario: Curseur au minimum
 - **WHEN** l'utilisateur baisse un poids au minimum
 - **THEN** l'indicateur garde 5 % de la note et les autres poids sont ajustés pour totaliser 100 %
 
-### Requirement: Indicateur propre jamais atteint
-Le système SHALL retirer de la note, avec une mention visible, un indicateur propre à un jeu qui vaut zéro pour le repère à la mise demandée.
+### Requirement: Loterie étalon
+Le repère SHALL être une loterie étalon : un ticket fictif à 2 €, le même pour tous les jeux et indépendant de tout historique. Ses lots et leurs chances MUST NOT changer d'un test à l'autre. L'appli SHALL préciser que cette loterie est fictive.
 
-#### Scenario: Repère nul à la mise demandée
-- **WHEN** un indicateur propre à un jeu vaut zéro pour le repère à la mise demandée
-- **THEN** il est retiré de la note de tous les réglages joués à cette mise, et les autres poids sont ajustés pour totaliser 100 %
+#### Scenario: Table des lots
+- **WHEN** un ticket de la loterie étalon est joué
+- **THEN** il gagne au plus un lot, selon cette table :
 
-#### Scenario: Repère nul à la mise réelle
-- **WHEN** un indicateur propre est conservé à la mise demandée mais que le repère vaut zéro à la mise réelle d'un réglage
-- **THEN** la note partielle de ce réglage utilise le repère de la mise demandée
+| Lot | Une chance sur |
+|----:|---------------:|
+| 5 000 000 € | 20 000 000 |
+| 100 000 € | 2 000 000 |
+| 10 000 € | 1 000 000 |
+| 3 000 € | 300 000 |
+| 1 000 € | 300 000 |
+| 500 € | 10 000 |
+| 50 € | 2 000 |
+| 20 € | 200 |
+| 10 € | 150 |
+| 5 € | 20 |
+| 2 € | 10 |
+
+#### Scenario: Valeurs exactes
+- **WHEN** le repère est calculé pour une mise de 330 €
+- **THEN** il joue 165 tickets et rend 0,5075 € par euro joué
+- **AND** sa part d'essais gagnants est 1,77 %, sa part récupérée médiane 31,2 % et son gros gain 0,135 %
+
+#### Scenario: Mise réelle d'un réglage
+- **WHEN** un réglage joue réellement 184,80 €
+- **THEN** sa note utilise le repère de 92 tickets, le plus grand nombre que cette somme permet
+
+#### Scenario: Petite mise
+- **WHEN** la mise réelle d'un réglage est de 6 €
+- **THEN** le repère joue quand même 4 tickets, afin que sa médiane ne soit pas nulle
+
+#### Scenario: Grille simple de Loto
+- **WHEN** une grille simple de Loto est testée sur l'historique réel à 10, 330 et 1 000 €
+- **THEN** sa note est comprise entre 45 et 60 pour chacun des trois objectifs
+
+### Requirement: Référence d'un indicateur propre
+La loterie étalon ne connaît que les quatre indicateurs communs. Un jeu SHALL fournir pour chacun de ses indicateurs propres une valeur de référence à une mise donnée, strictement positive, qui joue le rôle du repère.
+
+#### Scenario: Référence absente ou nulle
+- **WHEN** un jeu de test déclare un indicateur propre sans valeur de référence, ou avec une référence nulle
+- **THEN** le contrôle du contrat échoue et nomme cet indicateur
 
 ### Requirement: Objectifs
 Le système SHALL proposer trois objectifs, qui fixent les poids des indicateurs, et permettre de modifier ces poids puis d'y revenir.

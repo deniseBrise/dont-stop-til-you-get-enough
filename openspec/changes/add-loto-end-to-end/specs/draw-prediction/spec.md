@@ -7,11 +7,16 @@ Applique un réglage testé aux prochains tirages, puis confronte ces prédictio
 ## ADDED Requirements
 
 ### Requirement: Prédire les prochains tirages
-Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 30 et valant 3 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles.
+Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 30 et valant 3 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit son nombre moyen de grilles simples par tirage, arrondi à l'entier inférieur.
 
 #### Scenario: Trois tirages de Loto
 - **WHEN** l'utilisateur demande 3 tirages après celui du 28 décembre 2026
 - **THEN** l'appli affiche les grilles des 30 décembre 2026, 2 janvier 2027 et 4 janvier 2027
+
+#### Scenario: Réglage avec complément
+- **WHEN** l'utilisateur prédit 3 tirages avec un réglage « Oui » à 184,80 €, testé à 330 €
+- **THEN** chaque tirage a sa grille multiple et 66 grilles simples, soit 330 € par tirage
+- **AND** le coût, le retour attendu et la chance de finir gagnant comprennent ces grilles simples
 
 #### Scenario: Tirage déjà passé
 - **WHEN** l'historique n'est pas à jour et que l'heure limite d'un tirage est passée

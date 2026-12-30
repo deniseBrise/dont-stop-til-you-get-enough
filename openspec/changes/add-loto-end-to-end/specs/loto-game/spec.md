@@ -28,6 +28,19 @@ Le système SHALL accepter les grilles multiples admises par le règlement, et l
 - **WHEN** 4 des 6 numéros d'une grille multiple sont tirés, sans le numéro Chance
 - **THEN** le gain est la somme de 2 combinaisons à 4 bons numéros et de 4 combinaisons à 3 bons numéros
 
+### Requirement: Option Grilles multiples
+Le système SHALL proposer une option « Grilles multiples » à trois valeurs. « Non » joue des grilles simples. « Oui » joue des grilles multiples, puis des grilles simples en complément avec l'argent qui reste. « Uniquement » joue des grilles multiples sans complément. Une grille de 5 numéros et 1 numéro Chance est une grille simple, jamais une grille multiple.
+
+#### Scenario: Complément avec options
+- **WHEN** un réglage « Oui » comprend le 2nd tirage et un jeu Numéro7
+- **THEN** chaque grille du complément a aussi le 2nd tirage et coûte 3 €
+- **AND** aucun jeu Numéro7 n'est ajouté
+
+#### Scenario: Explication de l'option
+- **WHEN** l'utilisateur consulte l'aide de cette option
+- **THEN** il lit qu'une grille de 7 numéros et 1 numéro Chance équivaut à 21 grilles simples, qui ont toujours au moins 3 numéros en commun
+- **AND** qu'elles gagnent ou perdent donc souvent ensemble : le retour moyen est le même, mais les résultats sont plus extrêmes
+
 ### Requirement: Gains du tirage principal
 Le système SHALL payer chaque combinaison simple au plus haut rang atteint, avec le montant publié pour ce rang à ce tirage.
 
@@ -86,9 +99,9 @@ Le système SHALL connaître les jours de tirage du Loto, lundi, mercredi et sam
 - **THEN** le prochain tirage est celui du mercredi, quel que soit le fuseau horaire de la machine
 
 ### Requirement: Façons de jouer non modélisées
-Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », et mélange de grilles de formes différentes sur un même tirage.
+Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », et mélange de grilles multiples de formes différentes sur un même tirage.
 
 #### Scenario: Consultation des options
 - **WHEN** l'utilisateur ouvre l'aide des options du Loto
 - **THEN** il lit que les deux premières partagent entre joueurs des combinaisons déjà couvertes par les grilles simples et multiples
-- **AND** que les grilles d'un réglage ont toutes la même forme et la même option 2nd tirage, chaque forme pouvant être testée séparément
+- **AND** que les grilles multiples d'un réglage ont toutes la même forme, chaque forme pouvant être testée séparément

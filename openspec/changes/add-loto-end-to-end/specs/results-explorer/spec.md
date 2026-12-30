@@ -30,10 +30,10 @@ Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre 
 - **THEN** son choix est conservé à la prochaine ouverture
 
 ### Requirement: Grand nombre de résultats
-Le tableau SHALL rester utilisable avec 400 000 résultats, l'ordre de grandeur de tous les réglages jouables à 330 € testés avec 50 mises.
+Le tableau SHALL rester utilisable avec 700 000 résultats, l'ordre de grandeur de tous les réglages jouables à 330 € testés avec 50 mises.
 
 #### Scenario: Tri d'un très grand tableau
-- **WHEN** 400 000 résultats sont enregistrés et que l'utilisateur trie ou filtre une colonne, note comprise
+- **WHEN** 700 000 résultats sont enregistrés et que l'utilisateur trie ou filtre une colonne, note comprise
 - **THEN** les lignes affichées sont à jour en moins de 3 secondes
 
 ### Requirement: Couverture des tests
@@ -50,7 +50,7 @@ Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL mo
 #### Scenario: Calcul corrigé
 - **WHEN** une mise à jour de l'appli ou d'un modèle change la version de calcul
 - **THEN** les résultats antérieurs concernés sont comptés « à actualiser »
-- **AND** la correction d'un modèle ne concerne que les réglages de ce modèle, sauf celle du modèle aléatoire, qui joue le repère et concerne donc tous les résultats
+- **AND** la correction d'un modèle ne concerne que les réglages de ce modèle
 
 #### Scenario: Marge en attente
 - **WHEN** un test fait sur la dernière version de l'historique et avec la version de calcul actuelle a été arrêté avant les marges d'un réglage
@@ -78,8 +78,8 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 - **AND** le calcul démarre seulement après confirmation
 
 #### Scenario: Après une mise à jour
-- **WHEN** 11 réglages sont à actualiser et 7 597 n'ont jamais été testés
-- **THEN** l'appli annonce 7 608 réglages, dont 11 à actualiser
+- **WHEN** 11 réglages sont à actualiser et 14 236 n'ont jamais été testés
+- **THEN** l'appli annonce 14 247 réglages, dont 11 à actualiser
 
 #### Scenario: Rien à calculer
 - **WHEN** tous les réglages jouables, hors ceux en échec, ont été testés sur la dernière version de l'historique et avec la version de calcul actuelle

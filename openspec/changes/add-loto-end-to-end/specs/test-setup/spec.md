@@ -33,11 +33,20 @@ L'écran SHALL présenter dans deux groupes distincts ce que le joueur choisit s
 - **AND** l'écran précise que ce n'est pas une option de la FDJ
 
 ### Requirement: Paramètres du Loto
-Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numéro7, les numéros cochés par grille, les numéros Chance cochés et les grilles par tirage.
+Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numéro7, les grilles multiples, les numéros cochés par grille multiple, ses numéros Chance et les grilles par tirage.
 
 #### Scenario: Valeurs proposées
 - **WHEN** l'utilisateur ouvre l'écran Tester pour le Loto
-- **THEN** il peut cocher sans ou avec 2nd tirage, chacune des 15 formules de Numéro7 dont « aucun jeu », 5 à 9 numéros, 1 à 10 numéros Chance, et 1, 2, 5, 10, 30 ou 100 grilles
+- **THEN** il peut cocher sans ou avec 2nd tirage, chacune des 15 formules de Numéro7 dont « aucun jeu », grilles multiples « non », « oui » ou « uniquement », 5 à 9 numéros, 1 à 10 numéros Chance, et 1, 2, 5, 10, 30 ou 100 grilles
+- **AND** « non » et « oui » sont cochés au départ pour les grilles multiples
+
+#### Scenario: Grilles simples seulement
+- **WHEN** seule la valeur « non » est cochée pour les grilles multiples
+- **THEN** les lignes des numéros cochés et des numéros Chance ne sont pas affichées, et n'empêchent pas le lancement
+
+#### Scenario: Grilles simples et multiples
+- **WHEN** l'utilisateur coche « non » et « oui », 7 numéros, 1 et 2 numéros Chance, et une seule valeur sur les autres lignes
+- **THEN** l'appli annonce 3 réglages : la grille simple et les deux grilles multiples
 
 ### Requirement: Liste de réglages préparée
 Quand un test est préparé depuis la vue des réglages à compléter, l'écran SHALL afficher la liste exacte de ses réglages à la place des cases, et permettre d'y renoncer pour revenir aux cases.
@@ -75,7 +84,7 @@ L'écran SHALL afficher en continu le nombre de réglages et de résultats à ca
 #### Scenario: Estimation de durée
 - **WHEN** l'utilisateur modifie une case, la mise ou le nombre de passages
 - **THEN** le nombre de réglages et la durée estimée sont mis à jour en moins d'une seconde
-- **AND** la durée distingue le temps des premiers résultats et celui du test complet, repère et marges compris
+- **AND** la durée distingue le temps des premiers résultats et celui du test complet, marges comprises
 
 #### Scenario: Aucun calcul pour estimer
 - **WHEN** aucun test n'a encore été lancé sur cette machine

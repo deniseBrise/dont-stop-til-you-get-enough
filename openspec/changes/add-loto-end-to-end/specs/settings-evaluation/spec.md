@@ -23,7 +23,7 @@ Un passage SHALL comporter un essai commençant à chaque tirage de l'historique
 - **AND** chaque tirage est joué exactement 11 000 fois
 
 ### Requirement: Mise égale
-Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. Le système SHALL afficher la mise réelle.
+Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle.
 
 #### Scenario: Mise atteinte
 - **WHEN** la mise demandée est 330 € et que le réglage coûte 3 € par tirage
@@ -33,8 +33,21 @@ Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la d
 - **WHEN** la mise demandée est 110 € et que le réglage coûte 2,20 € par tirage
 - **THEN** chaque essai joue exactement 50 tirages, et non 49
 
+#### Scenario: Mise complétée
+- **WHEN** la mise demandée est 330 € et qu'un réglage « Oui » coûte 184,80 € par tirage
+- **THEN** chaque essai joue 1 tirage, avec la grille multiple et 66 grilles simples, pour 330 €
+
+#### Scenario: Complément réparti
+- **WHEN** le même réglage est joué avec une mise de 1 000 €
+- **THEN** chaque essai joue 5 tirages, les 4 premiers avec 7 grilles simples et le dernier avec 6, pour 998,80 €
+- **AND** sur un passage, chaque tirage de l'historique reçoit au total 34 grilles simples
+
+#### Scenario: Rien à compléter
+- **WHEN** la mise demandée est 924 €, soit exactement 5 tirages de ce réglage
+- **THEN** « Oui » et « Uniquement » forment un seul réglage, calculé une fois et présenté avec les deux valeurs
+
 #### Scenario: Mise non atteinte
-- **WHEN** la mise demandée est 330 € et que le réglage coûte 184,80 € par tirage
+- **WHEN** la mise demandée est 330 € et qu'un réglage « Uniquement » coûte 184,80 € par tirage
 - **THEN** chaque essai joue 1 tirage pour 184,80 €
 - **AND** le réglage est affiché avec la mention « mise différente », car l'écart dépasse 5 %
 
@@ -70,25 +83,6 @@ Le système SHALL écarter une combinaison seulement si elle est interdite par l
 - **WHEN** des combinaisons cochées ne peuvent pas être jouées
 - **THEN** l'appli affiche leur nombre pour chacune des trois raisons avant le lancement
 
-### Requirement: Repère toujours calculé
-Le système SHALL calculer le repère à la mise demandée et à la mise réelle de chaque réglage, avec au moins 1 000 passages quel que soit le nombre choisi pour le test, et sans demander à l'utilisateur de le cocher.
-
-#### Scenario: Repère non coché
-- **WHEN** l'utilisateur lance un test sans cocher la grille simple sans option
-- **THEN** le repère est calculé et affiché comme tel
-
-#### Scenario: Petite mise
-- **WHEN** la mise réelle d'un réglage est de 6 €
-- **THEN** le repère joue quand même 4 tirages, pour 8,80 €, afin que sa médiane ne soit pas nulle
-
-#### Scenario: Grosse mise
-- **WHEN** la mise réelle demanderait au repère plus de tirages que l'historique n'en compte
-- **THEN** il joue plusieurs grilles simples par tirage, le plus petit nombre qui convienne
-
-#### Scenario: Repère commun aux tests
-- **WHEN** deux tests utilisent la même version de l'historique, la même version de calcul et la même mise réelle
-- **THEN** ils utilisent exactement les mêmes valeurs de repère
-
 ### Requirement: Retour exact quand il est calculable
 Quand la probabilité de chaque grille d'un modèle est connue, le système SHALL calculer le retour par euro joué exactement, tirage par tirage, et non par simulation.
 
@@ -112,11 +106,11 @@ Le système SHALL fournir un contrôle qui compare les résultats du moteur aux 
 - **THEN** le retour et le gros gain concordent avec les valeurs calculées à part
 
 ### Requirement: Vitesse de calcul
-Le système SHALL terminer le test de référence du Loto en moins de 60 secondes sur un ordinateur à 2 cœurs, repère et marges d'erreur compris.
+Le système SHALL terminer le test de référence du Loto en moins de 60 secondes sur un ordinateur à 2 cœurs, marges d'erreur comprises.
 
 #### Scenario: Test de référence
-- **WHEN** le modèle aléatoire est testé à 330 € et 100 passages avec 13 réglages : grille simple en 1 et 10 exemplaires, grilles de 6 et 7 numéros, numéros 32 à 49, numéros 1 à 31, 2nd tirage avec 1 et 10 grilles, Numéro7 à 1 € sans puis avec « +ou–1 », ces deux derniers avec 2nd tirage, et deux jeux Numéro7 à 1 €
-- **THEN** le test se termine en moins de 60 secondes, sans repère calculé auparavant
+- **WHEN** le modèle aléatoire est testé à 330 € et 100 passages avec 13 réglages : grille simple en 1 et 10 exemplaires, grilles de 6 et 7 numéros avec complément, numéros 32 à 49, numéros 1 à 31, 2nd tirage avec 1 et 10 grilles, Numéro7 à 1 € sans puis avec « +ou–1 », ces deux derniers avec 2nd tirage, et deux jeux Numéro7 à 1 €
+- **THEN** le test se termine en moins de 60 secondes
 
 ### Requirement: Test rejouable
 Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, sa graine, la version de l'historique, celle du calcul et celle de l'appli.
