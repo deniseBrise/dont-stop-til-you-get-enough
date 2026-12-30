@@ -136,6 +136,10 @@ Le système SHALL classer séparément les réglages de chaque mise demandée. S
 - **WHEN** des réglages à 110, 220 et 330 € sont affichés ensemble
 - **THEN** chaque mise a son propre classement
 
+#### Scenario: Mise différente
+- **WHEN** la mise demandée est 330 € et qu'un réglage « Uniquement » ne joue que 184,80 €
+- **THEN** il est classé avec les autres, avec la mention « mise différente » et une note calculée par rapport au repère à 184,80 €
+
 ### Requirement: Rangs et égalités
 Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meilleurs, c'est-à-dire dont la note le dépasse de plus que leur marge combinée. Il MUST NOT être meilleur que celui d'un réglage mieux noté. Les réglages de même rang sont « ex æquo ».
 

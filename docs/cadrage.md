@@ -33,7 +33,7 @@ Ces principes ont été décidés par le propriétaire du projet.
 | P2 | **Tout l'historique sert**, et chaque tirage est joué le même nombre de fois. L'historique n'est pas coupé en deux. |
 | P3 | **Plusieurs indicateurs**, choisis avant les calculs, jamais le seul retour par euro joué. |
 | P4 | Certains indicateurs sont **communs à tous les jeux** et servent à les comparer. D'autres peuvent être propres à un jeu. |
-| P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. |
+| P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. Celui qui ne peut pas jouer toute la mise demandée est quand même classé, avec la mention « mise différente », car sa note tient compte de la somme vraiment jouée. |
 | P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés. |
 | P7 | **Rien ne se calcule ni ne se télécharge sans l'accord de l'utilisateur**, y compris au lancement. La mise à jour d'un historique est proposée, jeu par jeu. |
 | P8 | L'appli est dimensionnée dès le départ pour **beaucoup de données** et des **modèles lents**. |
@@ -73,7 +73,7 @@ Quatre indicateurs sont communs à tous les jeux :
 |------------|-------------------------------|
 | Retour par euro joué | Combien d'euros reviennent en moyenne pour 1 € joué ? |
 | Finir gagnant | Quelle part des essais rapporte plus que la mise ? |
-| Gros gain | Quelle part des essais touche au moins 1 000 € avec une seule grille ? |
+| Gros gain | Quelle part des essais touche au moins 1 000 € en un seul gain : celui d'une grille, d'un code ou d'un jeu Numéro7 ? |
 | Part récupérée (médiane) | Quelle part de sa mise récupère un joueur « du milieu » ? |
 
 **Note.** Chaque indicateur donne une note partielle
