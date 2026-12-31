@@ -66,7 +66,12 @@ En cas d'erreur, l'interface SHALL dire en français ce qui s'est passé et quoi
 - **AND** l'appli reste utilisable
 
 ### Requirement: Données locales
-Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont la taille et l'emplacement sont affichés discrètement en bas de chaque page. Il MUST NOT envoyer de données d'usage.
+Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont l'aide indique l'emplacement. Le bas de chaque page SHALL afficher discrètement la taille de ces données et l'espace libre du disque, et rien d'autre. Il MUST NOT envoyer de données d'usage.
+
+#### Scenario: Place sur le disque
+- **WHEN** les données occupent 1,2 Go et que le disque a 35 Go libres
+- **THEN** le bas de chaque page affiche « Données : 1,2 Go sur 35 Go libres »
+- **AND** dès que la taille des données atteint l'espace libre, ce texte passe en rouge et ajoute « disque bientôt plein »
 
 #### Scenario: Échanges réseau
 - **WHEN** l'appli est utilisée, mises à jour comprises
@@ -84,8 +89,8 @@ L'interface SHALL être utilisable au clavier, avec un contraste de texte d'au m
 - **THEN** il peut cocher des réglages, lancer un test et lire son résultat
 
 ### Requirement: Jeu responsable
-L'interface SHALL afficher la perte moyenne à côté de tout retour inférieur à 1 € par euro joué, et donner sur chaque page un accès à Joueurs Info Service.
+L'interface SHALL afficher la perte moyenne à côté de tout retour inférieur à 1 € par euro joué, et donner dans l'aide un accès à Joueurs Info Service.
 
 #### Scenario: Aide
-- **WHEN** l'utilisateur consulte n'importe quelle page
+- **WHEN** l'utilisateur ouvre l'aide
 - **THEN** il y trouve l'adresse joueurs-info-service.fr et le numéro 09 74 75 13 13
