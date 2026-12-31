@@ -60,7 +60,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 #### Scenario: Fermeture brutale
 - **WHEN** l'appli est tuée pendant un test, alors que d'autres sont en attente, puis relancée
 - **THEN** la file garde son ordre et l'appli propose de reprendre le test, sans le lancer d'office
-- **AND** si ce test ne peut plus être repris, le suivant attend lui aussi une action de l'utilisateur
+- **AND** si ce test ne peut plus être repris, les suivants attendent aussi : l'appli l'indique et propose de relancer la file
 - **AND** aucun calcul n'a continué après la fin de l'appli
 - **AND** le résultat final est identique à celui d'un test non interrompu, même s'il avait été mis en pause au milieu d'un réglage
 

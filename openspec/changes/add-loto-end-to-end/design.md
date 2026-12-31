@@ -45,7 +45,7 @@ Dash reste en Python, sert localement, gère les mises à jour partielles et acc
 - un en-tête `Origin` égal à `http://` suivi de ce même `Host`, s'il est présent ;
 - un en-tête `Sec-Fetch-Site` égal à `same-origin` ou `none`, s'il est présent, car un cadre ou une image d'une autre page n'envoie pas d'`Origin`.
 
-Pour les navigateurs qui n'envoient pas ce dernier, l'appli interdit aussi d'être affichée dans un cadre (`Content-Security-Policy: frame-ancestors 'none'`). Essayé sur une appli Dash minimale : l'usage normal passe, les autres cas sont refusés.
+Pour les navigateurs qui n'envoient pas ce dernier, l'appli interdit aussi d'être affichée dans un cadre (`Content-Security-Policy: frame-ancestors 'none'`). Enfin, une requête GET, que rien ne protège dans ces navigateurs, ne lance jamais de calcul, de téléchargement ni d'écriture : Dash passe déjà par des POST pour toutes ses actions. Essayé sur une appli Dash minimale : l'usage normal passe, les autres cas sont refusés.
 
 *Écartés :* Streamlit, qui réexécute la page à chaque action et se prête mal aux calculs longs. Une API avec une interface JavaScript séparée, qui imposerait un second langage et une seconde chaîne d'outils.
 
