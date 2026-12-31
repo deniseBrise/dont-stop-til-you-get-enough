@@ -13,6 +13,10 @@ Le système SHALL présenter tous les résultats enregistrés dans un seul table
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests
 - **THEN** leurs résultats figurent dans le même tableau et chaque ligne indique son test
 
+#### Scenario: Jeu ou modèle retiré
+- **WHEN** le fichier d'un jeu ou d'un modèle testé a été retiré, ou ne se charge plus
+- **THEN** ses résultats restent affichés, triables et filtrables, avec une mention qui le dit
+
 #### Scenario: Détail des essais
 - **WHEN** l'utilisateur cherche le résultat de chaque essai
 - **THEN** l'écran indique que les essais sont regroupés par tranche de gain, et affiche cette répartition pour le réglage choisi
@@ -61,6 +65,7 @@ Pour un jeu, la version installée d'un modèle, une mise et un nombre de passag
 | À actualiser | Il a un résultat, mais pas à jour | oui |
 | Manquant | Tous les autres cas : jamais testé avec cette version du modèle, testé avec un autre nombre de passages, ou test arrêté avant ses marges | oui |
 
+- **AND** un changement de prix, qui modifie le nombre de tirages d'un essai, laisse le réglage « à actualiser », et non « manquant »
 - **AND** si un test à jour, qui peut encore être repris, a été arrêté avant les marges d'un réglage, l'appli propose de le reprendre, sans rejouer ce qui a déjà été calculé
 
 ### Requirement: Calculer les réglages manquants

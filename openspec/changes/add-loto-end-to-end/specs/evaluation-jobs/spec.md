@@ -85,7 +85,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 | Test rejoué qui n'a joué aucun essai | il garde celui du test d'origine | il prend la version actuelle, après un avertissement : les résultats peuvent différer |
 | Chance d'une prédiction | elle garde celui de la prédiction | elle est abandonnée |
 
-- **AND** si son jeu ou son modèle n'est plus proposé, un test qui a joué au moins un essai devient aussi « arrêté », sans nouveau test proposé, et la chance d'une prédiction est abandonnée
+- **AND** si son jeu ou son modèle n'est plus proposé une fois tous les fichiers chargés, un test qui a joué au moins un essai devient aussi « arrêté », sans nouveau test proposé, et la chance d'une prédiction est abandonnée
 - **AND** si un processus de calcul doit être remplacé alors que les fichiers de l'appli, hors modèles, ont été modifiés, le calcul se met en pause et l'appli demande à être relancée
 
 ### Requirement: Échec isolé

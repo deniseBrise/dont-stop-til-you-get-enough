@@ -22,9 +22,11 @@ Le système SHALL proposer tout modèle valide présent dans le dossier des mod�
 - **WHEN** un modèle ne sait pas remplir les grilles du jeu choisi
 - **THEN** il est affiché comme incompatible avec ce jeu, avec la raison
 
-#### Scenario: Modèle bloqué au démarrage
-- **WHEN** un modèle présent dans le dossier ne finit jamais de se charger, ou ne rend jamais ses grilles ni leur loi
-- **THEN** l'appli démarre normalement
+#### Scenario: Fichier lent ou bloqué au démarrage
+- **WHEN** un fichier de modèle met 20 secondes à se charger, ou ne finit jamais
+- **THEN** l'appli s'ouvre normalement et laisse consulter les résultats enregistrés
+- **AND** les jeux et les modèles ne sont proposés, et les calculs possibles, qu'une fois tous les fichiers chargés, ou au bout d'une minute : ceux qui chargent encore sont alors signalés comme invalides
+- **AND** un modèle qui ne rend jamais ses grilles ni leur loi ne gêne pas le démarrage
 
 ### Requirement: Contrat d'un modèle
 Un modèle SHALL rendre le nombre de grilles demandé, chacune de la forme demandée et autorisée par le jeu, tirer tout hasard de la graine qu'il reçoit et pouvoir jouer le premier tirage de l'historique, sans aucun tirage antérieur. Il peut déclarer la loi de ses grilles, seulement si elles sont choisies indépendamment les unes des autres.

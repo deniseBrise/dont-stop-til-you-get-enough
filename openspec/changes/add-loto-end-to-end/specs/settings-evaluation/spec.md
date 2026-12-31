@@ -86,6 +86,7 @@ Le système SHALL fournir un contrôle qui compare les résultats du moteur aux 
 - **AND** celui d'une grille avec 2nd tirage est 0,562 € à 0,001 près
 - **AND** la part de grilles simples gagnantes est 16,7 % à 0,1 point près
 - **AND** le gros gain d'une grille simple par tirage, à 330 €, est 0,122 % à 0,001 point près, et sa chance de gros lot 1 sur 127 354
+- **AND** une grille de 7 numéros et 1 numéro Chance par tirage, sans complément à 330 €, a le même retour et un gros gain de 0,494 % à 0,001 point près
 
 #### Scenario: Codes et Numéro7
 - **WHEN** le contrôle porte sur un réglage avec Numéro7, codes compris

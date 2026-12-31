@@ -30,7 +30,7 @@
 
 ## 4. Modèles
 
-- [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier les scénarios de `prediction-models` correspondants, dont un modèle qui ne répond jamais et un fichier qui ne finit pas de se charger
+- [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier les scénarios de `prediction-models` correspondants, dont un modèle qui ne répond jamais, un fichier lent, un autre qui ne finit pas de se charger, et deux fichiers du même modèle dont un lent
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique, et avec un modèle qui modifie l'historique reçu, sans effet sur les autres essais
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
 - [ ] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier que deux fichiers de même numéro donnent deux versions, et que les fins de ligne ne changent pas l'empreinte
@@ -74,7 +74,7 @@
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles, le réglage présent dans deux tests et deux versions d'un même modèle
 - [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; l'ouverture et un changement de poids doivent prendre moins d'une seconde, les mentions « battu » moins de 3 et le tri moins de 2
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur les scénarios de `results-explorer` correspondants, et l'affichage de la fin du tableau dans les mêmes délais que le tri
-- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier chaque ligne de la table « État d'un réglage » sur un petit jeu fictif, avant et après l'ajout d'un tirage, dont un réglage en échec pendant ses marges, et qu'aucun calcul ne part sans confirmation
+- [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier chaque ligne de la table « État d'un réglage » sur un petit jeu fictif, avant et après l'ajout d'un tirage puis un changement de prix, dont un réglage en échec pendant ses marges, et qu'aucun calcul ne part sans confirmation
 - [ ] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier les scénarios de `draw-prediction` et la ligne « Chance d'une prédiction » de la table « Changement pendant la pause ou l'attente », avec un tirage fictif publié après coup, une demande faite pendant un très long essai et une autre derrière un test en pause
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, les scénarios de « Grilles lisibles », la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf

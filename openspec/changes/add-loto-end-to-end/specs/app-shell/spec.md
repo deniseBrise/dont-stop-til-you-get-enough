@@ -19,7 +19,7 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 - **THEN** la requête est refusée ou reste sans effet : rien n'est lu, calculé, téléchargé ni enregistré, et l'appli ne s'affiche pas dans ce cadre
 
 #### Scenario: Appli déjà lancée
-- **WHEN** la commande est lancée une seconde fois
+- **WHEN** la commande est lancée une seconde fois, même pendant que l'appli démarre encore
 - **THEN** l'interface existante s'ouvre et aucun second moteur de calcul ne démarre
 - **AND** si cette commande demande un autre nombre de cœurs, ou si des fichiers de l'appli ou d'un modèle ont changé depuis le démarrage, l'appli indique qu'il faut d'abord la fermer
 

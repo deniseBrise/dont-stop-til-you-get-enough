@@ -51,7 +51,7 @@ Pour les navigateurs qui n'envoient pas ce dernier, l'appli interdit aussi d'êt
 
 ### 3. Contrats et découverte
 
-Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle la structure de son contrat : méthodes présentes, identité et paramètres bien formés. Aucune grille ni aucune loi n'est demandée à ce stade. Une erreur d'import ou de contrat est isolée et signalée. Le premier import se fait en parallèle, chaque fichier dans son propre processus. L'appli s'ouvre au bout de 5 secondes, même si certains chargent encore : ils sont proposés dès qu'ils sont prêts, ou signalés comme invalides après une minute.
+Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle la structure de son contrat : méthodes présentes, identité et paramètres bien formés. Aucune grille ni aucune loi n'est demandée à ce stade. Une erreur d'import ou de contrat est isolée et signalée. Le premier import se fait en parallèle, chaque fichier dans son propre processus. L'appli s'ouvre sans l'attendre, mais ne propose aucun jeu ni modèle, et ne touche à aucun test, avant qu'ils soient tous chargés ou qu'une minute soit passée. Sinon, un modèle encore en train de charger passerait pour un modèle disparu, ce qui arrêterait ses tests, et un doublon serait découvert trop tard.
 
 Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : identité, version, prix, options, calendrier, nom et première date de l'historique, règles du gros lot, et limite de 5 grilles par bulletin au lieu de 6. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
 
@@ -114,7 +114,7 @@ Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 33
 
 **Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €, ou, sous 100 €, des réglages « Non » que le complément amène au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle, version et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions. Compter ainsi tous les réglages du Loto pour 50 mises prend 0,5 seconde (mesuré) : les prix sont demandés au jeu une seule fois, puis chaque mise se traite en une opération NumPy.
 
-Elle change avec la mise dès que le complément change. Pour suivre un réglage d'une mise à l'autre, l'écran Comparer part donc des valeurs choisies : à chaque mise, il calcule ce qu'elles font jouer et prend, parmi les résultats affichés, celui de même identité. Les filtres et la couverture font de même.
+Elle change avec la mise dès que le complément change, et avec le prix. Chaque résultat enregistre donc aussi toutes les valeurs choisies qui le donnent, aux prix de son historique et de sa version du jeu. L'écran Comparer s'en sert pour suivre un réglage d'une mise à l'autre, les filtres et la couverture pour retrouver ses résultats, même après un changement de prix ou si le fichier du jeu a disparu.
 
 *Écartés :* toujours compléter, car on ne verrait plus ce que vaut une grille multiple seule. Ne jamais compléter, car l'appli ne dirait pas quoi faire d'une mise donnée. Des points de départ tirés au hasard, car les tirages ne seraient joués le même nombre de fois qu'en moyenne. Un arrondi au plus proche, qui ferait dépasser la mise choisie.
 
@@ -195,7 +195,7 @@ Ses lots sont inventés, mais choisis pour qu'une grille simple de Loto reste pr
 
 ### 9. Tâches de fond
 
-Un superviseur unique, dans le processus de l'appli, distribue des unités de travail à des processus qu'il crée et surveille lui-même avec `multiprocessing` (démarrage `spawn`, identique sur les trois systèmes). L'appli verrouille un fichier de son dossier de données et y écrit son adresse : une seconde commande y trouve l'interface ouverte, et le système libère ce verrou si l'appli plante. Le port est choisi parmi ceux qui sont libres. Chaque processus de calcul surveille aussi l'appli et s'arrête dès qu'elle disparaît : essayé, un processus bloqué dans un calcul continuait sinon d'occuper un cœur après que l'appli a été tuée.
+Un superviseur unique, dans le processus de l'appli, distribue des unités de travail à des processus qu'il crée et surveille lui-même avec `multiprocessing` (démarrage `spawn`, identique sur les trois systèmes). L'appli verrouille un fichier de son dossier de données, et le système libère ce verrou si elle plante. Elle écrit son adresse dans un second fichier, vidé dès que le verrou est pris : une seconde commande attend de l'y lire, puis ouvre l'interface. Un seul fichier ne suffirait pas, car Windows interdit de lire ce qui est verrouillé. Le port est choisi parmi ceux qui sont libres. Chaque processus de calcul surveille aussi l'appli et s'arrête dès qu'elle disparaît : essayé, un processus bloqué dans un calcul continuait sinon d'occuper un cœur après que l'appli a été tuée.
 
 **Grains.** Le grain est le plus petit travail indivisible, avec sa propre graine. Il ne dépend jamais de la vitesse de la machine, sinon les résultats en dépendraient :
 
@@ -246,7 +246,7 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 
 Une base SQLite en mode WAL et un dossier de fichiers officiels, rangés par empreinte SHA-256. L'emplacement suit les usages du système (`platformdirs`) et peut être changé par la variable `DONTSTOP_DATA_DIR`.
 
-Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `tests`, `settings`, `work_units`, `results`, `timings`, `predictions` et `preferences` (colonnes, objectif et poids choisis). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
+Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `tests`, `settings`, `work_units`, `results`, `timings`, `predictions` et `preferences` (colonnes, objectif et poids choisis). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
 
 ### 11. Récupération des fichiers FDJ
 

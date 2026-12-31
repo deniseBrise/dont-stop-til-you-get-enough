@@ -15,7 +15,7 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** ses options sont cochables dans l'écran Tester
 
 #### Scenario: Jeu invalide
-- **WHEN** un fichier de jeu ne respecte pas le contrat, ou que deux fichiers déclarent le même jeu
+- **WHEN** un fichier de jeu ne respecte pas le contrat ou ne finit pas de se charger, ou que deux fichiers déclarent le même jeu
 - **THEN** l'appli démarre avec les autres jeux
 - **AND** un message nomme le ou les fichiers et l'élément manquant, faux ou en double
 
