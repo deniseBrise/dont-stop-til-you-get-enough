@@ -31,14 +31,26 @@ Le système SHALL proposer tout modèle valide présent dans le dossier des mod�
 ### Requirement: Contrat d'un modèle
 Un modèle SHALL rendre le nombre de grilles demandé, chacune de la forme demandée et autorisée par le jeu, tirer tout hasard de la graine qu'il reçoit et pouvoir jouer le premier tirage de l'historique, sans aucun tirage antérieur. Il peut déclarer la loi de ses grilles, seulement si elles sont choisies indépendamment les unes des autres.
 
-#### Scenario: Même graine
-- **WHEN** deux tests identiques utilisent la même graine et la même version de l'historique
-- **THEN** leurs résultats sont identiques
+#### Scenario: Même test
+- **WHEN** deux tests identiques portent sur la même version de l'historique
+- **THEN** leurs résultats sont identiques, car leurs passages ont les mêmes graines
 
 #### Scenario: Grille invalide
 - **WHEN** un modèle rend une grille avec deux fois le même numéro, une grille de 7 numéros au lieu de 5, ou une grille de moins que demandé
-- **THEN** le réglage est marqué « en échec » avec le nom du modèle et la cause
+- **THEN** les réglages qui la jouent sont marqués « en échec » avec le nom du modèle et la cause
 - **AND** les autres réglages du test continuent
+
+### Requirement: Grilles gardées
+Quand un modèle ne déclare pas sa loi, le système SHALL garder les grilles qu'il donne à chaque passage pour chaque tirage, et les réutiliser pour les autres mises, les autres options et les tests suivants, tant que les tirages antérieurs n'ont pas changé.
+
+#### Scenario: Modèle lent, plusieurs mises et options
+- **WHEN** un modèle répond en 0,5 seconde, et que 1 grille simple par tirage est testée avec 1 passage, à 110 et 330 €, sans et avec 2nd tirage
+- **THEN** il donne ses grilles une seule fois pour ces quatre résultats, soit 1 119 réponses et environ 9 minutes sur un cœur, marges à part
+
+#### Scenario: Historique complété ou corrigé
+- **WHEN** 3 tirages s'ajoutent à l'historique et que le même test est refait
+- **THEN** seuls ces 3 tirages demandent de nouvelles grilles, marges à part
+- **AND** si un ancien tirage est corrigé, tous ceux qui le suivent en demandent aussi
 
 ### Requirement: Aucun accès au futur
 Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages strictement antérieurs à celui-ci.

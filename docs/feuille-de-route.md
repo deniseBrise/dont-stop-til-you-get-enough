@@ -61,6 +61,12 @@ obtient un premier résultat avec le seul guide.
 Sans ordre arrêté :
 
 - modèles à valeurs fixes et par fréquences ;
+- données propres à un modèle, demandées par le propriétaire du projet : rangées par
+  passage et par tirage, pour qu'un modèle n'y lise jamais un tirage futur ;
+- choix du passage qui fait les prédictions, demandé par le propriétaire du projet.
+  L'écran dira que le meilleur passage du passé n'a pas plus de chances ensuite : sur
+  l'historique réel du Loto, le meilleur de 100 sur la première moitié des tirages
+  finit en moyenne 51e sur la seconde ;
 - video poker ;
 - section Paramètres de l'appli : nombre de cœurs et limite de mémoire, demandés par
   le propriétaire du projet, puis dossier de données et proposition de mise à jour ;

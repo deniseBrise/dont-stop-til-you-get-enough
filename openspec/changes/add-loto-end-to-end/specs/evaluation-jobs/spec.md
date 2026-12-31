@@ -48,7 +48,7 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 
 #### Scenario: Prédiction demandée pendant un test
 - **WHEN** l'utilisateur demande une prédiction alors qu'un long test est en cours ou en pause
-- **THEN** ses grilles sont produites aussitôt, sans attendre la fin du test ni celle de l'essai en cours
+- **THEN** ses grilles sont produites aussitôt, sans attendre la fin du test ni celle du calcul en cours
 - **AND** la chance de finir gagnant n'attend pas non plus, si son calcul est estimé à moins de 10 secondes
 
 ### Requirement: Pause, arrêt et reprise
@@ -61,7 +61,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 
 #### Scenario: Pause avec un modèle lent
 - **WHEN** l'utilisateur met en pause puis reprend un test dont un seul passage dure 20 minutes
-- **THEN** au plus l'essai, ou l'étape du contrôle du modèle, en cours sur chaque cœur est à refaire
+- **THEN** au plus la réponse du modèle, ou le passage, en cours sur chaque cœur est à refaire
 
 #### Scenario: Fermeture brutale
 - **WHEN** l'appli est tuée pendant un test, alors que d'autres sont en attente, puis relancée

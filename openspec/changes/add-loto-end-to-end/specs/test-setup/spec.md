@@ -119,4 +119,4 @@ L'écran SHALL lister les tests en attente, en cours, en pause, arrêtés et ter
 #### Scenario: Rejouer un test
 - **WHEN** l'utilisateur choisit de rejouer un test enregistré
 - **THEN** l'écran affiche ses réglages, ses mises, ses passages, sa version de l'historique et la durée estimée
-- **AND** un nouveau test démarre après confirmation, avec la même graine
+- **AND** un nouveau test démarre après confirmation, avec les mêmes passages

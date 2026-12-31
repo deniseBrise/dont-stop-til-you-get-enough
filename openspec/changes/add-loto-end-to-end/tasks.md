@@ -32,14 +32,14 @@
 
 - [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier les scénarios de `prediction-models` correspondants, dont un modèle qui ne répond jamais, un fichier lent, un autre qui ne finit pas de se charger, et deux fichiers du même modèle dont un lent
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique, et avec un modèle qui modifie l'historique reçu, sans effet sur les autres essais
-- [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
+- [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées, dont les premières ne changent pas quand on en demande plus
 - [ ] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier que deux fichiers de même numéro donnent deux versions, et que les fins de ligne ne changent pas l'empreinte
 
 ## 5. Moteur d'évaluation
 
-- [ ] 5.1 Implémenter mises en centimes, essais, passages, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants, les bornes de 10 € et 10 000 €, et des tirages aléatoires de référence qui signalent un changement de NumPy
+- [ ] 5.1 Implémenter mises en centimes, essais, passages et leurs graines, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants, les bornes de 10 € et 10 000 €, et des tirages aléatoires de référence qui signalent un changement de NumPy
 - [ ] 5.2 Implémenter le calcul par issues, le retour et le gros gain exacts, et la chance de gros lot ; vérifier les valeurs du scénario « Contrôle réussi » sur l'historique réel
-- [ ] 5.3 Implémenter le calcul par grilles réelles et le contrôle de chaque grille ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire, Numéro7 et codes compris
+- [ ] 5.3 Implémenter le calcul par grilles réelles, avec une seule réponse du modèle par passage et par tirage, et le contrôle de chaque grille ; vérifier les scénarios « Grilles gardées », et qu'il concorde avec le précédent sur le modèle aléatoire, Numéro7 et codes compris
 - [ ] 5.4 Implémenter les quatre indicateurs mesurés, les indicateurs propres à un jeu et la loterie étalon ; vérifier les scénarios de `performance-indicators` hors marges, les valeurs exactes de l'étalon à 330 € par un calcul indépendant et son nombre de tickets à 6, 184,80 et 10 000 €
 - [ ] 5.5 Implémenter les marges d'erreur ; vérifier les scénarios de `performance-indicators` sur les marges, sauf l'arrêt et le blocage vérifiés en 7.5, sur des historiques fictifs, et « marge non fiable » quand une grille identique est jouée plus de 600 000 fois ; s'arrêter pour en parler si la couverture de 90 % n'est pas atteinte
 - [ ] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
@@ -52,7 +52,7 @@
 ## 7. Tâches de fond
 
 - [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants et des indicateurs identiques avec 1 et 2 cœurs et des découpages différents
-- [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'un essai au plus par cœur
+- [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'une réponse du modèle au plus par cœur
 - [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés » et « Contrôle refusé ou interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, un modèle utilisé par deux jeux fictifs aux bornes différentes, et le scénario « Modèle modifié », y compris pour le modèle aléatoire
 - [ ] 7.4 Implémenter la reprise après plantage et le rejeu d'un test enregistré ; vérifier les scénarios de `evaluation-jobs` sur la reprise, chaque ligne des tables « Changement pendant la pause ou l'attente », sauf la chance d'une prédiction, et « Ce qui périme un résultat », dont la correction du parent d'un jeu fictif dérivé, avec une coupure au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, le rejeu identique sur une ancienne version de l'historique, un fichier de modèle modifié pendant un test alors qu'un processus de calcul est remplacé, et l'arrêt des processus de calcul quand l'appli est tuée, même pendant un appel bloqué
 - [ ] 7.5 Isoler les échecs et les modèles trop lents ; vérifier la table « Étendue d'un échec » avec des modèles fictifs, y compris pendant les marges, un arrêt avant les marges, un modèle à 0,5 seconde par tirage à grosse mise, un disque plein et une mise en veille simulés

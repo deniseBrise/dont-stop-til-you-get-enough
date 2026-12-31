@@ -22,6 +22,22 @@ Un passage SHALL comporter un essai commençant à chaque tirage de l'historique
 - **THEN** 111 900 essais sont joués
 - **AND** chaque tirage est joué exactement 11 000 fois
 
+### Requirement: Graine d'un passage
+Chaque passage SHALL avoir sa graine, tirée au hasard la première fois qu'il sert, puis gardée sans jamais changer. Le passage n° 17 SHALL ainsi rester le même dans tous les tests, après une mise à jour de l'historique et pour les prédictions. Les grilles qu'un modèle lui donne pour un tirage MUST NOT dépendre de la mise, des options, ni de l'essai qui les joue.
+
+#### Scenario: Mises et options différentes
+- **WHEN** un modèle sans loi connue joue 1 grille simple par tirage à 110 et 330 €, sans et avec 2nd tirage
+- **THEN** à un tirage donné, le passage n° 17 joue la même grille dans les quatre réglages et dans tous leurs essais
+
+#### Scenario: Historique complété
+- **WHEN** des tirages s'ajoutent à l'historique et que le test est refait
+- **THEN** chaque passage garde ses grilles aux tirages déjà connus
+- **AND** si le modèle ne se sert pas de l'historique, il joue aux nouveaux tirages les grilles qu'il avait prédites
+
+#### Scenario: Plus de passages
+- **WHEN** un réglage testé avec 10 passages l'est ensuite avec 100
+- **THEN** les 10 premiers passages sont les mêmes
+
 ### Requirement: Mise égale
 Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle à côté de la mise demandée.
 
@@ -100,7 +116,7 @@ Le système SHALL terminer le test de référence du Loto en moins de 60 seconde
 - **THEN** le test se termine en moins de 60 secondes
 
 ### Requirement: Test rejouable
-Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, sa graine, la version de l'historique, celle de l'appli et la version de calcul, faite de celles du moteur, du jeu et du modèle.
+Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, la version de l'historique, celle de l'appli et la version de calcul, faite de celles du moteur, du jeu et du modèle.
 
 #### Scenario: Relance à l'identique
 - **WHEN** l'utilisateur rejoue un test enregistré avec la même version de calcul

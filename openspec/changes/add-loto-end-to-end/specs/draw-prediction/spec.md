@@ -7,7 +7,7 @@ Applique un réglage testé aux prochains tirages, puis confronte ces prédictio
 ## ADDED Requirements
 
 ### Requirement: Prédire les prochains tirages
-Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 10 et valant 1 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit son nombre moyen de grilles simples par tirage, arrondi à l'entier inférieur.
+Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 10 et valant 1 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit son nombre moyen de grilles simples par tirage, arrondi à l'entier inférieur. Les grilles SHALL être celles du passage n° 1.
 
 #### Scenario: Réglage avec complément
 - **WHEN** l'utilisateur prédit 3 tirages avec un réglage « Oui » à 184,80 €, testé à 330 €
@@ -86,7 +86,7 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **THEN** l'appli indique que son numéro est attribué par la FDJ et ne peut pas être prédit
 
 ### Requirement: Enregistrement systématique
-Le système SHALL enregistrer toute prédiction valide dès qu'elle est produite, avant l'heure limite du tirage, avec son réglage, son nombre de grilles de complément, sa graine, la version de l'historique et sa dernière date, et la version de calcul. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
+Le système SHALL enregistrer toute prédiction valide dès qu'elle est produite, avant l'heure limite du tirage, avec son réglage, son nombre de grilles de complément, son passage, la version de l'historique et sa dernière date, et la version de calcul. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
 
 #### Scenario: Prédiction produite
 - **WHEN** l'utilisateur demande 3 tirages
@@ -96,6 +96,7 @@ Le système SHALL enregistrer toute prédiction valide dès qu'elle est produite
 #### Scenario: Demande répétée
 - **WHEN** l'utilisateur passe de 3 à 5 tirages avec le même réglage, le même complément et le même historique
 - **THEN** les 3 premières prédictions sont inchangées et 2 nouvelles sont enregistrées, sans doublon
+- **AND** après une mise à jour de l'historique, un modèle qui ne s'en sert pas, comme l'aléatoire, redonne les mêmes grilles aux mêmes dates : rien n'est ajouté
 
 ### Requirement: Vérification
 Quand un tirage prédit est publié, le système SHALL signaler les bons numéros et le gain réel, puis totaliser les mises et les gains des prédictions vérifiées, pertes comprises.
@@ -128,7 +129,7 @@ Le total SHALL compter une seule prédiction par tirage et par réglage, complé
 
 | Prédictions du même tirage | Compté dans le total |
 |----------------------------|----------------------|
-| Même réglage et même complément, avec des historiques différents ou après une correction du jeu ou du moteur | la dernière produite avant l'heure limite de prise de jeu ; les autres portent la mention « remplacée » |
+| Même réglage et même complément, mais des grilles différentes, car l'historique, le jeu ou le moteur a changé | la dernière produite avant l'heure limite de prise de jeu ; les autres portent la mention « remplacée » |
 | Mêmes choix, avec deux versions du modèle | les deux, car une version modifiée est un autre modèle |
 | « Oui » testé à 330 €, puis à 1 000 € : 66 et 6 grilles simples | les deux, qui sont distinctes |
 | « Oui » puis « Uniquement », quand le complément moyen, inférieur à une grille par tirage, est arrondi à 0 | une seule, car c'est la même prédiction |

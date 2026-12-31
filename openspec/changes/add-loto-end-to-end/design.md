@@ -70,7 +70,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `payout(setting, tickets, draw)` | Gain de chacune de ces grilles, 2nd tirage compris, avec la même part à part. |
 | `win_probability(setting, ticket_law, draw, amount)` | Probabilité qu'une grille rapporte au moins un montant, une grille multiple comptant pour la somme de ses combinaisons. |
 | `jackpot_probability(setting, tickets, draw)` | Probabilité, avant de connaître les numéros sortis, qu'une combinaison simple de ces grilles rapporte au moins 1 000 000 €, 2nd tirage compris. `tickets` est une liste de grilles, ou des lois avec le nombre de grilles de chacune, car un complément s'ajoute aux grilles multiples ; une combinaison jouée deux fois ne compte qu'une fois. |
-| `side_law(setting, combinations, draw)` | Probabilité et montant de chaque gain qui ne dépend pas des numéros choisis : jeux Numéro7, et un code par combinaison simple achetée, complément compris. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
+| `side_law(setting, combinations, draw)` | Probabilité et montant de chaque gain qui ne dépend pas des numéros choisis : jeux Numéro7, et un code par combinaison simple achetée, complément compris. Les deux chemins de calcul l'utilisent, avec la graine du passage. |
 | `matches(ticket, draw)` | Bons numéros d'une grille, à part pour chaque tirage du jour, pour les mettre en évidence. |
 | `entry_limits` | Limites que le règlement fixe à un bulletin : 6 grilles et 4 000 € au Loto. |
 | `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, promotions passées et façons de jouer non proposées. |
@@ -86,6 +86,8 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 **Version d'un modèle.** Elle réunit le numéro que le modèle déclare et l'empreinte SHA-256 du texte de son fichier, avec des fins de ligne uniformes. L'appli lit ce texte une seule fois, au démarrage, et les processus de calcul chargent le modèle à partir de lui : comme chacun d'eux recharge le modèle à sa création, un fichier modifié pendant un test donnerait sinon un mélange de deux versions. Pour la même raison, un processus vérifie à sa création que les autres fichiers de l'appli ont toujours l'empreinte lue au démarrage. Ceux qui tournent déjà gardent le code chargé, et ne mélangent rien. Le numéro sert à l'affichage, l'empreinte fait foi. Un changement de commentaire crée donc aussi une version, ce qui coûte un nouveau test mais ne laisse passer aucun oubli. L'empreinte du modèle aléatoire d'origine est inscrite dans le code et vérifiée par un test : c'est la seule version dispensée du contrôle.
 
 **Ce que voit un modèle.** Le contexte est une copie de l'historique, coupée avant le tirage joué, pour `tickets` comme pour `ticket_law`. C'est le jeu qui déduit du tirage joué la probabilité des issues. Une simple vue NumPy ne suffirait pas : elle donne accès au tableau complet par son attribut `base`, et un modèle qui la trierait modifierait l'historique des essais suivants. Mesuré : de 5 à 9 microsecondes par copie, donc jusqu'à 1 seconde par passage quand un essai compte 110 tirages. Un modèle dont la loi ne dépend pas de l'historique, comme le modèle aléatoire, n'en demande aucune.
+
+**Données d'un modèle.** Un modèle n'a pas d'accès direct à la base. L'appli y garde pour lui les graines des passages et, s'il ne déclare pas sa loi, les grilles qu'il a données. Un espace où il rangerait ce qu'il veut attendra le premier modèle qui en a besoin : comme le même historique est rejoué à chaque passage, il pourrait y retrouver un tirage qu'il ne doit pas encore connaître. Il suffira de dater chaque donnée, et de ne rendre à un passage que les siennes, antérieures au tirage joué.
 
 **Contrôle du modèle.** Le moteur fait jouer le modèle sur un historique fictif aussi long que le vrai, et d'au moins 1 000 tirages : le résultat reste ainsi valable quand un historique court s'allonge. Il vérifie deux choses :
 
@@ -112,7 +114,7 @@ Pour le Loto, l'option « Grilles multiples » décide du complément :
 
 Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 330 €. Sans lui, c'est le cas de 4 830 réglages « Uniquement ».
 
-**Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €, ou, sous 100 €, des réglages « Non » que le complément amène au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle, version et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions. Compter ainsi tous les réglages du Loto pour 50 mises prend 0,5 seconde (mesuré) : les prix sont demandés au jeu une seule fois, puis chaque mise se traite en une opération NumPy.
+**Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €, ou, sous 100 €, des réglages « Non » que le complément amène au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle, version et paramètres. Cette identité sert aux résultats enregistrés et, pour un seul tirage, aux prédictions. Compter ainsi tous les réglages du Loto pour 50 mises prend 0,5 seconde (mesuré) : les prix sont demandés au jeu une seule fois, puis chaque mise se traite en une opération NumPy.
 
 Elle change avec la mise dès que le complément change, et avec le prix. Chaque résultat enregistre donc aussi toutes les valeurs choisies qui le donnent, aux prix de son historique et de sa version du jeu. L'écran Comparer s'en sert pour suivre un réglage d'une mise à l'autre, les filtres et la couverture pour retrouver ses résultats, même après un changement de prix ou si le fichier du jeu a disparu.
 
@@ -120,10 +122,22 @@ Elle change avec la mise dès que le complément change, et avec le prix. Chaque
 
 ### 5. Deux chemins de calcul, un seul résultat
 
-- **Issues tirées selon leur loi.** Si le modèle fournit `ticket_law`, le moteur tire directement l'issue de chaque grille (nombre de bons numéros, Chance) au lieu de générer la grille. Le retour est la somme exacte des probabilités multipliées par les gains.
-- **Grilles réelles.** Sinon, le moteur demande les grilles au modèle, les contrôle et appelle `payout`.
+- **Issues tirées selon leur loi.** Si le modèle fournit `ticket_law`, le moteur tire directement l'issue de chaque grille (nombre de bons numéros, Chance) au lieu de générer la grille, avec un nouveau tirage au sort à chaque essai. Le retour est la somme exacte des probabilités multipliées par les gains.
+- **Grilles réelles.** Sinon, le moteur demande les grilles au modèle, une seule fois par passage et par tirage, les contrôle et appelle `payout`. Tous les essais du passage, à toutes les mises et avec toutes les options, partagent ces grilles : leurs gains sont des sommes glissantes.
 
 Le modèle aléatoire suit le premier chemin. Un test l'oblige aussi à suivre le second, et vérifie que les deux concordent.
+
+**Un passage est un joueur.** Sa graine lui donne ses grilles à chaque tirage, passé ou à venir, ce qui relie les tests, les mises à jour et les prédictions. Un modèle lent y gagne beaucoup : à 330 €, avec une grille simple par tirage, un passage lui demande 1 119 réponses au lieu de 167 850. En échange, les essais d'un même passage se ressemblent, et un passage est moins précis. Mesuré sur l'historique réel à 330 €, marge due aux essais de « finir gagnant » avec 100 passages :
+
+| Grilles simples | Mêmes grilles pour tous les essais du passage | Nouvelles grilles à chaque essai |
+|-----------------|---------------------------------------------:|--------------------------------:|
+| 1 par tirage, 150 tirages | 0,90 point | 0,07 point |
+| 10 par tirage, 15 tirages | 0,28 point | 0,08 point |
+| 150 par tirage, 1 tirage | 0,07 point | 0,07 point |
+
+À nombre de réponses égal, la précision est la même : 100 fois plus de passages donnent une marge 10 fois plus petite. Quand la loi est connue, rien n'oblige à s'en tenir aux grilles des passages, et le premier chemin garde donc la meilleure précision.
+
+*Écarté :* rejouer la même suite de grilles à partir de chaque tirage de départ. Un passage y serait aussi précis, mais la grille prédite pour une date changerait à chaque mise à jour, et un modèle lent n'y gagnerait rien.
 
 Les deux tirages du Loto ne sont pas indépendants pour une même grille : la loi des issues est calculée conjointement, selon le nombre de numéros communs aux deux tirages du jour.
 
@@ -162,9 +176,9 @@ Essai avec des essais de 10 tirages :
 
 Sans cette correction, la marge ne diminuait pas quand on multipliait les essais, et elle était trop étroite avec un seul passage (83 et 87 %).
 
-**Modèles sans loi connue.** Leur gros gain est simulé, et les historiques refaits peuvent n'en contenir aucun. Sa demi-largeur vaut donc au moins `(2√(k + 1) + 1) / E`, où `k` est le nombre d'essais qui réussissent sur `E` : 3 essais quand aucun ne réussit.
+**Modèles sans loi connue.** Leur gros gain est simulé, et les historiques refaits peuvent n'en contenir aucun. Sa demi-largeur vaut donc au moins `n (2√(k + 1) + 1) / E`, où `k` est le nombre de gros gains obtenus par les passages, `E` le nombre d'essais et `n` le nombre de tirages de chacun, car un même gain fait réussir les `n` essais qui jouent ce tirage. Pour les autres indicateurs, la méthode reste juste malgré ces grilles partagées. Essayée avec 1, 10 et 100 passages, et des essais de 10 et 110 tirages, elle contient la vraie valeur de « finir gagnant » et de la part récupérée dans 91 à 98 % des cas. À 100 passages, la marge est plus de deux fois trop large, car 2 passages par historique refait la mesurent mal : un modèle rapide pourra en jouer davantage.
 
-**Grilles trop peu variées.** Une grille toujours identique ne donne que 1 119 couples grille-tirage, alors qu'il en faut environ 600 000 pour espérer 5 gains de 1 000 € : son retour et son gros gain dépendent d'un coup de chance que l'historique ne permet pas de mesurer. Quand la loi est connue, le nombre de couples possibles est le nombre de tirages divisé par la probabilité de la grille la plus jouée. Sinon, on estime le nombre de couples différents joués : s'ils sont presque tous différents, ce sont les essais qui manquent. Les gains des codes et de Numéro7 ne comptent pas, car ils ne dépendent pas des grilles.
+**Grilles trop peu variées.** Une grille toujours identique ne donne que 1 119 couples grille-tirage, alors qu'il en faut environ 600 000 pour espérer 5 gains de 1 000 € : son retour et son gros gain dépendent d'un coup de chance que l'historique ne permet pas de mesurer. Quand la loi est connue, le nombre de couples possibles est le nombre de tirages divisé par la probabilité de la grille la plus jouée. Sinon, on estime le nombre de couples différents joués : s'ils sont presque tous différents, ce sont les passages qui manquent, car il en faut environ 540 avec une grille simple par tirage. Les gains des codes et de Numéro7 ne comptent pas, car ils ne dépendent pas des grilles.
 
 **Modèles lents.** Les marges demandent 120 passages, bien plus qu'un test court. Elles sont donc calculées après les passages du test, et leur absence ne bloque rien.
 
@@ -199,30 +213,31 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 
 **Grains.** Le grain est le plus petit travail indivisible, avec sa propre graine. Il ne dépend jamais de la vitesse de la machine, sinon les résultats en dépendraient :
 
-- un essai, si le modèle fournit ses grilles ;
-- un passage, s'il déclare leur loi : c'est alors un calcul du moteur, en quelques millisecondes ;
+- une réponse du modèle, soit les grilles d'un passage pour un tirage, s'il ne déclare pas leur loi ;
+- un passage, pour ce que le moteur calcule lui-même, en quelques millisecondes ;
 - pour le contrôle du modèle, un des 10 tirages comparés, soit au plus 8 appels, 14 avec une loi, ou un des 50 tirages dont on vérifie la loi.
 
 Une loi est demandée une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Une loi déclarée indépendante de l'historique est demandée avec un historique vide : le modèle ne peut donc pas s'en servir sans le dire.
 
-**Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a six natures :
+**Unités.** Une unité est une suite de grains d'une même nature, dont la taille vise 2 secondes. Il y a sept natures :
 
 | Nature | Repérée par | Résultat conservé |
 |--------|-------------|-------------------|
 | Contrôle du modèle | jeu, modèle et ses paramètres, forme de grille, grains | grilles et loi identiques ou non, puis grilles obtenues pour vérifier la loi, au plus 1 000 |
 | Loi des grilles | jeu, modèle et ses paramètres, forme de grille, et si elle en dépend : historique et tirage | la loi déclarée par le modèle |
+| Grilles d'un passage | jeu, modèle et ses paramètres, forme et nombre de grilles, passage, tirage, empreinte des tirages antérieurs, réels ou refaits | les grilles : 6 octets par grille simple, soit 0,7 Mo pour 100 passages d'une grille par tirage |
 | Test | test, réglage, mise, grains | les répartitions décrites ci-dessous |
 | Historique refait | test, réglage, mise, grains, chacun avec le numéro de l'historique et le passage | les mêmes répartitions, réduites à la valeur de chaque indicateur une fois le passage complet |
 | Prédiction | réglage, complément par tirage, date du tirage, version de l'historique | les grilles à jouer |
 | Chance sur N tirages | réglage, complément par tirage, N, version de l'historique, numéro de l'historique refait s'il y en a un, grains | les mêmes répartitions que pour un test |
 
-Chaque clé comprend aussi la **version de calcul** : le numéro du moteur, celui du jeu et la version du modèle (point 3). Les deux numéros augmentent quand une correction change les résultats, et celui du jeu aussi quand la liste de ses indicateurs change. NumPy ne garantit pas les mêmes tirages aléatoires d'une version à l'autre : un test sur des tirages de référence échoue tant que le numéro du moteur n'a pas suivi.
+Chaque clé comprend aussi la **version de calcul** : le numéro du moteur, celui du jeu et la version du modèle (point 3). Seule celle des grilles d'un passage laisse de côté le numéro du jeu, car corriger des gains ne change pas les grilles. Les deux numéros augmentent quand une correction change les résultats, et celui du jeu aussi quand la liste de ses indicateurs change. NumPy ne garantit pas les mêmes tirages aléatoires d'une version à l'autre : un test sur des tirages de référence échoue tant que le numéro du moteur n'a pas suivi.
 
 **Répartitions.** Elles s'additionnent sans perte, ce qui permet de reprendre n'importe quel calcul interrompu :
 
 - le nombre d'essais par tranche de gain de 0,1 % de la mise réelle, jusqu'à 300 %, plus une tranche pour le reste, pour la médiane ;
 - le nombre d'essais dont les gains dépassent leur coût réel, pour « finir gagnant » : le gain total ne suffit pas, car il ne dit pas ce que l'essai a coûté quand le prix a changé ;
-- le nombre d'essais où un seul gain atteint le seuil, pour le gros gain des modèles sans loi connue : le gain total ne dit pas s'il vient d'une seule grille ;
+- le nombre d'essais où un seul gain atteint le seuil, et le nombre de ces gains, pour le gros gain des modèles sans loi connue : le gain total ne dit pas s'il vient d'une seule grille ;
 - la somme des chances de gros lot des essais, chacune arrondie à un nombre entier de 10⁻¹², pour que l'ordre des additions ne change rien ;
 - les totaux des gains et des mises, séparés entre les grilles, Numéro7 et les codes, car le retour affiché à côté des prédictions vérifiées ne porte que sur les grilles ;
 - pour les modèles sans loi connue, une estimation du nombre de couples grille-tirage différents (HyperLogLog, 4 Ko, erreur d'environ 2 %), qui se réunit elle aussi sans perte. Un simple compteur ne suffirait pas : une grille toujours identique, jouée 20 fois à chaque tirage, y compterait 22 380 couples au lieu de 1 119 ;
@@ -235,9 +250,9 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 **Enregistrement.** Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat. Un processus transmet chaque grain dès qu'il est fini : s'il est tué, le superviseur enregistre les grains déjà reçus, comme une unité plus courte. Une reprise calcule les grains absents de la base, et eux seuls.
 
 - **Pause et arrêt** : plus aucune unité n'est distribuée, et celles en cours s'arrêtent après leur grain. Un processus encore occupé après 3 secondes est tué et remplacé, pour tenir les 5 secondes de la spec. Seul son grain en cours est perdu, et les autres processus ne sont pas touchés.
-- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes, ou 5 minutes par centaine de grilles au-delà de 100, fait tuer son processus. Le temps de veille de l'ordinateur ne compte pas. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise. Un appel bloqué touche un seul réglage pour une grille, tous ceux qui partagent la loi pour une loi.
+- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes, ou 5 minutes par centaine de grilles au-delà de 100, fait tuer son processus. Le temps de veille de l'ordinateur ne compte pas. La limite porte sur un appel, donc sur un seul tirage. Un appel bloqué touche tous les réglages qui partagent ces grilles ou cette loi.
 - **Version changée** : un test dont un réglage a une autre version de calcul n'est pas repris, car ses résultats mélangeraient deux calculs.
-- **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise ou nombre N de tirages, numéro de l'historique refait s'il y en a un, passage et essai, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
+- **Graines** : chaque numéro de passage a une graine de 128 bits, la même pour tous les jeux et tous les modèles. Elle est tirée au hasard et enregistrée la première fois qu'il sert, et propre à chaque installation : deux utilisateurs ne reçoivent donc pas les mêmes prédictions, et n'auraient pas à partager un même gros lot. `numpy.random.SeedSequence` en tire la graine de chaque appel au modèle, avec le jeu, la date du tirage et la forme des grilles, et rien d'autre. Pour les calculs du moteur, elle y ajoute la nature du calcul, le réglage, la mise ou le nombre N de tirages, et le numéro de l'historique refait s'il y en a un. Les essais y suivent l'ordre des dates : un nouveau tirage ne change pas le hasard des essais précédents. Les historiques refaits partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
 - **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant la section Paramètres, qui réglera aussi la mémoire (voir la feuille de route).
 
 *Écartés :* `ProcessPoolExecutor`, car l'arrêt d'un seul processus rend tout le groupe inutilisable. Des fils d'exécution, limités pour un modèle écrit en Python pur. Une file externe comme Celery ou Redis, trop lourde à installer pour une appli locale.
@@ -246,7 +261,7 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 
 Une base SQLite en mode WAL et un dossier de fichiers officiels, rangés par empreinte SHA-256. L'emplacement suit les usages du système (`platformdirs`) et peut être changé par la variable `DONTSTOP_DATA_DIR`.
 
-Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `tests`, `settings`, `work_units`, `results`, `timings`, `predictions` et `preferences` (colonnes, objectif et poids choisis). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
+Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `passes` (graine de chaque passage), `tests`, `settings`, `work_units`, `model_tickets` (grilles gardées), `results`, `timings`, `predictions` et `preferences` (colonnes, objectif et poids choisis). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
 
 ### 11. Récupération des fichiers FDJ
 
@@ -260,7 +275,7 @@ La mise à jour lit la page officielle des historiques et y cherche les liens de
 
 L'estimation compte séparément :
 
-- les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 80 sans loi, 190 avec une loi, 240 si cette loi dépend de l'historique ;
+- les appels au modèle qui restent à faire, au temps unitaire du modèle, sans les multiplier par les mises ni par les options, et ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 80 sans loi, 190 avec une loi, 240 si cette loi dépend de l'historique ;
 - les passages calculés par le moteur, au temps unitaire du moteur ;
 - le démarrage des processus neufs du contrôle, un par tirage comparé, au temps mesuré sur la machine.
 
@@ -278,13 +293,13 @@ Les deux vues lisent les résultats enregistrés, sans calcul.
 
 ### 14. Prédictions
 
-Les grilles sont produites en arrière-plan, par le même mécanisme que les tests, dans un processus réservé en plus de ceux des tests. Sans lui, la demande attendrait la fin de l'essai en cours, soit 9 minutes pour 1 090 tirages à 0,5 seconde.
+Les grilles sont produites en arrière-plan, par le même mécanisme que les tests, dans un processus réservé en plus de ceux des tests. Sans lui, la demande attendrait la réponse en cours d'un modèle lent, jusqu'à 5 minutes.
 
 L'heure limite de prise de jeu se lit à l'heure de Paris, quel que soit le réglage de la machine. Le paquet `tzdata` fournit les fuseaux horaires là où le système n'en a pas, comme sous Windows.
 
-**Graine.** Elle dérive du réglage et de son complément, de la date du tirage, de la version de l'historique et de la version de calcul : la même demande redonne la même grille, sans doublon, et une mise à jour permet d'en ajouter une nouvelle pour un tirage déjà prédit. Le complément est arrondi par tirage, pour qu'une grille ne dépende que de la date, pas du nombre de tirages demandés.
+**Graine.** C'est celle du passage n° 1, employée comme dans un test : ce passage jouera donc à cette date les grilles prédites, quand le tirage sera connu. La même demande redonne la même grille, sans doublon. Après une mise à jour, elle n'en change que si le modèle se sert de l'historique : la nouvelle prédiction s'ajoute alors à la première. Le modèle aléatoire tire ses grilles une à une, pour qu'en demander plus ne change pas les premières. Le complément est arrondi par tirage, pour qu'une grille ne dépende que de la date, pas du nombre de tirages demandés.
 
-**Chance de finir gagnant et retour attendu.** Le moteur joue directement des essais de `N` tirages au lieu de passer par une mise, dont les bornes ne s'appliquent donc pas. Le calcul utilise 100 passages et une graine tirée du réglage et de son complément, de N, de la version de l'historique et de la version de calcul. Le retour est exact si la loi des grilles est connue, sinon il vient des mêmes essais.
+**Chance de finir gagnant et retour attendu.** Le moteur joue directement des essais de `N` tirages au lieu de passer par une mise, dont les bornes ne s'appliquent donc pas. Le calcul utilise les 100 premiers passages. Le retour est exact si la loi des grilles est connue, sinon il vient des mêmes essais.
 
 Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoire, est lancé d'office dans le processus réservé, après les grilles. Une nouvelle demande de grilles l'interrompt, et il reprend ensuite aux grains déjà enregistrés. Plus long, il est lancé à la demande et passe par la file d'attente comme un test. En attendant, le retour du résultat testé n'est qu'une estimation, car l'arrondi du complément change un peu la part des grilles simples.
 

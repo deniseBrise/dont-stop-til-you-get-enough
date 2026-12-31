@@ -57,10 +57,10 @@ Le système SHALL calculer la médiane des gains rapportés à la mise réelle, 
 - **THEN** l'appli affiche 111 €
 
 ### Requirement: Calcul exact quand il est possible
-Quand la loi des grilles d'un modèle est connue, le système SHALL calculer le retour et le gros gain exactement, tirage par tirage. Sinon, il les calcule sur les essais joués, comme « finir gagnant » et la part récupérée.
+Quand la loi des grilles d'un modèle est connue, le système SHALL calculer le retour et le gros gain exactement, tirage par tirage, et simuler « finir gagnant » et la part récupérée avec de nouvelles grilles à chaque essai : le résultat vaut alors pour toutes les grilles possibles, pas pour les seules grilles de ses passages. Sinon, les quatre SHALL venir des grilles que jouent ses passages.
 
 #### Scenario: Gros lot rare
-- **WHEN** le modèle aléatoire est testé avec deux graines différentes
+- **WHEN** le modèle aléatoire est testé avec d'autres graines
 - **THEN** le retour par euro joué est le même
 - **AND** il ne dépend pas du fait qu'un essai ait touché le gros lot
 
@@ -88,20 +88,20 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 
 #### Scenario: Aucun cas observé
 - **WHEN** la loi des grilles n'est pas connue et qu'aucun des 111 900 essais d'un réglage n'atteint 1 000 €
-- **THEN** l'appli affiche 0 % avec une marge d'au moins 3 essais sur 111 900, et non une marge nulle
+- **THEN** l'appli affiche 0 % avec la marge que donneraient 3 gros gains, et non une marge nulle : 3 essais sur 111 900 si un essai compte 1 tirage, et 330 s'il en compte 110, car un même gain fait réussir tous les essais qui jouent ce tirage
 - **AND** la mention « marge non fiable » remplace cette marge si ces gains sont trop rares, selon l'exigence suivante
 
 ### Requirement: Marge non fiable
-Le système SHALL afficher « marge non fiable » à la place de la marge du retour et du gros gain d'un réglage dont les numéros peuvent rapporter au moins 1 000 €, quand on attend moins de 5 de ces gains parmi ses couples différents d'une grille et d'un tirage. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les essais qui sont trop peu nombreux.
+Le système SHALL afficher « marge non fiable » à la place de la marge du retour et du gros gain d'un réglage dont les numéros peuvent rapporter au moins 1 000 €, quand on attend moins de 5 de ces gains parmi ses couples différents d'une grille et d'un tirage. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les passages qui sont trop peu nombreux.
 
 #### Scenario: Grille toujours identique
 - **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi, et même si elle doit un bon résultat à un seul gros gain de l'historique
 - **THEN** l'appli indique que les gros gains sont trop rares pour mesurer ces deux indicateurs
 - **AND** « finir gagnant », la part récupérée et le gros lot gardent leur marge
 
-#### Scenario: Trop peu d'essais
+#### Scenario: Trop peu de passages
 - **WHEN** un modèle sans loi connue joue des grilles toutes différentes, mais trop peu pour attendre 5 de ces gains
-- **THEN** l'appli dit que les essais sont trop peu nombreux, et non que les grilles manquent de variété
+- **THEN** l'appli dit que les passages sont trop peu nombreux, et non que les grilles manquent de variété
 
 ### Requirement: Marge en attente
 Le système SHALL rendre les indicateurs d'un réglage consultables avant que leurs marges soient calculées.

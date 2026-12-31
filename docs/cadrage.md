@@ -60,7 +60,8 @@ Deux garde-fous complètent ces principes :
 | Complément | Les grilles simples achetées avec l'argent que le réglage laisse sur la mise. |
 | Essai | Une suite de tirages consécutifs joués avec un réglage. Leur nombre dépend de la mise et du prix le plus élevé de l'historique : la mise n'est jamais dépassée. |
 | Version d'un modèle | Son numéro et l'empreinte de son fichier. Un modèle modifié compte comme un nouveau modèle : les résultats de l'ancienne version restent valables. |
-| Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
+| Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. C'est comme un joueur, avec sa graine, gardée pour tous les tests, les mises à jour et les prédictions. |
+| Graine | Le nombre qui fixe les tirages au sort d'un passage : la même graine redonne toujours les mêmes grilles. |
 | Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
 | Repère | Une loterie étalon : un ticket fictif aux règles figées, le même pour tous les jeux. |
 | À actualiser | Se dit d'un résultat qui n'utilise pas la dernière version de l'historique, du moteur de calcul ou du jeu. |
@@ -123,6 +124,8 @@ permet de prouver que le moteur est juste.
 ### Hors MVP
 
 - Autres modèles : valeurs fixes, fréquences des numéros, etc.
+- Choix du passage qui fait les prédictions.
+- Données propres à un modèle, gardées d'un tirage au suivant.
 - Jeux à données générées, comme le video poker. Le contrat d'un jeu les prévoit
   dès le départ.
 - Anglais. Les textes sont regroupés pour faciliter la traduction.
