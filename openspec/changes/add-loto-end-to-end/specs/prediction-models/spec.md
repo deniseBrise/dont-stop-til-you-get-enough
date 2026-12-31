@@ -13,9 +13,9 @@ Le système SHALL proposer tout modèle valide présent dans le dossier des mod�
 - **WHEN** un fichier de modèle valide est déposé et que l'appli redémarre
 - **THEN** le modèle est proposé dans l'écran Tester avec ses paramètres
 
-#### Scenario: Modèle en double
-- **WHEN** deux fichiers déclarent le même modèle
-- **THEN** aucun des deux n'est proposé, et un message nomme les deux fichiers
+#### Scenario: Modèle invalide ou en double
+- **WHEN** un fichier de modèle ne respecte pas le contrat, ou que deux fichiers déclarent le même modèle
+- **THEN** aucun d'eux n'est proposé, et un message nomme le ou les fichiers et ce qui ne va pas
 - **AND** l'appli démarre avec les autres modèles
 
 #### Scenario: Modèle incompatible

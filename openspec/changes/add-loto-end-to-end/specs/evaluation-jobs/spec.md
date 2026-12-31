@@ -44,7 +44,7 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 - **WHEN** l'appli redémarre alors que la file n'était pas vide
 - **THEN** aucun de ses tests ne démarre avant que l'utilisateur relance la file, ce que l'appli propose, même s'il en arrête un ou en ajoute un nouveau, qui prend la dernière place
 - **AND** la relancer reprend d'abord le test interrompu, puis les suivants dans l'ordre
-- **AND** si la file était vide, ou qu'il n'y reste aucun de ces tests, un nouveau test démarre dès qu'il est lancé
+- **AND** dès qu'il ne reste aucun de ces tests dans la file, elle fonctionne normalement, et un nouveau test démarre sans attendre
 
 #### Scenario: Prédiction demandée pendant un test
 - **WHEN** l'utilisateur demande une prédiction alors qu'un long test est en cours ou en pause
@@ -95,7 +95,7 @@ Si un modèle échoue, le système SHALL marquer « en échec » les seuls régl
 | Le modèle provoque une erreur ou rend une réponse invalide | tous ceux qui dépendent de cette réponse |
 | Le modèle met plus de 5 minutes à répondre pour un seul tirage | les mêmes, aussitôt, avec la mention « modèle trop lent ou bloqué » |
 | Le modèle fait planter son processus | tous ceux qui dépendent de ce calcul ; les autres cœurs continuent |
-| Le même modèle s'est bloqué 3 fois dans le test | tous ses réglages restants, sans être essayés, ce que l'appli indique |
+| Le même modèle s'est bloqué 3 fois dans le test, sans compter les étapes sautées de son contrôle | tous ses réglages restants, sans être essayés, ce que l'appli indique |
 | Le jeu ou le modèle n'est plus proposé, ou n'accepte plus un réglage, dans un test qui n'avait joué aucun essai | ceux qui en dépendent, sans être essayés |
 
 #### Scenario: Étape commune à plusieurs réglages
