@@ -62,7 +62,7 @@ Le repère SHALL être une loterie étalon : un ticket fictif à 2 €, le même
 - **THEN** sa note est comprise entre 45 et 60 pour chacun des quatre objectifs
 
 ### Requirement: Objectifs
-Le système SHALL proposer quatre objectifs, qui fixent les poids des indicateurs selon le tableau « Objectifs » de `docs/cadrage.md`, et permettre de modifier ces poids puis d'y revenir.
+Le système SHALL proposer quatre objectifs, qui fixent les poids des indicateurs selon le tableau « Objectifs » de `docs/cadrage.md`, et permettre de modifier ces poids puis d'y revenir. « Perdre le moins possible » est choisi au départ, puis le dernier choix est conservé.
 
 #### Scenario: Changement d'objectif ou de poids
 - **WHEN** l'utilisateur change d'objectif ou modifie un poids
@@ -70,7 +70,7 @@ Le système SHALL proposer quatre objectifs, qui fixent les poids des indicateur
 - **AND** les indicateurs restent identiques
 
 ### Requirement: Marge de la note
-Le système SHALL calculer la marge de la note à partir des mêmes historiques refaits que celle des indicateurs, en gardant leurs variations communes.
+Le système SHALL calculer la marge de la note à partir des mêmes historiques refaits que celle des indicateurs, en gardant leurs variations communes. Quand la marge du retour et du gros gain n'est pas fiable, celle de la note ne l'est pas non plus.
 
 #### Scenario: Indicateurs liés
 - **WHEN** un historique favorable fait monter ensemble le retour, « finir gagnant » et le gros gain
@@ -101,10 +101,10 @@ Le système SHALL classer séparément les réglages de chaque mise demandée. S
 | Situation | Mention | Classé |
 |-----------|---------|--------|
 | Marges calculées et fiables | aucune | oui |
-| Mise réelle, au prix le plus élevé, à plus de 5 % de la mise demandée | mise différente | oui |
 | Historique, moteur ou jeu plus ancien que l'actuel | à actualiser | oui |
 | Modèle modifié depuis son test | ancienne version du modèle | oui |
 | Marges pas encore calculées | marge en attente | non |
+| Marges qui ne le seront jamais, car le test ne peut plus être repris | marge non calculée | non |
 | Échec pendant le calcul des marges | marge impossible à calculer | non |
 | Gros gains trop rares pour être mesurés | marge non fiable | non |
 
@@ -138,11 +138,11 @@ Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meille
 Tant que des réglages de la comparaison attendent leur marge, même masqués par un filtre, le système SHALL présenter les rangs comme provisoires et indiquer combien de réglages ne sont pas encore classés.
 
 #### Scenario: Test arrêté avant les marges
-- **WHEN** 5 réglages sur 8 ont leur marge et que le test est arrêté
+- **WHEN** 5 réglages sur 8 ont leur marge et que le test est arrêté, mais peut encore être repris
 - **THEN** le classement porte la mention « provisoire, 3 réglages non classés »
 
-#### Scenario: Réglages en échec
-- **WHEN** le test est terminé et que des réglages ont échoué, avant d'avoir un résultat ou pendant le calcul de leur marge
+#### Scenario: Réglages qui n'auront pas de marge
+- **WHEN** il ne reste rien à calculer, ou que le test ne peut plus être repris, et que des réglages ont échoué ou n'ont pas de marge
 - **THEN** le classement n'est pas provisoire, et l'appli indique combien de réglages n'ont pas pu être classés, avec la cause
 
 ### Requirement: Réglage incertain
@@ -157,7 +157,7 @@ Le système SHALL signaler comme « battu » un réglage classé, même « incer
 
 #### Scenario: Mise égale ou non
 - **WHEN** un autre réglage remplit les conditions sur les indicateurs
-- **THEN** le premier est « battu » si la mise demandée est 10 € et qu'ils jouent chacun 8,80 €, même avec la mention « mise différente »
+- **THEN** le premier est « battu » si la mise demandée est 10 € et qu'ils jouent chacun 8,80 €
 - **AND** il ne l'est pas si la mise demandée est 330 € et qu'ils jouent 184,80 € et 330 €
 
 #### Scenario: Rôle du gros lot

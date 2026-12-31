@@ -30,14 +30,14 @@ Chaque jeu SHALL déclarer tous les éléments qui le concernent dans la table c
 |---------|----------------|
 | Identité et numéro de version | tous |
 | Options et paramètres, leurs valeurs cochées au départ et les cas où ils s'appliquent | tous |
-| Combinaisons et grilles autorisées, grilles que joue un réglage et son complément | tous |
+| Combinaisons et grilles autorisées, grilles que joue un réglage et son complément, bons numéros d'une grille | tous |
 | Coût d'un tirage, calcul des gains et de la chance de gros lot, loi des tirages | tous |
 | Source des données | tous |
 | Première date retenue, calendrier, recherche et lecture de l'historique | ceux à historique réel |
 | Création des tirages | ceux à données générées |
-| Indicateurs propres et mentions à afficher | ceux qui en ont |
+| Indicateurs propres, mentions à afficher et limites d'une prise de jeu | ceux qui en ont |
 
-- **AND** le coût, le gain et la chance de gros lot sont calculables pour chaque combinaison autorisée
+- **AND** le coût, le gain et la chance de gros lot sont calculables pour chaque combinaison autorisée et évaluable
 
 #### Scenario: Mentions d'un jeu
 - **WHEN** un jeu de test déclare un gain estimé et une façon de jouer qu'il ne propose pas, avec leur explication

@@ -23,17 +23,17 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **THEN** seul celui du 2 octobre est prédit, et l'appli en donne la raison
 - **AND** les chiffres affichés portent sur ce seul tirage
 
-#### Scenario: Modèle lent ou bloqué
+#### Scenario: Modèle lent, bloqué ou en échec
 - **WHEN** le modèle met du temps à produire les grilles
 - **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne après 5 minutes sans réponse pour un tirage
-- **AND** une grille produite après l'heure limite du tirage n'est pas enregistrée
+- **AND** s'il échoue, rend une grille invalide ou répond après l'heure limite, la demande s'arrête et l'appli en donne la cause : rien n'est enregistré pour ce tirage, et les chiffres affichés portent sur les tirages déjà produits, qui sont gardés
 
 ### Requirement: Grilles lisibles
 L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après un résumé en une phrase de ce qu'il faut jouer et de son prix. Avant le tirage, les grilles multiples SHALL venir d'abord, puis les grilles simples, toutes numérotées. Au-delà de 100 grilles, la liste SHALL être découpée en pages, avec le nombre total de grilles toujours visible.
 
 #### Scenario: Une grille multiple et beaucoup de grilles simples
 - **WHEN** l'utilisateur prédit le prochain tirage avec un réglage « Oui » de 9 numéros et 1 numéro Chance, testé à 390 €
-- **THEN** l'écran résume : 1 grille multiple de 9 numéros et 51 grilles simples, pour 389,40 €
+- **THEN** l'écran résume : 1 grille multiple de 9 numéros et 51 grilles simples, pour 389,40 €, sur au moins 9 bulletins
 - **AND** il montre la grille multiple avec ses numéros cochés, son prix de 277,20 € et les 126 grilles simples qu'elle vaut, puis les 51 grilles simples en liste compacte
 
 #### Scenario: Plus grand nombre de grilles au Loto
@@ -64,10 +64,12 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **THEN** l'appli affiche, avec leur marge, 9 € à miser et environ 5 € de retour moyen, puis 18,60 € à miser et environ 11 €
 
 #### Scenario: Chance de finir gagnant
-- **WHEN** l'utilisateur demande une prédiction pour N tirages
+- **WHEN** l'utilisateur demande une prédiction pour N tirages, ce qui vaut accord pour ce calcul s'il est court
 - **THEN** cette chance est calculée pour des essais de N tirages sur tout l'historique, et non reprise du test
 - **AND** elle est affichée avec sa marge, ou la mention « marge en attente »
 - **AND** les grilles s'affichent sans attendre ce calcul
+- **AND** si l'historique compte moins de N tirages, elle n'est pas affichée, et l'appli dit pourquoi
+- **AND** si l'appli se ferme avant la fin du calcul, la prédiction le signale et propose de le reprendre
 
 #### Scenario: Calcul long
 - **WHEN** le calcul de cette chance est estimé à plus de 10 secondes
@@ -84,7 +86,7 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **THEN** l'appli indique que son numéro est attribué par la FDJ et ne peut pas être prédit
 
 ### Requirement: Enregistrement systématique
-Le système SHALL enregistrer toute prédiction dès qu'elle est produite, avec son réglage, son nombre de grilles de complément, sa graine, la version de l'historique et sa dernière date, et la version de calcul. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
+Le système SHALL enregistrer toute prédiction valide dès qu'elle est produite, avant l'heure limite du tirage, avec son réglage, son nombre de grilles de complément, sa graine, la version de l'historique et sa dernière date, et la version de calcul. Une prédiction enregistrée MUST NOT être modifiée ni supprimée.
 
 #### Scenario: Prédiction produite
 - **WHEN** l'utilisateur demande 3 tirages
@@ -100,7 +102,7 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 #### Scenario: Tirage publié
 - **WHEN** l'historique est mis à jour avec un tirage prédit
 - **THEN** la prédiction passe dans les prédictions vérifiées avec son gain, et le total est mis à jour
-- **AND** chaque bon numéro est mis en évidence dans la grille et dans le tirage, et une légende explique cette mise en évidence
+- **AND** chaque bon numéro est mis en évidence dans la grille et dans le tirage, à part pour le tirage principal et le 2nd tirage, et une légende l'explique
 
 #### Scenario: Beaucoup de grilles à vérifier
 - **WHEN** une prédiction de 52 grilles est vérifiée

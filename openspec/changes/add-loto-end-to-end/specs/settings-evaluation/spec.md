@@ -23,7 +23,7 @@ Un passage SHALL comporter un essai commençant à chaque tirage de l'historique
 - **AND** chaque tirage est joué exactement 11 000 fois
 
 ### Requirement: Mise égale
-Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle, et la mention « mise différente » si, au prix le plus élevé, elle s'écarte de plus de 5 % de la mise demandée.
+Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle à côté de la mise demandée.
 
 #### Scenario: Tirages et complément
 - **WHEN** des réglages sont testés avec ces mises
@@ -35,7 +35,7 @@ Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la d
 | 110 € | sans reste | 2,20 € | 50, et non 49 | aucun | 110 € |
 | 330 € | « Oui » | 184,80 € | 1 | 66 grilles simples | 330 € |
 | 1 000 € | « Oui » | 184,80 € | 5 | 34 grilles simples : 7 aux 4 premiers tirages, 6 au dernier | 998,80 € |
-| 330 € | « Uniquement » | 184,80 € | 1 | refusé | 184,80 €, « mise différente » |
+| 330 € | « Uniquement » | 184,80 € | 1 | refusé | 184,80 € |
 
 - **AND** à 1 000 €, chaque tirage de l'historique reçoit au total 34 grilles simples par passage
 
@@ -51,15 +51,15 @@ Quand des réglages cochés jouent exactement les mêmes grilles, avec les même
 - **THEN** ils forment un seul réglage, car le complément les amène tous à 1 tirage de 5 grilles simples pour 19 €
 
 ### Requirement: Plusieurs mises dans un test
-Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €, et jouer avec chacune les réglages qu'elle permet.
+Le système SHALL accepter de 1 à 50 mises par test, en euros entiers de 10 à 10 000 €, et jouer avec chacune les réglages qu'elle permet.
 
 #### Scenario: Fourchette de mises
 - **WHEN** un test porte sur 6 réglages, tous jouables à 110, 220 et 330 €
 - **THEN** 18 résultats sont calculés, chacun avec sa mise
 
 #### Scenario: Mise ou fourchette refusée
-- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €, ou une fourchette de plus de 50 mises
-- **THEN** le lancement est impossible, et l'appli rappelle les bornes ou demande d'augmenter le pas
+- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €, une fourchette de plus de 50 mises, un pas nul, ou un minimum supérieur au maximum
+- **THEN** le lancement est impossible, et l'appli dit ce qu'il faut corriger
 
 ### Requirement: Changement de prix pendant l'historique
 Le nombre de tirages d'un essai et son complément SHALL être fixés avec les prix les plus élevés de l'historique, pour ne jamais dépasser la mise. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
@@ -69,7 +69,6 @@ Le nombre de tirages d'un essai et son complément SHALL être fixés avec les p
 - **THEN** chaque essai joue 100 tirages, et chaque tirage reste joué le même nombre de fois
 - **AND** aucun essai ne coûte plus de 350 €
 - **AND** « finir gagnant » compare les gains de chaque essai à ce qu'il a réellement coûté
-- **AND** le réglage ne porte pas la mention « mise différente », car l'écart à la mise demandée se mesure au prix le plus élevé
 
 ### Requirement: Réglages injouables
 Le système SHALL écarter une combinaison seulement si elle est interdite par le règlement, si un tirage coûte plus que la mise, ou si un essai demanderait plus de tirages que l'historique n'en compte. Un croisement de cases que le jeu ne définit pas comme un réglage n'est pas une combinaison : il n'est ni testé, ni compté comme injouable.
@@ -93,10 +92,10 @@ Le système SHALL fournir un contrôle qui compare les résultats du moteur aux 
 - **THEN** le retour et le gros gain concordent avec les valeurs calculées à part
 
 ### Requirement: Vitesse de calcul
-Le système SHALL terminer le test de référence du Loto en moins de 60 secondes sur un ordinateur à 2 cœurs, marges d'erreur comprises.
+Le système SHALL terminer le test de référence du Loto en moins de 60 secondes sur un ordinateur à 2 cœurs, avec le nombre de cœurs par défaut, marges d'erreur comprises.
 
 #### Scenario: Test de référence
-- **WHEN** le modèle aléatoire est testé à 330 € et 100 passages avec 13 réglages : grille simple en 1 et 10 exemplaires, grilles de 6 et 7 numéros avec complément, numéros 32 à 49, numéros 1 à 31, 2nd tirage avec 1 et 10 grilles, Numéro7 à 1 € sans puis avec « +ou–1 », ces deux derniers avec 2nd tirage, et deux jeux Numéro7 à 1 €
+- **WHEN** le modèle aléatoire est testé à 330 € et 100 passages avec ces 13 réglages : grille simple en 1 et 10 exemplaires ; grilles multiples de 6 et de 7 numéros avec complément ; numéros 1 à 31 et 32 à 49 ; 2nd tirage avec 1 et 10 grilles ; Numéro7 à 1 €, sans et avec « +ou–1 », chacun sans et avec 2nd tirage ; deux jeux Numéro7 à 1 €
 - **THEN** le test se termine en moins de 60 secondes
 
 ### Requirement: Test rejouable

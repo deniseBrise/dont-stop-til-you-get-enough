@@ -12,6 +12,7 @@ Le système SHALL calculer le total des gains divisé par le total des mises.
 #### Scenario: Lecture du retour
 - **WHEN** un réglage rend 0,56 € par euro joué
 - **THEN** l'appli indique aussi la perte moyenne de 0,44 € par euro joué
+- **AND** pour un réglage qui rend 1,04 €, elle indique un gain moyen de 0,04 € sur cet historique
 
 ### Requirement: Finir gagnant
 Le système SHALL calculer la part des essais dont les gains dépassent strictement ce que l'essai a réellement coûté.
@@ -77,7 +78,7 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 
 #### Scenario: Un seul passage
 - **WHEN** un test est lancé avec 1 passage
-- **THEN** chaque indicateur a une marge, plus large qu'avec 10 passages pour les indicateurs simulés
+- **THEN** chaque indicateur a une marge, plus large qu'avec 10 passages pour ceux qui varient d'un passage à l'autre
 
 #### Scenario: Contrôle de l'intervalle
 - **WHEN** la méthode est appliquée à de nombreux historiques fictifs dont le résultat est connu
@@ -115,7 +116,7 @@ Le système SHALL rendre les indicateurs d'un réglage consultables avant que le
 - **THEN** ses indicateurs et sa note restent affichés, avec la mention « marge impossible à calculer »
 
 ### Requirement: Indicateurs propres à un jeu
-Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux. Le jeu SHALL fournir pour chacun une valeur de référence à une mise donnée, strictement positive, qui joue le rôle du repère.
+Le système SHALL accepter jusqu'à 5 indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux. Le jeu SHALL fournir pour chacun une valeur de référence à une mise donnée, strictement positive, qui joue le rôle du repère.
 
 #### Scenario: Jeu avec un indicateur propre
 - **WHEN** un jeu de test déclare un sixième indicateur

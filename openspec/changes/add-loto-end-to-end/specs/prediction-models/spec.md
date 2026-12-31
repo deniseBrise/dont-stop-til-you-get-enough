@@ -23,7 +23,7 @@ Le système SHALL proposer tout modèle valide présent dans le dossier des mod�
 - **THEN** il est affiché comme incompatible avec ce jeu, avec la raison
 
 #### Scenario: Modèle bloqué au démarrage
-- **WHEN** un modèle présent dans le dossier ne rend jamais ses grilles ni leur loi
+- **WHEN** un modèle présent dans le dossier ne finit jamais de se charger, ou ne rend jamais ses grilles ni leur loi
 - **THEN** l'appli démarre normalement
 
 ### Requirement: Contrat d'un modèle
@@ -60,7 +60,7 @@ Le système SHALL identifier chaque version d'un modèle par son numéro et par 
 - **AND** la nouvelle version n'est proposée qu'au redémarrage suivant
 
 ### Requirement: Contrôle du modèle
-Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si la loi qu'il déclare est nettement contredite par ses grilles : fréquence des numéros, des paires de numéros ou des grilles répétées. Seul le modèle aléatoire d'origine en est dispensé, car les tests du projet le contrôlent.
+Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si ses grilles contredisent nettement la loi qu'il déclare. Seul le modèle aléatoire d'origine en est dispensé, car les tests du projet le contrôlent.
 
 #### Scenario: Modèles contrôlés
 - **WHEN** le premier test d'un modèle est lancé
@@ -72,6 +72,7 @@ Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un m
 | Il réutilise un calcul fait pour un autre tirage, un autre historique, une autre forme de grille, d'autres paramètres, un autre nombre de grilles ou une autre graine | refusé |
 | Il déclare une loi uniforme mais garde la même grille pendant tout un essai, même si le test ne joue qu'un tirage par essai | refusé |
 | Il déclare une loi uniforme mais ne joue que des grilles toutes paires ou toutes impaires, où chaque numéro sort aussi souvent que prévu | refusé |
+| Il déclare une loi uniforme mais répartit les numéros entre les grilles d'un même tirage, qui n'en ont jamais en commun | refusé |
 | Sa loi est juste, pour toutes les formes de grille du Loto et trois valeurs de paramètre | accepté |
 
 #### Scenario: Contrôle refusé ou interrompu
@@ -90,3 +91,7 @@ Le système SHALL fournir un modèle qui choisit chaque grille au hasard, de fa�
 - **WHEN** le réglage utilise les numéros 32 à 49
 - **THEN** aucune grille ne contient un numéro inférieur à 32
 - **AND** le numéro Chance reste choisi parmi tous les numéros Chance
+
+#### Scenario: Jeu avec peu de numéros
+- **WHEN** un jeu n'a que 20 numéros
+- **THEN** seule la valeur « tous » est proposée, car les autres plages seraient vides ou identiques

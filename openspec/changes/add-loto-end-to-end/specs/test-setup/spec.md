@@ -70,6 +70,10 @@ L'écran SHALL permettre de saisir une mise, ou une fourchette avec un minimum, 
 - **THEN** l'écran affiche 110, 220 et 330 €
 - **AND** le nombre de résultats à calculer est la somme des réglages jouables à chacune des trois mises, sans les doublons
 
+#### Scenario: Pas qui ne tombe pas juste
+- **WHEN** l'utilisateur saisit de 100 € à 330 € par pas de 100 €
+- **THEN** l'écran affiche 100, 200 et 300 €, et la mise de 330 € n'est pas testée
+
 #### Scenario: Mise unique
 - **WHEN** le minimum et le maximum sont égaux
 - **THEN** une seule mise est testée
@@ -86,7 +90,7 @@ L'écran SHALL permettre de choisir le nombre de passages parmi 1, 10, 100 et 1 
 - **THEN** l'écran indique 111 900 essais par réglage et une précision adaptée à la comparaison
 
 ### Requirement: Résumé avant lancement
-L'écran SHALL afficher en continu le nombre de réglages et de résultats à calculer, les combinaisons injouables avec leurs raisons et la durée estimée sur la machine, sans jouer aucun essai.
+L'écran SHALL afficher en continu le nombre de réglages et de résultats à calculer, les combinaisons injouables avec leurs raisons, la durée estimée sur la machine et la place nécessaire sur le disque, sans jouer aucun essai.
 
 #### Scenario: Estimation de durée
 - **WHEN** l'utilisateur modifie une case, la mise ou le nombre de passages

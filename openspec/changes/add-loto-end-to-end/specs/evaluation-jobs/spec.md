@@ -61,13 +61,18 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 
 #### Scenario: Pause avec un modèle lent
 - **WHEN** l'utilisateur met en pause puis reprend un test dont un seul passage dure 20 minutes
-- **THEN** au plus l'essai en cours sur chaque cœur est à refaire
+- **THEN** au plus l'essai, ou l'étape du contrôle du modèle, en cours sur chaque cœur est à refaire
 
 #### Scenario: Fermeture brutale
 - **WHEN** l'appli est tuée pendant un test, alors que d'autres sont en attente, puis relancée
 - **THEN** la file garde son ordre, et le test ne reprend que si l'utilisateur la relance
 - **AND** aucun calcul n'a continué après la fin de l'appli
 - **AND** le résultat final est identique à celui d'un test non interrompu, même s'il avait été mis en pause au milieu d'un réglage
+
+#### Scenario: Enregistrement impossible
+- **WHEN** un résultat ne peut plus être enregistré, par exemple parce que le disque est plein
+- **THEN** le test se met en pause et l'appli en donne la cause, sans marquer de réglage « en échec »
+- **AND** ce qui est déjà enregistré est conservé
 
 #### Scenario: Changement pendant la pause ou l'attente
 - **WHEN** l'historique est mis à jour ou que la version de calcul change, alors qu'un test ou un calcul n'est pas terminé
@@ -93,10 +98,10 @@ Si un modèle échoue, le système SHALL marquer « en échec » les seuls régl
 | Problème | Réglages « en échec » |
 |----------|-----------------------|
 | Le modèle provoque une erreur ou rend une réponse invalide | tous ceux qui dépendent de cette réponse |
-| Le modèle met plus de 5 minutes à répondre pour un seul tirage | les mêmes, aussitôt, avec la mention « modèle trop lent ou bloqué » |
+| Le modèle met plus de 5 minutes à répondre pour un seul tirage, ou par centaine de grilles s'il doit en donner plus de 100 | les mêmes, aussitôt, avec la mention « modèle trop lent ou bloqué » |
 | Le modèle fait planter son processus | tous ceux qui dépendent de ce calcul ; les autres cœurs continuent |
 | Le même modèle s'est bloqué 3 fois dans le test, sans compter les étapes sautées de son contrôle | tous ses réglages restants, sans être essayés, ce que l'appli indique |
-| Le jeu ou le modèle n'est plus proposé, ou n'accepte plus un réglage, dans un test qui n'avait joué aucun essai | ceux qui en dépendent, sans être essayés |
+| Le jeu ou le modèle n'est plus proposé, ou un réglage n'est plus accepté ou plus jouable, dans un test qui n'avait joué aucun essai | ceux qui en dépendent, sans être essayés |
 
 #### Scenario: Étape commune à plusieurs réglages
 - **WHEN** le modèle se bloque sur une étape commune à 180 réglages
@@ -107,7 +112,7 @@ Si un modèle échoue, le système SHALL marquer « en échec » les seuls régl
 - **THEN** le réglage n'est pas considéré comme bloqué
 
 ### Requirement: Nombre de cœurs réglable
-Le système SHALL utiliser par défaut tous les cœurs sauf un, au minimum un, et permettre de choisir un autre nombre au lancement de l'appli.
+Le système SHALL utiliser par défaut tous les cœurs sauf un, au minimum un, et permettre de choisir un autre nombre au lancement de l'appli, de 1 au nombre de cœurs de la machine. Une prédiction peut occuper brièvement un cœur de plus.
 
 #### Scenario: Résultat indépendant du nombre de cœurs
 - **WHEN** le même test est exécuté avec 1 puis 2 cœurs

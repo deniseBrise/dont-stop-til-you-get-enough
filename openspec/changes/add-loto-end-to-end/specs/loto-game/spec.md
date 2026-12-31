@@ -60,6 +60,10 @@ Le système SHALL évaluer l'option 2nd tirage au prix de 0,80 € par combinais
 - **WHEN** une combinaison a 2, 3, 4 ou 5 bons numéros au 2nd tirage
 - **THEN** le gain publié du rang correspondant s'ajoute à celui du tirage principal
 
+#### Scenario: Promotions passées
+- **WHEN** un résultat comprend le 2nd tirage
+- **THEN** l'appli signale que des promotions ont doublé ou triplé les gains de certains tirages passés, ce qui ne se reproduira pas forcément
+
 ### Requirement: Option Numéro7
 Le système SHALL évaluer 1 ou 2 jeux Numéro7 par tirage, chacun à 1 € ou 2 €, avec ou sans l'option « +ou–1 » qui double sa mise, selon les gains et probabilités du règlement.
 
@@ -100,10 +104,17 @@ Le système SHALL connaître les jours de tirage du Loto, lundi, mercredi et sam
 - **WHEN** il est 23 h à Paris un lundi de tirage
 - **THEN** le prochain tirage est celui du mercredi, quel que soit le fuseau horaire de la machine
 
+### Requirement: Limites d'une prise de jeu
+Le jeu SHALL déclarer les limites que son règlement fixe à une prise de jeu, au Loto 6 grilles et 4 000 € par bulletin. Quand ce qu'il faut jouer pour un tirage les dépasse, l'appli SHALL dire sur combien de bulletins le répartir au moins.
+
+#### Scenario: Prédiction à répartir
+- **WHEN** une prédiction demande 1 grille multiple et 51 grilles simples pour 389,40 €, puis une autre 2 245 grilles pour 9 999 €
+- **THEN** l'appli indique au moins 9 bulletins, puis au moins 375
+
 ### Requirement: Façons de jouer non modélisées
-Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », et mélange de grilles multiples de formes différentes sur un même tirage.
+Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », mélange de grilles multiples de formes différentes sur un même tirage, et 2nd tirage sur une partie seulement des grilles.
 
 #### Scenario: Consultation des options
 - **WHEN** l'utilisateur ouvre l'aide des options du Loto
 - **THEN** il lit que les deux premières partagent entre joueurs des combinaisons déjà couvertes par les grilles simples et multiples
-- **AND** que les grilles multiples d'un réglage ont toutes la même forme, chaque forme pouvant être testée séparément
+- **AND** que les grilles d'un réglage ont toutes les mêmes options, et ses grilles multiples la même forme, chaque choix pouvant être testé séparément

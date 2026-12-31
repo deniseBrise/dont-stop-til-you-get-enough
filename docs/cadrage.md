@@ -33,7 +33,7 @@ Ces principes ont été décidés par le propriétaire du projet.
 | P2 | **Tout l'historique sert**, et chaque tirage est joué le même nombre de fois. L'historique n'est pas coupé en deux. |
 | P3 | **Plusieurs indicateurs**, choisis avant les calculs, jamais le seul retour par euro joué. |
 | P4 | Certains indicateurs sont **communs à tous les jeux** et servent à les comparer. D'autres peuvent être propres à un jeu. |
-| P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. Celui qui ne peut pas jouer toute la mise demandée est quand même classé, avec la mention « mise différente », car sa note tient compte de la somme vraiment jouée. |
+| P5 | **La mise est un paramètre**, avec une valeur ou une fourchette. Les réglages se comparent à mise égale. Celui qui ne peut pas jouer toute la mise demandée est quand même classé, car sa note tient compte de la somme vraiment jouée, toujours affichée. |
 | P6 | **La note est toujours sur 100** et prend en compte tous les indicateurs calculés. |
 | P7 | **Rien ne se calcule ni ne se télécharge sans l'accord de l'utilisateur**, y compris au lancement. La mise à jour d'un historique est proposée, jeu par jeu. |
 | P8 | L'appli est dimensionnée dès le départ pour **beaucoup de données** et des **modèles lents**. |
@@ -63,7 +63,7 @@ Deux garde-fous complètent ces principes :
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
 | Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
 | Repère | Une loterie étalon : un ticket fictif aux règles figées, le même pour tous les jeux. |
-| À actualiser | Se dit d'un résultat calculé avant l'ajout, la correction ou le retrait de tirages, ou avant une correction du moteur de calcul ou du jeu. |
+| À actualiser | Se dit d'un résultat qui n'utilise pas la dernière version de l'historique, du moteur de calcul ou du jeu. |
 | Gros lot | Un gain d'au moins 1 000 000 € avec une seule combinaison simple ou un seul code. Au Loto, c'est presque toujours le premier rang du tirage principal. |
 
 ## 5. Indicateurs et note

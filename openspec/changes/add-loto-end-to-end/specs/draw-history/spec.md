@@ -85,7 +85,7 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 - **AND** l'appli signale les dates de tirage manquantes entre les deux, s'il y en a
 
 ### Requirement: Mise à jour proposée, jeu par jeu
-Le système SHALL proposer la mise à jour du jeu sélectionné quand son calendrier indique qu'un tirage a eu lieu depuis le dernier connu, et permettre de la lancer à tout moment. Il MUST NOT la lancer de lui-même, ni mettre à jour un autre jeu.
+Le système SHALL proposer la mise à jour du jeu sélectionné dès le lendemain d'un tirage qui manque à son historique, d'après son calendrier, et permettre de la lancer à tout moment. Il MUST NOT la lancer de lui-même, ni mettre à jour un autre jeu.
 
 #### Scenario: Ouverture après un tirage
 - **WHEN** l'utilisateur ouvre l'appli le 31 décembre 2026 sur le Loto, dont le dernier tirage connu est celui du 28 décembre

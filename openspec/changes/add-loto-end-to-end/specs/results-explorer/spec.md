@@ -57,7 +57,7 @@ Pour un jeu, la version installée d'un modèle, une mise et un nombre de passag
 |------|-------|----------------------------|
 | Testé | Son résultat et ses marges sont à jour | non |
 | Déjà prévu | Un test en cours, en pause ou en attente doit encore calculer ce résultat ou ses marges, à jour | non |
-| En échec | Le contrôle du modèle, le calcul ou les marges ont échoué dans un test à jour | non, mais l'appli permet de le réessayer à part, sauf si le contrôle a refusé le modèle |
+| En échec | Un test à jour l'a marqué « en échec », ou n'a pas pu calculer ses marges | non, mais l'appli permet de le réessayer à part, sauf si le contrôle a refusé le modèle |
 | À actualiser | Il a un résultat, mais pas à jour | oui |
 | Manquant | Tous les autres cas : jamais testé avec cette version du modèle, testé avec un autre nombre de passages, ou test arrêté avant ses marges | oui |
 

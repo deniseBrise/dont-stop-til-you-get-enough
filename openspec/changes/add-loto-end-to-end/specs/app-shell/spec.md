@@ -11,7 +11,7 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 
 #### Scenario: Démarrage
 - **WHEN** l'utilisateur lance la commande de l'appli
-- **THEN** l'interface s'ouvre dans le navigateur en moins de 10 secondes
+- **THEN** l'interface s'ouvre dans le navigateur en moins de 10 secondes, même si une nouvelle version doit d'abord convertir les données : elle affiche alors l'avancement
 - **AND** elle n'est pas joignable depuis une autre machine du réseau
 
 #### Scenario: Page d'un autre site
@@ -21,7 +21,12 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 #### Scenario: Appli déjà lancée
 - **WHEN** la commande est lancée une seconde fois
 - **THEN** l'interface existante s'ouvre et aucun second moteur de calcul ne démarre
-- **AND** si cette commande demande un autre nombre de cœurs, l'appli indique qu'il faut d'abord la fermer
+- **AND** si cette commande demande un autre nombre de cœurs, ou si des fichiers de l'appli ou d'un modèle ont changé depuis le démarrage, l'appli indique qu'il faut d'abord la fermer
+
+#### Scenario: Fermeture de l'appli
+- **WHEN** l'utilisateur choisit « Quitter »
+- **THEN** le calcul en cours se met en pause et l'appli s'arrête
+- **AND** fermer seulement l'onglet du navigateur ne l'arrête pas : ses calculs continuent
 
 ### Requirement: Navigation
 L'interface SHALL donner accès aux écrans Tester, Comparer, Prédire et Aide depuis chaque page, avec l'état du calcul en cours.
@@ -79,7 +84,7 @@ L'interface SHALL être utilisable au clavier, avec un contraste de texte d'au m
 - **THEN** il peut cocher des réglages, lancer un test et lire son résultat
 
 ### Requirement: Jeu responsable
-L'interface SHALL afficher la perte moyenne à côté de tout retour par euro joué, et donner sur chaque page un accès à Joueurs Info Service.
+L'interface SHALL afficher la perte moyenne à côté de tout retour inférieur à 1 € par euro joué, et donner sur chaque page un accès à Joueurs Info Service.
 
 #### Scenario: Aide
 - **WHEN** l'utilisateur consulte n'importe quelle page

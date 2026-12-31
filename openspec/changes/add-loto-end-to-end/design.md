@@ -11,7 +11,7 @@ Contraintes qui orientent les choix :
 - **Gros lot.** Il tombe une fois sur 19 millions de combinaisons. Une moyenne simulée est donc très instable : pour un même réglage dont la perte exacte est de 46 %, des simulations ont donné entre 57 et 67 % de perte.
 - **Volume.** Le Loto compte 34 020 combinaisons de réglages, dont 14 247 jouables à 330 €, 20 994 à 1 000 € et 30 453 à 10 000 €, sans les doublons.
 
-Les mesures de ce document viennent d'essais de faisabilité qui ne sont pas dans le dépôt. Les tâches 5.5, 7.7, 9.3 et 9.4 les refont avec le vrai code.
+Les mesures de ce document viennent d'essais de faisabilité qui ne sont pas dans le dépôt. Les tâches 5.5, 6.2, 7.7, 8.4, 9.3 et 9.4 refont avec le vrai code celles dont dépend une règle ou un délai.
 
 ## Goals / Non-Goals
 
@@ -37,7 +37,7 @@ Le paquet `dontstop` sépare le moteur (`games`, `models`, `history`, `evaluatio
 
 ### 2. Dash pour l'interface
 
-Dash reste en Python, sert localement, gère les mises à jour partielles et accepte une feuille de style propre, nécessaire pour respecter la [maquette](https://claude.ai/artifact/KacPkD18JcVdhk7qnGou4C) (accès réservé au propriétaire du projet). Les tableaux utilisent AG Grid Community, qui n'affiche que les lignes visibles et tient donc 35 000 réglages.
+Dash reste en Python, sert localement, gère les mises à jour partielles et accepte une feuille de style propre, nécessaire pour respecter la [maquette](https://claude.ai/artifact/KacPkD18JcVdhk7qnGou4C), dont l'accès est réservé au propriétaire du projet. Ses valeurs principales : police Schibsted Grotesk, 16 px, titres en graisse 800 ; encre `#1d1a22` sur blanc, bandeaux roses `#fde9ed` ; rouge de bulletin `#d92b52` pour les cases et les filets, bleu de stylo `#2547c9` pour les croix, les liens et les boutons ; coins de 8 px, contenu large de 1 200 px au plus, une seule colonne sur téléphone. Les tableaux utilisent AG Grid Community, qui n'affiche que les lignes visibles et tient donc 35 000 réglages.
 
 **Requêtes acceptées.** Dash répond à une requête adressée à n'importe quel nom d'hôte (vérifié) : une page piégée pourrait piloter l'appli depuis le navigateur de l'utilisateur. Le serveur exige donc :
 
@@ -51,9 +51,9 @@ Pour les navigateurs qui n'envoient pas ce dernier, l'appli interdit aussi d'êt
 
 ### 3. Contrats et découverte
 
-Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle la structure de son contrat : méthodes présentes, identité et paramètres bien formés. Aucune grille ni aucune loi n'est demandée à ce stade. Une erreur d'import ou de contrat est isolée et signalée.
+Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle la structure de son contrat : méthodes présentes, identité et paramètres bien formés. Aucune grille ni aucune loi n'est demandée à ce stade. Une erreur d'import ou de contrat est isolée et signalée. Le premier import se fait dans un processus à part, arrêté après 5 secondes par fichier, pour qu'un fichier qui ne finit jamais de se charger n'empêche pas l'appli de démarrer.
 
-Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : identité, version, prix, options, calendrier, nom et première date de l'historique, et règles du gros lot. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
+Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : identité, version, prix, options, calendrier, nom et première date de l'historique, règles du gros lot, et limite de 5 grilles par bulletin au lieu de 6. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
 
 **Contrat d'un jeu.**
 
@@ -71,14 +71,16 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `win_probability(setting, ticket_law, draw, amount)` | Probabilité qu'une grille rapporte au moins un montant, une grille multiple comptant pour la somme de ses combinaisons. |
 | `jackpot_probability(setting, tickets, draw)` | Probabilité, avant de connaître les numéros sortis, qu'une combinaison simple de ces grilles rapporte au moins 1 000 000 €, 2nd tirage compris. `tickets` est une liste de grilles, ou des lois avec le nombre de grilles de chacune, car un complément s'ajoute aux grilles multiples ; une combinaison jouée deux fois ne compte qu'une fois. |
 | `side_law(setting, combinations, draw)` | Probabilité et montant de chaque gain qui ne dépend pas des numéros choisis : jeux Numéro7, et un code par combinaison simple achetée, complément compris. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
-| `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, et façons de jouer non proposées. |
+| `matches(ticket, draw)` | Bons numéros d'une grille, à part pour chaque tirage du jour, pour les mettre en évidence. |
+| `entry_limits` | Limites que le règlement fixe à un bulletin : 6 grilles et 4 000 € au Loto. |
+| `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, promotions passées et façons de jouer non proposées. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, count, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu, de la longueur demandée. |
 | `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre. La graine est enregistrée avec la version de l'historique. |
 | `fetch_history(client)`, `read_history(file)` | Historique réel seulement : la première cherche et télécharge les fichiers, la seconde lit et contrôle un fichier, téléchargé ou importé. |
 | `next_draws(after, count)`, `rules_end` | Historique réel seulement : date et heure limite de prise de jeu des prochains tirages, à l'heure de Paris, et fin des dernières règles connues, s'il y en a une. Au-delà, `next_draws` ne donne plus de date. |
 
-**Contrat d'un modèle.** Il fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(form, parameters, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille pour ce jeu : combien de numéros choisir, et parmi lesquels. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Aucune des deux méthodes ne reçoit les options du jeu : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi, et un seul contrôle vaut pour les deux.
+**Contrat d'un modèle.** Il fournit `parameters(game)`, dont les valeurs s'adaptent aux numéros du jeu, `supports(game)`, `cost_hint()` et `tickets(form, parameters, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille pour ce jeu : combien de numéros choisir, et parmi lesquels. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Aucune des deux méthodes ne reçoit les options du jeu : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi, et un seul contrôle vaut pour les deux.
 
 **Version d'un modèle.** Elle réunit le numéro que le modèle déclare et l'empreinte SHA-256 du texte de son fichier, avec des fins de ligne uniformes. L'appli lit ce texte une seule fois, au démarrage, et les processus de calcul chargent le modèle à partir de lui : comme chacun d'eux recharge le modèle à sa création, un fichier modifié pendant un test donnerait sinon un mélange de deux versions. Pour la même raison, un processus vérifie à sa création que les autres fichiers de l'appli ont toujours l'empreinte lue au démarrage. Ceux qui tournent déjà gardent le code chargé, et ne mélangent rien. Le numéro sert à l'affichage, l'empreinte fait foi. Un changement de commentaire crée donc aussi une version, ce qui coûte un nouveau test mais ne laisse passer aucun oubli. L'empreinte du modèle aléatoire d'origine est inscrite dans le code et vérifiée par un test : c'est la seule version dispensée du contrôle.
 
@@ -87,9 +89,9 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 **Contrôle du modèle.** Le moteur fait jouer le modèle sur un historique fictif aussi long que le vrai, et d'au moins 1 000 tirages : le résultat reste ainsi valable quand un historique court s'allonge. Il vérifie deux choses :
 
 - **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le moteur choisit 10 tirages répartis sur tout l'historique, dont le premier. Pour chacun, un premier processus appelle d'abord le modèle en changeant une seule chose à la fois, quand une autre valeur existe : le tirage (le dernier), l'historique (un autre, de même longueur), la forme de grille, les paramètres, le nombre de grilles, puis la graine. Il joue enfin le tirage choisi. Un processus neuf ne joue que celui-ci, et les deux doivent donner les mêmes grilles et la même loi. Si le modèle échoue ou se bloque avec une autre forme ou d'autres paramètres, cette étape est sautée pour tout le contrôle, sans compter contre la forme contrôlée ni dans la limite de 3 blocages, et ces valeurs ne servent plus à contrôler les autres. Essayé sur six modèles fictifs qui rangent leurs calculs en oubliant l'une de ces six informations, une erreur courante : tous sont refusés, et celui qui n'en oublie aucune est accepté. Les bornes des numéros, elles, ne changent que d'un jeu à l'autre : un processus de calcul ne sert donc jamais à deux jeux. Un historique court laisserait passer un modèle qui n'utilise sa mémoire qu'après 100 tirages.
-- **Sa loi est juste**, s'il en déclare une. Le moteur demande 20 grilles pour chacun de 50 tirages, quelle que soit la mise du test, et compare à la loi déclarée la fréquence des numéros, des paires de numéros et des grilles répétées, qui trahit des grilles liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
+- **Sa loi est juste**, s'il en déclare une. Le moteur demande 20 grilles pour chacun de 50 tirages, quelle que soit la mise du test, et compare à la loi déclarée la fréquence des numéros, des paires de numéros, des numéros communs à deux grilles d'un même tirage et des grilles répétées. Un écart compte dans les deux sens : des grilles qui se ressemblent trop, ou qui s'évitent, sont liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
 
-Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par jeu, version du modèle, paramètres et forme de grille. Il n'a pas lieu au démarrage, où rien n'arrêterait un modèle bloqué.
+Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par version de calcul, paramètres et forme de grille. Il n'a pas lieu au démarrage, où rien n'arrêterait un modèle bloqué.
 
 ### 4. Essais et passages
 
@@ -109,7 +111,7 @@ Pour le Loto, l'option « Grilles multiples » décide du complément :
 
 Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 330 €. Sans lui, c'est le cas de 4 830 réglages « Uniquement ».
 
-**Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €, ou, sous 100 €, des réglages « Non » que le complément amène au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle, version et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions.
+**Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €, ou, sous 100 €, des réglages « Non » que le complément amène au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle, version et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions. Compter ainsi tous les réglages du Loto pour 50 mises prend 0,5 seconde (mesuré) : les prix sont demandés au jeu une seule fois, puis chaque mise se traite en une opération NumPy.
 
 Elle change avec la mise dès que le complément change. Pour suivre un réglage d'une mise à l'autre, l'écran Comparer part donc des valeurs choisies : à chaque mise, il calcule ce qu'elles font jouer et prend, parmi les résultats affichés, celui de même identité. Les filtres et la couverture font de même.
 
@@ -178,9 +180,9 @@ Les notes sont calculées à l'affichage à partir des indicateurs enregistrés.
 - **Même version d'un modèle et mêmes paramètres** : racine de la somme des carrés. Les gains des tirages les font varier dans le même sens, cette formule est donc prudente.
 - **Sinon** : somme des deux marges. Deux plages de numéros peuvent varier en sens contraire, car un tirage riche en petits numéros aide l'une et dessert l'autre. Mesuré sur 400 historiques refaits, entre 1 à 31 et 32 à 49 : corrélation de −0,47 pour le retour hors 5 bons numéros et de −0,86 pour la part de grilles gagnantes. La racine des carrés serait alors 17 % trop étroite pour ce retour, la somme reste suffisante dans tous les cas.
 
-Ces formules peuvent déclarer ex æquo deux réglages qu'une comparaison directe départagerait. Elles permettent en revanche de reclasser tous les réglages aussitôt qu'un poids change : une fois les notes triées, seules les paires de notes proches sont comparées une à une. Mesuré sur 34 020 réglages fictifs : 0,6 seconde sur un cœur.
+Ces formules peuvent déclarer ex æquo deux réglages qu'une comparaison directe départagerait. Elles permettent en revanche de reclasser tous les réglages aussitôt qu'un poids change. Les réglages sont réunis par marges voisines, et seules les paires que ce regroupement ne départage pas sont comparées une à une. Mesuré sur un cœur, avec 34 020 réglages fictifs dont les marges vont de 0,1 à 6 points : 0,3 seconde pour des rangs identiques à ceux d'une comparaison de toutes les paires, qui en demande 19, et 0,1 seconde pour les notes et leurs marges, avec 82 Mo de notes partielles gardées en mémoire.
 
-**Réglages battus.** Toute option coûte des chances de gros lot. S'il comptait toujours, presque aucun réglage ne serait battu : essayé sur 14 réglages du Loto à 330 €, 6 le sont sur les quatre indicateurs mesurés, et aucun si l'on ajoute le gros lot. Il n'entre donc dans ce constat que si son poids dépasse 5 %, comme avec « Viser le gros lot », où la meilleure grille pourrait sinon être dite battue. C'est aussi pourquoi un poids au minimum y reste quand un autre change : un simple ajustement en proportion ferait passer le gros lot de 5 à 5,3 %, et toutes les mentions « battu » disparaîtraient.
+**Réglages battus.** Toute option coûte des chances de gros lot. S'il comptait toujours, presque aucun réglage ne serait battu : essayé sur 14 réglages du Loto à 330 €, 6 le sont sur les quatre indicateurs mesurés, et aucun si l'on ajoute le gros lot. Il n'entre donc dans ce constat que si son poids dépasse 5 %, comme avec « Viser le gros lot », où la meilleure grille pourrait sinon être dite battue. C'est aussi pourquoi un poids au minimum y reste quand un autre change : un simple ajustement en proportion ferait passer le gros lot de 5 à 5,3 %, et toutes les mentions « battu » disparaîtraient. Les poids ne changent ces mentions que par là : elles sont donc calculées une fois à l'ouverture, avec et sans le gros lot, en 1,5 seconde pour 34 020 réglages fictifs.
 
 **Loterie étalon.** Comme elle ne dépend d'aucun jeu ni d'aucun historique, les notes de deux jeux ont la même échelle, et un nouveau tirage ne déplace pas le repère. Avec moins de 4 tickets, plus d'un essai sur deux ne gagnerait rien et la médiane serait nulle.
 
@@ -192,7 +194,7 @@ Ses lots sont inventés, mais choisis pour qu'une grille simple de Loto reste pr
 
 ### 9. Tâches de fond
 
-Un superviseur unique, dans le processus de l'appli, distribue des unités de travail à des processus qu'il crée et surveille lui-même avec `multiprocessing` (démarrage `spawn`, identique sur les trois systèmes). Chacun d'eux surveille aussi l'appli et s'arrête dès qu'elle disparaît : essayé, un processus bloqué dans un calcul continuait sinon d'occuper un cœur après que l'appli a été tuée.
+Un superviseur unique, dans le processus de l'appli, distribue des unités de travail à des processus qu'il crée et surveille lui-même avec `multiprocessing` (démarrage `spawn`, identique sur les trois systèmes). L'appli verrouille un fichier de son dossier de données et y écrit son adresse : une seconde commande y trouve l'interface ouverte, et le système libère ce verrou si l'appli plante. Le port est choisi parmi ceux qui sont libres. Chaque processus de calcul surveille aussi l'appli et s'arrête dès qu'elle disparaît : essayé, un processus bloqué dans un calcul continuait sinon d'occuper un cœur après que l'appli a été tuée.
 
 **Grains.** Le grain est le plus petit travail indivisible, avec sa propre graine. Il ne dépend jamais de la vitesse de la machine, sinon les résultats en dépendraient :
 
@@ -232,7 +234,7 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 **Enregistrement.** Chaque unité est écrite dans SQLite avec la liste exacte de ses grains, dans la même transaction que son résultat. Un processus transmet chaque grain dès qu'il est fini : s'il est tué, le superviseur enregistre les grains déjà reçus, comme une unité plus courte. Une reprise calcule les grains absents de la base, et eux seuls.
 
 - **Pause et arrêt** : plus aucune unité n'est distribuée, et celles en cours s'arrêtent après leur grain. Un processus encore occupé après 3 secondes est tué et remplacé, pour tenir les 5 secondes de la spec. Seul son grain en cours est perdu, et les autres processus ne sont pas touchés.
-- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes fait tuer son processus. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise. Un appel bloqué touche un seul réglage pour une grille, tous ceux qui partagent la loi pour une loi.
+- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes, ou 5 minutes par centaine de grilles au-delà de 100, fait tuer son processus. Le temps de veille de l'ordinateur ne compte pas. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise. Un appel bloqué touche un seul réglage pour une grille, tous ceux qui partagent la loi pour une loi.
 - **Version changée** : un test dont un réglage a une autre version de calcul n'est pas repris, car ses résultats mélangeraient deux calculs.
 - **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise ou nombre N de tirages, numéro de l'historique refait s'il y en a un, passage et essai, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
 - **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant la section Paramètres, qui réglera aussi la mémoire (voir la feuille de route).
@@ -243,7 +245,7 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 
 Une base SQLite en mode WAL et un dossier de fichiers officiels, rangés par empreinte SHA-256. L'emplacement suit les usages du système (`platformdirs`) et peut être changé par la variable `DONTSTOP_DATA_DIR`.
 
-Tables : `history_versions`, `draws`, `tests`, `settings`, `work_units`, `results`, `timings`, `predictions`. Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde.
+Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `tests`, `settings`, `work_units`, `results`, `timings`, `predictions` et `preferences` (colonnes, objectif et poids choisis). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
 
 ### 11. Récupération des fichiers FDJ
 
@@ -258,7 +260,8 @@ La mise à jour lit la page officielle des historiques et y cherche les liens de
 L'estimation compte séparément :
 
 - les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 80 sans loi, 190 avec une loi, 240 si cette loi dépend de l'historique ;
-- les passages calculés par le moteur, au temps unitaire du moteur.
+- les passages calculés par le moteur, au temps unitaire du moteur ;
+- le démarrage des processus neufs du contrôle, un par tirage comparé, au temps mesuré sur la machine.
 
 Ces temps sont ceux des tests précédents sur la machine, sinon l'ordre de grandeur `cost_hint()` déclaré par le modèle et une valeur par défaut pour le moteur, présentés comme approximatifs. L'estimation s'affine dès les premières unités d'un test lancé.
 
@@ -298,7 +301,7 @@ Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoi
 - [Trois nouveaux tirages par semaine rendent les résultats « à actualiser » en permanence] → les résultats restent consultables, un tirage de plus sur 1 119 les change peu, et l'utilisateur choisit quand recalculer.
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
-- [Un très grand test occupe de la place sur le disque] → environ 7 Ko par résultat (mesuré), soit 100 Mo pour tous les réglages à 330 €. Il faut 50 mises de 10 à 500 €, donc plus de 3 jours de calcul sur 2 cœurs, pour atteindre 4 Go. Le plus grand test possible, 10 Go, durerait plus de 9 mois.
+- [Un très grand test occupe de la place sur le disque] → place annoncée avant le lancement, et test en pause si le disque est plein. Compter environ 7 Ko par résultat (mesuré), soit 100 Mo pour tous les réglages à 330 €. Il faut 50 mises de 10 à 500 €, donc plus de 3 jours de calcul sur 2 cœurs, pour atteindre 4 Go. Le plus grand test possible, 10 Go, durerait plus de 9 mois.
 - [Un modèle qui joue peu de grilles différentes dépend de gros gains trop rares pour être mesurés] → « marge non fiable » et pas de rang. Pour le retour, le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 85 680 grilles, soit 95,9 millions de couples.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs mesurés dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée avant le lancement, pause et reprise.
