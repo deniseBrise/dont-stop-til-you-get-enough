@@ -59,6 +59,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 
 | Élément | Rôle |
 |---------|------|
+| Identité, `version` | Nom du jeu et numéro de sa version. Celle d'un jeu dérivé comprend celle de son jeu parent, pour qu'une correction du parent périme aussi ses résultats. |
 | `parameters()` | Options, valeurs, valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
 | `settings(choices)` | Réglages que donnent des valeurs cochées. Par défaut, leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » et « Uniquement » avec 5 numéros et 1 numéro Chance. |
 | `is_allowed(setting)`, `is_valid(ticket, form)` | Ce que le règlement permet pour un réglage, et si une grille rendue par un modèle le respecte et a bien la forme demandée. Le moteur contrôle leur nombre. |
@@ -74,7 +75,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu. |
 | `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre. La graine est enregistrée avec la version de l'historique. |
-| `update_history(client, store)` | Historique réel seulement : cherche, lit et contrôle les tirages. |
+| `fetch_history(client)`, `read_history(file)` | Historique réel seulement : la première cherche et télécharge les fichiers, la seconde lit et contrôle un fichier, téléchargé ou importé. |
 | `next_draws(after, count)`, `rules_end` | Historique réel seulement : date et heure limite de prise de jeu des prochains tirages, à l'heure de Paris, et fin des dernières règles connues, s'il y en a une. Au-delà, `next_draws` ne donne plus de date. |
 
 **Contrat d'un modèle.** Il fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(form, parameters, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille pour ce jeu : combien de numéros choisir, et parmi lesquels. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Aucune des deux méthodes ne reçoit les options du jeu : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi, et un seul contrôle vaut pour les deux.
@@ -246,7 +247,7 @@ Tables : `history_versions`, `draws`, `tests`, `settings`, `work_units`, `result
 
 ### 11. Récupération des fichiers FDJ
 
-La mise à jour appartient au jeu : `Loto.update_history` connaît la page, le nom du fichier et ses colonnes. La FDJ publie un fichier distinct pour le Loto, le Super Loto et le Grand Loto : chaque jeu dérivé désigne le sien et réutilise ce code.
+La mise à jour appartient au jeu : `Loto.fetch_history` connaît la page et le nom du fichier, `Loto.read_history` ses colonnes. Un fichier importé passe seulement par la seconde. La FDJ publie un fichier distinct pour le Loto, le Super Loto et le Grand Loto : chaque jeu dérivé désigne le sien et réutilise ce code.
 
 Le moteur fournit au jeu un client réseau commun, qui gère les délais et les nouvelles tentatives. Ce client n'est créé que pour une action de l'utilisateur et n'est valable que pour elle : un jeu ne peut donc rien télécharger de lui-même. La proposition de mise à jour vient du calendrier du jeu, sans requête.
 

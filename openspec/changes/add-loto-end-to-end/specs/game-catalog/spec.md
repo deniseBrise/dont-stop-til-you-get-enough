@@ -20,11 +20,23 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** un message nomme le ou les fichiers et l'élément manquant, faux ou en double
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ et les cas où ils s'appliquent, les combinaisons et les grilles autorisées, les grilles que joue un réglage et son complément, le coût d'un tirage, le calcul des gains et de la chance de gros lot, la loi de ses tirages, sa source de données, ses indicateurs propres et ses mentions éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et sa mise à jour.
+Chaque jeu SHALL déclarer tous les éléments qui le concernent dans la table ci-dessous. Le système MUST NOT avoir besoin de code propre à un jeu hors de son fichier.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
-- **THEN** chaque élément obligatoire est présent
+- **THEN** ces éléments sont présents :
+
+| Élément | Jeux concernés |
+|---------|----------------|
+| Identité et numéro de version | tous |
+| Options et paramètres, leurs valeurs cochées au départ et les cas où ils s'appliquent | tous |
+| Combinaisons et grilles autorisées, grilles que joue un réglage et son complément | tous |
+| Coût d'un tirage, calcul des gains et de la chance de gros lot, loi des tirages | tous |
+| Source des données | tous |
+| Première date retenue, calendrier, recherche et lecture de l'historique | ceux à historique réel |
+| Création des tirages | ceux à données générées |
+| Indicateurs propres et mentions à afficher | ceux qui en ont |
+
 - **AND** le coût, le gain et la chance de gros lot sont calculables pour chaque combinaison autorisée
 
 #### Scenario: Mentions d'un jeu

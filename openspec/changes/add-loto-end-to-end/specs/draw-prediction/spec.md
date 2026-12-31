@@ -45,7 +45,7 @@ L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après 
 - **THEN** l'écran montre les grilles du premier, et donne accès aux autres par leur date
 
 ### Requirement: Tout réglage testé est utilisable
-Le système SHALL permettre de prédire avec n'importe quel réglage testé d'un jeu à historique réel, si la version installée du modèle l'accepte encore, même battu, incertain ou mal classé.
+Le système SHALL permettre de prédire avec n'importe quel réglage testé d'un jeu à historique réel, si les versions installées du jeu et du modèle l'acceptent encore, même battu, incertain ou mal classé.
 
 #### Scenario: Réglage battu
 - **WHEN** l'utilisateur choisit un réglage battu
@@ -54,7 +54,7 @@ Le système SHALL permettre de prédire avec n'importe quel réglage testé d'un
 #### Scenario: Ancienne version du modèle
 - **WHEN** l'utilisateur choisit un résultat obtenu avec une ancienne version du modèle
 - **THEN** les grilles sont produites avec la version installée, et l'appli le précise
-- **AND** si le modèle n'est plus proposé, ou que cette version n'accepte plus ce réglage, l'appli l'explique et ne produit aucune grille
+- **AND** si le jeu ou le modèle n'est plus proposé, ou n'accepte plus ce réglage, l'appli l'explique et ne produit aucune grille
 
 ### Requirement: Présentation honnête
 L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable. Ces trois chiffres SHALL porter sur le réglage entier : complément, Numéro7 et codes compris.
