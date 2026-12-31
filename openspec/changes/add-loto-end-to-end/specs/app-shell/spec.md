@@ -66,7 +66,7 @@ En cas d'erreur, l'interface SHALL dire en français ce qui s'est passé et quoi
 - **AND** l'appli reste utilisable
 
 ### Requirement: Données locales
-Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont l'emplacement est affiché. Il MUST NOT envoyer de données d'usage.
+Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont la taille et l'emplacement sont affichés discrètement en bas de chaque page. Il MUST NOT envoyer de données d'usage.
 
 #### Scenario: Échanges réseau
 - **WHEN** l'appli est utilisée, mises à jour comprises

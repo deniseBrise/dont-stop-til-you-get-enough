@@ -61,7 +61,7 @@
 
 ## 8. Interface : socle et écran Tester
 
-- [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, « Quitter », la navigation, les messages d'erreur, les écrans vides et le lien Joueurs Info Service ; vérifier les scénarios de `app-shell` correspondants, dont l'ouverture en moins de 10 secondes, le nombre de cœurs utilisés et le refus d'une requête avec un en-tête `Host`, `Origin` ou `Sec-Fetch-Site` étranger et de l'affichage dans un cadre, et l'absence d'effet de toute requête GET
+- [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, « Quitter », la navigation, les messages d'erreur, les écrans vides, et le pied de page avec la taille des données et le lien Joueurs Info Service ; vérifier les scénarios de `app-shell` correspondants, dont l'ouverture en moins de 10 secondes, le nombre de cœurs utilisés et le refus d'une requête avec un en-tête `Host`, `Origin` ou `Sec-Fetch-Site` étranger et de l'affichage dans un cadre, et l'absence d'effet de toute requête GET
 - [ ] 8.2 Créer la feuille de style de la maquette, dont le lien et les valeurs principales sont dans le design ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer la proposition de téléchargement ou de mise à jour et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part au démarrage ni au changement de jeu
 - [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, fourchette de mises, résumé et durée ; vérifier dans un navigateur les scénarios de `test-setup`, un résumé à jour en moins d'une seconde avec tout coché et 50 mises, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
@@ -70,7 +70,7 @@
 
 ## 9. Interface : écrans Comparer et Prédire
 
-- [ ] 9.1 Créer l'écran Comparer avec tableau, marges, objectifs, poids, filtre et détail ; vérifier dans un navigateur les scénarios de `settings-comparison`
+- [ ] 9.1 Créer l'écran Comparer avec tableau, marges, objectifs, poids, filtre et détail ; vérifier dans un navigateur les scénarios de `settings-comparison`, et l'affichage des mentions déclarées par le jeu, dont les codes estimés et les promotions passées du 2nd tirage
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles, le réglage présent dans deux tests et deux versions d'un même modèle
 - [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; l'ouverture et un changement de poids doivent prendre moins d'une seconde, les mentions « battu » moins de 3 et le tri moins de 2
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur les scénarios de `results-explorer` correspondants, et l'affichage de la fin du tableau dans les mêmes délais que le tri

@@ -121,7 +121,7 @@ Le système SHALL accepter jusqu'à 5 indicateurs déclarés par un jeu, positif
 #### Scenario: Jeu avec un indicateur propre
 - **WHEN** un jeu de test déclare un sixième indicateur
 - **THEN** il apparaît dans la comparaison de ses réglages avec sa marge
-- **AND** il reçoit par défaut 10 % de la note, les autres poids étant réduits en proportion, sans descendre sous 5 %
+- **AND** il reçoit par défaut 10 % de la note, les autres poids s'ajustant comme quand l'utilisateur en change un
 
 #### Scenario: Référence absente ou nulle
 - **WHEN** un jeu de test déclare un indicateur propre sans valeur de référence, ou avec une référence nulle
