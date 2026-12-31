@@ -8,7 +8,7 @@ le précédent aura appris.
 | Jalon | Contenu | État |
 |-------|---------|------|
 | 1. Cadrage | Cadrage, feuille de route, spec détaillée du jalon 2 | Terminé |
-| 2. Loto de bout en bout | Un jeu et un modèle, des données à la prédiction | Spécifié |
+| 2. Loto de bout en bout | Un jeu et deux modèles, des données à la prédiction | Spécifié |
 | 3. Plusieurs jeux | Euromillions, Super Loto, Grand Loto, comparaison entre jeux | À spécifier |
 | 4. Accueil et installation | Accueil, visite de départ, installation simple, guide | À spécifier |
 
@@ -20,6 +20,7 @@ Changement `add-loto-end-to-end`. À la fin, on peut :
 
 - récupérer l'historique officiel du Loto, ou l'importer à la main ;
 - cocher des options et lancer un test, le mettre en pause, l'arrêter, le reprendre ;
+- tester ses propres numéros avec le modèle à grille fixe ;
 - comparer les réglages avec les cinq indicateurs, leurs marges et la note ;
 - consulter toutes les données dans un tableau triable et filtrable ;
 - voir les réglages peu testés et calculer ceux qui manquent ;
@@ -60,7 +61,7 @@ obtient un premier résultat avec le seul guide.
 
 Sans ordre arrêté :
 
-- modèles à valeurs fixes et par fréquences ;
+- modèle par fréquences des numéros ;
 - données propres à un modèle, demandées par le propriétaire du projet : rangées par
   passage et par tirage, pour qu'un modèle n'y lise jamais un tirage futur ;
 - choix du passage qui fait les prédictions, demandé par le propriétaire du projet.

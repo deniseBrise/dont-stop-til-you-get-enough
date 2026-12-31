@@ -2,7 +2,7 @@
 
 ## Why
 
-Le projet n'a plus de code : l'ancienne appli Vue générait des grilles sans dire si un réglage valait mieux qu'un autre, et les prototypes Python s'appuyaient sur des gains et des données supposés. Ce changement construit une première version utilisable sur un seul jeu, le Loto, et un seul modèle, avec un calcul dont on peut prouver la justesse avant d'ajouter d'autres jeux.
+Le projet n'a plus de code : l'ancienne appli Vue générait des grilles sans dire si un réglage valait mieux qu'un autre, et les prototypes Python s'appuyaient sur des gains et des données supposés. Ce changement construit une première version utilisable sur un seul jeu, le Loto, et deux modèles simples, avec un calcul dont on peut prouver la justesse avant d'ajouter d'autres jeux.
 
 Le but, les principes et le vocabulaire sont fixés dans `docs/cadrage.md`.
 
@@ -11,7 +11,7 @@ Le but, les principes et le vocabulaire sont fixés dans `docs/cadrage.md`.
 - Un catalogue de jeux et de modèles : déposer un fichier suffit pour en ajouter un.
 - Le Loto complet : 2nd tirage, Numéro7, grilles multiples complétées ou non par des grilles simples, codes Loto, prix et gains officiels.
 - L'historique officiel de la FDJ, téléchargé à la demande de l'utilisateur ou importé à la main.
-- Un modèle aléatoire, dont le résultat théorique se calcule exactement.
+- Deux modèles : l'aléatoire, dont le résultat théorique se calcule exactement, et la grille fixe, qui joue toujours les numéros saisis par l'utilisateur.
 - Un moteur qui teste tous les réglages de la même façon, sur tout l'historique, à mise égale.
 - Cinq indicateurs avec leur marge d'erreur, une note sur 100 par rapport à une loterie étalon, la même pour tous les jeux, et quatre objectifs.
 - Des calculs en arrière-plan : progression, pause, arrêt et reprise après une fermeture ou un plantage.
@@ -28,7 +28,7 @@ Hors de ce changement : Euromillions, Super Loto, Grand Loto et la comparaison e
 - `game-catalog`: découverte des jeux et contrat que chaque jeu respecte.
 - `loto-game`: règles, options, prix et gains du Loto.
 - `draw-history`: récupération, contrôle, mise à jour et conservation des tirages.
-- `prediction-models`: découverte des modèles, contrat commun et modèle aléatoire.
+- `prediction-models`: découverte des modèles, contrat commun, modèle aléatoire et grille fixe.
 - `settings-evaluation`: façon dont les réglages sont joués sur l'historique, à égalité.
 - `performance-indicators`: définition des indicateurs et de leur marge d'erreur.
 - `settings-ranking`: note sur 100, objectifs, rangs et réglages battus.

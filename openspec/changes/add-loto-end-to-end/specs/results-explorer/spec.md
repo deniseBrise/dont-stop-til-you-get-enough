@@ -47,7 +47,7 @@ Le tableau SHALL rester utilisable avec 1 500 000 résultats, l'ordre de grandeu
 - **AND** l'écran indique que le tri est en cours
 
 ### Requirement: Couverture des tests
-Pour un jeu, la version installée d'un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
+Pour un jeu, la version installée d'un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées. Pour une grille à saisir, seules les grilles déjà saisies comptent.
 
 #### Scenario: Valeur peu testée
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5

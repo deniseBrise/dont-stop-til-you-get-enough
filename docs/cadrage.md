@@ -116,14 +116,16 @@ Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent
 partagent les mêmes numéros, mais ont leur prix, leur calendrier, leur historique
 et leurs règles de gros lot, et n'ont pas de 2nd tirage.
 
-### Modèle du MVP
+### Modèles du MVP
 
-Le modèle **aléatoire**. Son résultat théorique se calcule exactement, ce qui
-permet de prouver que le moteur est juste.
+- Le modèle **aléatoire**. Son résultat théorique se calcule exactement, ce qui
+  permet de prouver que le moteur est juste.
+- Le modèle à **grille fixe**, qui joue toujours les numéros saisis par
+  l'utilisateur.
 
 ### Hors MVP
 
-- Autres modèles : valeurs fixes, fréquences des numéros, etc.
+- Autres modèles : fréquences des numéros, etc.
 - Choix du passage qui fait les prédictions.
 - Données propres à un modèle, gardées d'un tirage au suivant.
 - Jeux à données générées, comme le video poker. Le contrat d'un jeu les prévoit

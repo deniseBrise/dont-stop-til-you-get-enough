@@ -29,6 +29,22 @@ L'écran SHALL présenter dans deux groupes distincts ce que le joueur choisit s
 - **THEN** ce paramètre se trouve sous le modèle aléatoire
 - **AND** l'écran précise que ce n'est pas une option de la FDJ
 
+### Requirement: Grille à saisir
+Quand un modèle attend une grille de l'utilisateur, comme la grille fixe, l'écran SHALL présenter les numéros du jeu à cocher, comme sur un bulletin. Chaque grille validée SHALL devenir une valeur cochable, gardée pour les tests suivants. L'utilisateur peut la retirer de la liste, sans effacer ses résultats.
+
+#### Scenario: Deux grilles saisies
+- **WHEN** l'utilisateur choisit la grille fixe, saisit deux grilles simples et garde une seule valeur cochée sur les autres lignes
+- **THEN** l'appli annonce 2 réglages à tester
+- **AND** ces deux grilles lui sont encore proposées à la prochaine ouverture
+
+#### Scenario: Grille incomplète ou interdite
+- **WHEN** il coche 4 numéros, ou 9 numéros et 2 numéros Chance
+- **THEN** la grille ne peut pas être validée, et l'appli dit ce qu'il faut corriger
+
+#### Scenario: Changement de modèle
+- **WHEN** l'utilisateur passe du modèle aléatoire à la grille fixe
+- **THEN** seuls les paramètres du modèle changent, et les options du jeu cochées le restent
+
 ### Requirement: Paramètres du Loto
 Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numéro7, les grilles multiples, les numéros cochés par grille multiple, ses numéros Chance et les grilles par tirage.
 
@@ -38,7 +54,7 @@ Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numér
 
 #### Scenario: Valeurs cochées au départ
 - **WHEN** l'utilisateur ouvre cet écran sans avoir rien modifié
-- **THEN** sont cochés : sans et avec 2nd tirage, « aucun jeu » et « 1 € avec +ou–1 » pour Numéro7, « non » pour les grilles multiples, 1 et 10 grilles, et tous les numéros pour le modèle
+- **THEN** sont cochés : sans et avec 2nd tirage, « aucun jeu » et « 1 € avec +ou–1 » pour Numéro7, « non » pour les grilles multiples, 1 et 10 grilles, et le modèle aléatoire avec tous les numéros
 - **AND** la mise va de 110 à 330 € par pas de 110 €, avec 100 passages : 8 réglages et 24 résultats à calculer
 - **AND** si l'utilisateur ajoute « oui » ou « uniquement », il trouve 7 numéros et 1 numéro Chance déjà cochés
 

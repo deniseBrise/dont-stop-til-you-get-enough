@@ -95,7 +95,7 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 Le système SHALL afficher « marge non fiable » à la place de la marge du retour et du gros gain d'un réglage dont les numéros peuvent rapporter au moins 1 000 €, quand on attend moins de 5 de ces gains parmi ses couples différents d'une grille et d'un tirage. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les passages qui sont trop peu nombreux.
 
 #### Scenario: Grille toujours identique
-- **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi, et même si elle doit un bon résultat à un seul gros gain de l'historique
+- **WHEN** un modèle joue toujours la même grille simple, comme la grille fixe, qu'il déclare ou non sa loi, et même si elle doit un bon résultat à un seul gros gain de l'historique
 - **THEN** l'appli indique que les gros gains sont trop rares pour mesurer ces deux indicateurs
 - **AND** « finir gagnant », la part récupérée et le gros lot gardent leur marge
 

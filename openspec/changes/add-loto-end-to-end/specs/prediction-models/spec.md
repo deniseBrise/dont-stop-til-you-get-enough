@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Définit ce qu'est un modèle de prédiction, ce qu'il a le droit de voir et comment on en ajoute un, en commençant par le modèle aléatoire.
+Définit ce qu'est un modèle de prédiction, ce qu'il a le droit de voir et comment on en ajoute un, en commençant par le modèle aléatoire et la grille fixe.
 
 ## ADDED Requirements
 
@@ -74,7 +74,7 @@ Le système SHALL identifier chaque version d'un modèle par son numéro et par 
 - **AND** la nouvelle version n'est proposée qu'au redémarrage suivant
 
 ### Requirement: Contrôle du modèle
-Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si ses grilles contredisent nettement la loi qu'il déclare. Seul le modèle aléatoire d'origine en est dispensé, car les tests du projet le contrôlent.
+Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si ses grilles contredisent nettement la loi qu'il déclare. Seuls les modèles fournis avec l'appli, non modifiés, en sont dispensés, car les tests du projet les contrôlent.
 
 #### Scenario: Modèles contrôlés
 - **WHEN** le premier test d'un modèle est lancé
@@ -109,3 +109,19 @@ Le système SHALL fournir un modèle qui choisit chaque grille au hasard, de fa�
 #### Scenario: Jeu avec peu de numéros
 - **WHEN** un jeu n'a que 20 numéros
 - **THEN** seule la valeur « tous » est proposée, car les autres plages seraient vides ou identiques
+
+### Requirement: Modèle à grille fixe
+Le système SHALL fournir un modèle qui joue à chaque tirage la grille saisie par l'utilisateur, simple ou multiple, et aucune autre. S'il faut plusieurs grilles par tirage, il joue plusieurs fois la même. Une grille saisie SHALL être testée seulement avec les réglages qui ne jouent que des grilles de sa forme, complément compris.
+
+#### Scenario: Grille simple
+- **WHEN** l'utilisateur teste les numéros 3, 7, 12, 25 et 41 avec le numéro Chance 4, à 330 €, avec 1 puis 10 grilles par tirage
+- **THEN** cette grille est jouée 1 fois à chacun des 150 tirages d'un essai, puis 10 fois à chacun de ses 15 tirages
+
+#### Scenario: Grille multiple
+- **WHEN** l'utilisateur saisit 7 numéros et 1 numéro Chance, et que toutes les cases sont cochées
+- **THEN** cette grille n'est testée qu'avec « uniquement », 7 numéros et 1 numéro Chance
+- **AND** l'appli explique qu'avec « oui », le complément demanderait une grille simple que l'utilisateur n'a pas saisie
+
+#### Scenario: Grille simple non classée
+- **WHEN** le test d'une grille simple est terminé
+- **THEN** ses indicateurs sont affichés, sans rang : un seul gros gain de l'historique peut changer son retour, qui a donc la mention « marge non fiable »
