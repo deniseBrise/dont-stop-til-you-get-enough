@@ -70,6 +70,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `win_probability(setting, ticket_law, draw, amount)` | Probabilité qu'une grille rapporte au moins un montant, une grille multiple comptant pour la somme de ses combinaisons. |
 | `jackpot_probability(setting, tickets, draw)` | Probabilité, avant de connaître les numéros sortis, qu'une combinaison simple de ces grilles rapporte au moins 1 000 000 €, 2nd tirage compris. `tickets` est une liste de grilles, ou des lois avec le nombre de grilles de chacune, car un complément s'ajoute aux grilles multiples ; une combinaison jouée deux fois ne compte qu'une fois. |
 | `side_law(setting, draw)` | Probabilité et montant des gains qui ne dépendent pas des grilles, comme Numéro7 et les codes. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
+| `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, et façons de jouer non proposées. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu. |
 | `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre. La graine est enregistrée avec la version de l'historique. |

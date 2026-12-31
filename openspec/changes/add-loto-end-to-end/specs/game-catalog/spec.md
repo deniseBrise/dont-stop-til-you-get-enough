@@ -20,12 +20,16 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** un message nomme le ou les fichiers et l'élément manquant, faux ou en double
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ et les cas où ils s'appliquent, les combinaisons et les grilles autorisées, les grilles que joue un réglage et son complément, le coût d'un tirage, le calcul des gains et de la chance de gros lot, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et sa mise à jour.
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ et les cas où ils s'appliquent, les combinaisons et les grilles autorisées, les grilles que joue un réglage et son complément, le coût d'un tirage, le calcul des gains et de la chance de gros lot, la loi de ses tirages, sa source de données, ses indicateurs propres et ses mentions éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et sa mise à jour.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
 - **THEN** chaque élément obligatoire est présent
 - **AND** le coût, le gain et la chance de gros lot sont calculables pour chaque combinaison autorisée
+
+#### Scenario: Mentions d'un jeu
+- **WHEN** un jeu de test déclare un gain estimé et une façon de jouer qu'il ne propose pas, avec leur explication
+- **THEN** l'appli affiche ces mentions sans code propre à ce jeu hors de son fichier
 
 #### Scenario: Paramètre qui dépend d'une option
 - **WHEN** un jeu de test déclare un paramètre à 3 valeurs qui ne s'applique qu'avec la valeur « oui » d'une option, et que toutes les cases sont cochées
@@ -61,7 +65,7 @@ Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une g
 
 #### Scenario: Jeu à données générées
 - **WHEN** un jeu déclare des données générées
-- **THEN** ses tirages sont créés au lancement de son premier test
+- **THEN** ses tirages sont créés quand l'utilisateur choisit ce jeu pour la première fois
 - **AND** ses résultats sont calculés comme ceux des autres jeux, avec la mention « données générées »
 - **AND** l'appli ne propose aucune mise à jour de son historique
 
