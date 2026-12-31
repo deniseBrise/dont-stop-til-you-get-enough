@@ -152,7 +152,7 @@ Le système SHALL afficher « incertain » à la place du rang quand plus de 40 
 - **THEN** son rang est « incertain » et sa note reste affichée avec sa marge
 
 ### Requirement: Réglage battu
-Le système SHALL signaler comme « battu » un réglage classé, même « incertain », dont tous les indicateurs de la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage classé, à mise égale : la mise demandée est la même, et les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande. Le gros lot ne compte que si son poids dépasse 5 % ; il suffit alors que cet autre réglage n'y soit pas moins bon au-delà de cette marge.
+Le système SHALL signaler comme « battu » un réglage classé, même « incertain », quand un même autre réglage classé, à mise égale, est meilleur au-delà de leur marge combinée sur tous les indicateurs de la note, gros lot à part. La mise est égale si la mise demandée est la même et que les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande. Si le gros lot a reçu plus que le poids minimal, cet autre réglage SHALL aussi ne pas y être moins bon au-delà de cette marge.
 
 #### Scenario: Mise égale ou non
 - **WHEN** un autre réglage remplit les conditions sur les indicateurs
@@ -163,6 +163,7 @@ Le système SHALL signaler comme « battu » un réglage classé, même « incer
 - **WHEN** une grille simple sans option est nettement moins bonne que la même avec 2nd tirage et Numéro7 sur les quatre indicateurs mesurés, à 330 €, mais garde la meilleure chance de gros lot
 - **THEN** elle est « battue » avec les objectifs où le gros lot pèse 5 %, le minimum
 - **AND** elle ne l'est pas avec l'objectif « Viser le gros lot »
+- **AND** baisser le poids d'un autre indicateur, ce qui augmente un peu la part du gros lot, ne change pas ces mentions
 
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu

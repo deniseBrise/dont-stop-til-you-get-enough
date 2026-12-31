@@ -45,7 +45,7 @@ L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après 
 - **THEN** l'écran montre les grilles du premier, et donne accès aux autres par leur date
 
 ### Requirement: Tout réglage testé est utilisable
-Le système SHALL permettre de prédire avec n'importe quel réglage testé dont le modèle est encore installé, même battu, incertain ou mal classé.
+Le système SHALL permettre de prédire avec n'importe quel réglage testé que la version installée du modèle accepte encore, même battu, incertain ou mal classé.
 
 #### Scenario: Réglage battu
 - **WHEN** l'utilisateur choisit un réglage battu
@@ -54,6 +54,7 @@ Le système SHALL permettre de prédire avec n'importe quel réglage testé dont
 #### Scenario: Ancienne version du modèle
 - **WHEN** l'utilisateur choisit un résultat obtenu avec une ancienne version du modèle
 - **THEN** les grilles sont produites avec la version installée, et l'appli le précise
+- **AND** si cette version n'accepte plus ce réglage, l'appli l'explique et ne produit aucune grille
 
 ### Requirement: Présentation honnête
 L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable. Ces trois chiffres SHALL porter sur le réglage entier : complément, Numéro7 et codes compris.
@@ -71,7 +72,7 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 #### Scenario: Calcul long
 - **WHEN** le calcul de cette chance est estimé à plus de 10 secondes
 - **THEN** il n'est pas lancé, et l'appli propose de le lancer en indiquant sa durée
-- **AND** en attendant, si la loi des grilles n'est pas connue, le retour moyen est celui du résultat testé, avec la mention « estimation »
+- **AND** en attendant, si la loi des grilles n'est pas connue, le retour moyen est celui du résultat testé, avec la mention « estimation », ou n'est pas affiché si ce résultat vient d'une autre version du modèle
 
 #### Scenario: Version du modèle pas encore contrôlée
 - **WHEN** la version installée du modèle n'a pas encore été contrôlée pour ces grilles

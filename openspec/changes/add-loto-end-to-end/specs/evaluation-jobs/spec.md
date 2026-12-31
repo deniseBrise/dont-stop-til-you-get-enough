@@ -83,10 +83,11 @@ Si un modèle échoue, le système SHALL marquer « en échec » les seuls régl
 
 | Problème | Réglages « en échec » |
 |----------|-----------------------|
-| Le modèle provoque une erreur ou produit une grille invalide | celui qui était calculé |
-| Le modèle met plus de 5 minutes à répondre pour un seul tirage | tous ceux qui dépendent de cette réponse, aussitôt, avec la mention « modèle trop lent ou bloqué » |
+| Le modèle provoque une erreur ou rend une réponse invalide | tous ceux qui dépendent de cette réponse |
+| Le modèle met plus de 5 minutes à répondre pour un seul tirage | les mêmes, aussitôt, avec la mention « modèle trop lent ou bloqué » |
 | Le modèle fait planter son processus | tous ceux qui dépendent de ce calcul ; les autres cœurs continuent |
 | Le même modèle s'est bloqué 3 fois dans le test | tous ses réglages restants, sans être essayés, ce que l'appli indique |
+| La version installée du modèle n'accepte plus un réglage, dans un test rejoué ou resté en attente | celui-là, sans être essayé |
 
 #### Scenario: Étape commune à plusieurs réglages
 - **WHEN** le modèle se bloque sur une étape commune à 180 réglages

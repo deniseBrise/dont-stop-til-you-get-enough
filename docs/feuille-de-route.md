@@ -71,8 +71,9 @@ Sans ordre arrêté :
 
 1. La spec est relue et acceptée avant d'écrire du code.
 2. Le code est écrit avec ses tests.
-3. Le changement est vérifié puis, avec l'accord du propriétaire du projet, archivé
-   dans OpenSpec, ce qui met à jour `openspec/specs/`.
-4. La branche est relue avec la skill `until-review` jusqu'à ce qu'il n'y ait plus
+3. La branche est relue avec la skill `until-review` jusqu'à ce qu'il n'y ait plus
    rien à corriger.
+4. Le changement est vérifié puis, avec l'accord du propriétaire du projet, archivé
+   dans OpenSpec, ce qui met à jour `openspec/specs/`. Une dernière passe relit cet
+   archivage.
 5. La branche est fusionnée dans `master` avec un commit de fusion.

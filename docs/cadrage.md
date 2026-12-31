@@ -64,7 +64,7 @@ Deux garde-fous complètent ces principes :
 | Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
 | Repère | Une loterie étalon : un ticket fictif aux règles figées, le même pour tous les jeux. |
 | À actualiser | Se dit d'un résultat calculé avant l'ajout, la correction ou le retrait de tirages, ou avant une correction du moteur de calcul ou du jeu. |
-| Gros lot | Un gain d'au moins 1 000 000 € avec une seule combinaison simple ou un seul code. Au Loto, c'est le premier rang. |
+| Gros lot | Un gain d'au moins 1 000 000 € avec une seule combinaison simple ou un seul code. Au Loto, c'est presque toujours le premier rang du tirage principal. |
 
 ## 5. Indicateurs et note
 
@@ -80,7 +80,7 @@ Cinq indicateurs sont communs à tous les jeux :
 
 Les quatre premiers se mesurent sur l'historique. Le gros lot est trop rare pour
 être mesuré : sa chance se calcule d'après les règles du jeu. Elle dépend du nombre
-de combinaisons différentes jouées, jamais des numéros choisis.
+de combinaisons différentes et de codes joués, jamais des numéros choisis.
 
 **Note.** Chaque indicateur donne une note partielle
 `100 × valeur / (valeur + repère)`. La note est la moyenne pondérée des notes

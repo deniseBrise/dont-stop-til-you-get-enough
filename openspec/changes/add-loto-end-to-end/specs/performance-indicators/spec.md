@@ -34,7 +34,7 @@ Le système SHALL calculer la part des essais où au moins une grille, un jeu Nu
 | Deux grilles rapportent chacune 600 €, au même tirage ou non | non |
 
 ### Requirement: Gros lot
-Le système SHALL calculer la chance qu'un essai touche au moins 1 000 000 € avec une seule combinaison simple ou un seul code. Elle SHALL venir des règles du jeu et des montants publiés, comme si aucun numéro n'était encore sorti, et ne dépendre des grilles que par le nombre de combinaisons différentes jouées à chaque tirage. L'appli l'affiche sous la forme « 1 chance sur N » et précise qu'elle est calculée, et non mesurée.
+Le système SHALL calculer la chance qu'un essai touche au moins 1 000 000 € avec une seule combinaison simple ou un seul code. Elle SHALL venir des règles du jeu et des montants publiés, comme si aucun numéro n'était encore sorti, et ne dépendre des grilles que par leur nombre de combinaisons différentes et de codes à chaque tirage. L'appli l'affiche sous la forme « 1 chance sur N » et précise qu'elle est calculée, et non mesurée.
 
 #### Scenario: Mêmes chances pour tous les numéros
 - **WHEN** deux réglages à 330 € jouent une grille simple par tirage, l'un sur tous les numéros et l'autre sur les numéros 32 à 49
@@ -42,7 +42,7 @@ Le système SHALL calculer la chance qu'un essai touche au moins 1 000 000 € a
 
 #### Scenario: Prix d'une option
 - **WHEN** le 2nd tirage est ajouté à ce réglage, à la même mise
-- **THEN** l'essai compte 110 grilles au lieu de 150, et sa chance de gros lot tombe à 1 sur 174 000 environ
+- **THEN** l'essai compte 110 grilles au lieu de 150, et sa chance de gros lot tombe à 1 sur 172 000 environ
 
 #### Scenario: Combinaisons comptées
 - **WHEN** un réglage joue au même tirage 10 fois la même grille simple, ou une grille de 7 numéros et 1 numéro Chance
