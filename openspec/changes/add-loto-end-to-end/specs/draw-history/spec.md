@@ -61,7 +61,7 @@ Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide, 
 Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier, sans jamais retirer un tirage connu sans l'accord de l'utilisateur, et signaler tout tirage connu qui diffère.
 
 #### Scenario: Tirage nouveau, différent ou disparu
-- **WHEN** un fichier conforme est téléchargé ou importé
+- **WHEN** un fichier conforme est importé, ou téléchargé, ceux d'un même téléchargement étant d'abord réunis
 - **THEN** ses tirages encore inconnus sont ajoutés, et les autres traités selon cette table :
 
 | Le fichier s'arrête | Tirage connu qui diffère |

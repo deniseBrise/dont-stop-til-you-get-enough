@@ -73,7 +73,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 - **WHEN** la version de calcul a changé depuis le début d'un test en pause ou arrêté
 - **THEN** l'appli ne le reprend pas, en donne la raison et le marque « arrêté », pour qu'il ne retienne pas les suivants
 - **AND** ses résultats déjà calculés restent consultables, et elle propose un nouveau test avec les mêmes réglages, mises et passages
-- **AND** un test encore en attente, qui n'a rien calculé, démarre avec la version actuelle
+- **AND** un test encore en attente, qui n'a rien calculé, démarre avec la version actuelle, et l'appli prévient avant s'il rejoue un test enregistré
 
 ### Requirement: Échec isolé
 Si un modèle échoue, le système SHALL marquer « en échec » les seuls réglages qui en dépendent, avec la cause en une phrase, et poursuivre les autres. Il MUST NOT les relancer de lui-même.
@@ -103,4 +103,5 @@ Le système SHALL utiliser par défaut tous les cœurs sauf un, au minimum un, e
 
 #### Scenario: Résultat indépendant du nombre de cœurs
 - **WHEN** le même test est exécuté avec 1 puis 2 cœurs
-- **THEN** les résultats sont identiques
+- **THEN** les résultats calculés sont identiques
+- **AND** seuls les réglages abandonnés sans être essayés, après 3 blocages d'un modèle, peuvent différer

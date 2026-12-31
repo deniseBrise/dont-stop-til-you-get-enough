@@ -32,7 +32,8 @@ résultat.
 ## Jalon 3 : plusieurs jeux
 
 - Ajouter Euromillions, puis Super Loto et Grand Loto, qui dérivent du Loto et
-  réutilisent son code de mise à jour.
+  réutilisent son code de mise à jour. Refuser alors l'import du fichier d'un autre
+  jeu : celui du Loto contient toutes les colonnes utiles aux deux autres.
 - Ajouter au moteur le calcul sans le premier rang de gain, repère compris : le
   jalon 2 n'enregistre que des résultats qui le comprennent.
 - Écran « Les jeux entre eux » : indicateurs communs, mise égale, sans le premier
