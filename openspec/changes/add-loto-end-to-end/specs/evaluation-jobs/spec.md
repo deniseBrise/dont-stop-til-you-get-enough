@@ -29,7 +29,7 @@ Le système SHALL calculer d'abord tous les réglages d'un test, puis leurs marg
 - **AND** les 8 résultats sont consultables et les 5 premiers classés
 
 ### Requirement: File d'attente
-Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre. Un test en pause garde sa place et retient les suivants. Un test arrêté quitte la file, et la rejoint à la fin s'il est repris. Au redémarrage de l'appli, la file attend que l'utilisateur la relance, et un nouveau test la rejoint à la fin. Une prédiction MUST NOT attendre les tests ; seul le calcul long de sa chance de finir gagnant se met en file et se suit comme un test.
+Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre. Un test en pause garde sa place et retient les suivants. Un test arrêté quitte la file, et la rejoint à la fin s'il est repris. Une prédiction MUST NOT attendre les tests ; seul le calcul long de sa chance de finir gagnant se met en file et se suit comme un test.
 
 #### Scenario: Deuxième test
 - **WHEN** l'utilisateur lance un test pendant qu'un autre tourne
@@ -39,6 +39,11 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 - **WHEN** l'utilisateur met en pause un test et que d'autres sont en attente
 - **THEN** ils restent « en attente », et l'appli en donne la raison
 - **AND** elle propose d'arrêter le test en pause, ce qui démarre le suivant
+
+#### Scenario: Redémarrage avec des tests non terminés
+- **WHEN** l'appli redémarre alors que la file n'était pas vide
+- **THEN** aucun de ses tests ne démarre avant que l'utilisateur relance la file, ce que l'appli propose, même s'il en arrête un ou en ajoute un nouveau, qui prend la dernière place
+- **AND** si la file était vide, un nouveau test démarre dès qu'il est lancé
 
 #### Scenario: Prédiction demandée pendant un test
 - **WHEN** l'utilisateur demande une prédiction alors qu'un long test est en cours ou en pause
@@ -60,7 +65,6 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 #### Scenario: Fermeture brutale
 - **WHEN** l'appli est tuée pendant un test, alors que d'autres sont en attente, puis relancée
 - **THEN** la file garde son ordre et l'appli propose de reprendre le test, sans le lancer d'office
-- **AND** si ce test ne peut plus être repris, les suivants attendent aussi : l'appli l'indique et propose de relancer la file
 - **AND** aucun calcul n'a continué après la fin de l'appli
 - **AND** le résultat final est identique à celui d'un test non interrompu, même s'il avait été mis en pause au milieu d'un réglage
 
@@ -70,12 +74,12 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 
 | Pas encore terminé | Historique mis à jour | Version de calcul changée |
 |--------------------|-----------------------|---------------------------|
-| Test commencé, en pause ou arrêté | il garde le sien | il ne peut plus être repris et devient « arrêté », pour ne pas retenir les suivants ; ses résultats restent consultables, et l'appli propose un nouveau test avec les mêmes réglages, mises et passages |
+| Test qui a joué au moins un essai | il garde le sien | il ne peut plus être repris et devient « arrêté », pour ne pas retenir les suivants ; ses résultats restent consultables, et l'appli propose un nouveau test avec les mêmes réglages, mises et passages |
 | Test qui n'a joué aucun essai | il prend le dernier | il prend la version actuelle |
 | Test rejoué qui n'a joué aucun essai | il garde celui du test d'origine | il prend la version actuelle, après un avertissement : les résultats peuvent différer |
 | Chance d'une prédiction | elle garde celui de la prédiction | elle est abandonnée |
 
-- **AND** si son jeu ou son modèle n'est plus proposé, un test commencé devient aussi « arrêté », sans nouveau test proposé, et la chance d'une prédiction est abandonnée
+- **AND** si son jeu ou son modèle n'est plus proposé, un test qui a joué au moins un essai devient aussi « arrêté », sans nouveau test proposé, et la chance d'une prédiction est abandonnée
 - **AND** si un processus de calcul doit être remplacé alors que les fichiers de l'appli, hors modèles, ont été modifiés, le calcul se met en pause et l'appli demande à être relancée
 
 ### Requirement: Échec isolé
