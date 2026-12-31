@@ -65,12 +65,12 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `is_allowed(setting)`, `is_valid(ticket, form)` | Ce que le règlement permet pour un réglage, et si une grille rendue par un modèle le respecte et a bien la forme demandée. Le moteur contrôle leur nombre. |
 | `forms(setting)` | Forme des grilles du réglage et leur nombre par tirage, sans le complément : c'est ce que le moteur demande au modèle. |
 | `cost(setting, date)` | Prix d'un tirage à cette date, séparé entre les grilles et les jeux à part, comme Numéro7. |
-| `filler(setting)` | Grille simple qui sert de complément, ou rien si le réglage n'en veut pas. |
+| `filler(setting)` | Grille simple qui sert de complément et son prix à chaque date, ou rien si le réglage n'en veut pas. |
 | `outcome_law(setting, ticket_law, draw)` | Probabilité et montant de chaque issue possible des grilles pour un tirage. |
-| `payout(setting, tickets, draw)` | Gain de grilles précises, 2nd tirage compris. |
+| `payout(setting, tickets, draw)` | Gain de chacune de ces grilles, 2nd tirage compris. |
 | `win_probability(setting, ticket_law, draw, amount)` | Probabilité qu'une grille rapporte au moins un montant, une grille multiple comptant pour la somme de ses combinaisons. |
 | `jackpot_probability(setting, tickets, draw)` | Probabilité, avant de connaître les numéros sortis, qu'une combinaison simple de ces grilles rapporte au moins 1 000 000 €, 2nd tirage compris. `tickets` est une liste de grilles, ou des lois avec le nombre de grilles de chacune, car un complément s'ajoute aux grilles multiples ; une combinaison jouée deux fois ne compte qu'une fois. |
-| `side_law(setting, draw)` | Probabilité et montant des gains qui ne dépendent pas des grilles, comme Numéro7 et les codes. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
+| `side_law(setting, combinations, draw)` | Probabilité et montant de chaque gain qui ne dépend pas des numéros choisis : jeux Numéro7, et un code par combinaison simple achetée, complément compris. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
 | `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, et façons de jouer non proposées. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, count, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu, de la longueur demandée. |
