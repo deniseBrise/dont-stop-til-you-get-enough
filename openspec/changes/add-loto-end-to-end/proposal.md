@@ -13,7 +13,7 @@ Le but, les principes et le vocabulaire sont fixés dans `docs/cadrage.md`.
 - L'historique officiel de la FDJ, téléchargé à la demande de l'utilisateur ou importé à la main.
 - Un modèle aléatoire, dont le résultat théorique se calcule exactement.
 - Un moteur qui teste tous les réglages de la même façon, sur tout l'historique, à mise égale.
-- Quatre indicateurs avec leur marge d'erreur, une note sur 100 par rapport à une loterie étalon, la même pour tous les jeux, et trois objectifs.
+- Cinq indicateurs avec leur marge d'erreur, une note sur 100 par rapport à une loterie étalon, la même pour tous les jeux, et quatre objectifs.
 - Des calculs en arrière-plan : progression, pause, arrêt et reprise après une fermeture ou un plantage.
 - Trois écrans : Tester, Comparer et Prédire. Comparer donne aussi accès à toutes les données et aux réglages pas encore testés.
 - Des prédictions toutes enregistrées d'office, puis vérifiées quand les tirages sont publiés.

@@ -33,6 +33,21 @@ Le système SHALL calculer la part des essais où au moins une grille, un jeu Nu
 | Une grille de 7 numéros et 1 numéro Chance a 4 bons numéros, et ses combinaisons rapportent 3 fois 400 €, 12 fois 20 € et 6 fois 5 €, soit 1 470 € | oui |
 | Deux grilles rapportent chacune 600 €, au même tirage ou non | non |
 
+### Requirement: Gros lot
+Le système SHALL calculer la chance qu'un essai touche au moins 1 000 000 € avec une seule combinaison simple ou un seul code. Elle SHALL venir des règles du jeu et des montants publiés, comme si aucun numéro n'était encore sorti, et ne dépendre des grilles que par le nombre de combinaisons différentes jouées à chaque tirage. L'appli l'affiche sous la forme « 1 chance sur N » et précise qu'elle est calculée, et non mesurée.
+
+#### Scenario: Mêmes chances pour tous les numéros
+- **WHEN** deux réglages à 330 € jouent une grille simple par tirage, l'un sur tous les numéros et l'autre sur les numéros 32 à 49
+- **THEN** leur chance de gros lot est la même : 1 sur 127 000 environ
+
+#### Scenario: Prix d'une option
+- **WHEN** le 2nd tirage est ajouté à ce réglage, à la même mise
+- **THEN** l'essai compte 110 grilles au lieu de 150, et sa chance de gros lot tombe à 1 sur 174 000 environ
+
+#### Scenario: Combinaisons comptées
+- **WHEN** un réglage joue au même tirage 10 fois la même grille simple, ou une grille de 7 numéros et 1 numéro Chance
+- **THEN** il a dans le premier cas les chances d'une seule grille simple, et dans le second celles de 21 grilles simples différentes
+
 ### Requirement: Part récupérée médiane
 Le système SHALL calculer la médiane des gains rapportés à la mise réelle, et l'afficher aussi en euros.
 
@@ -41,7 +56,7 @@ Le système SHALL calculer la médiane des gains rapportés à la mise réelle, 
 - **THEN** l'appli affiche 111 €
 
 ### Requirement: Calcul exact quand il est possible
-Quand la loi des grilles d'un modèle est connue, le système SHALL calculer le retour et le gros gain exactement, tirage par tirage. Sinon, il les calcule sur les essais joués, comme les deux autres indicateurs.
+Quand la loi des grilles d'un modèle est connue, le système SHALL calculer le retour et le gros gain exactement, tirage par tirage. Sinon, il les calcule sur les essais joués, comme « finir gagnant » et la part récupérée.
 
 #### Scenario: Gros lot rare
 - **WHEN** le modèle aléatoire est testé avec deux graines différentes
@@ -67,7 +82,7 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 #### Scenario: Contrôle de l'intervalle
 - **WHEN** la méthode est appliquée à de nombreux historiques fictifs dont le résultat est connu
 - **THEN** l'intervalle contient la vraie valeur dans au moins 90 % des cas
-- **AND** cela vaut avec 1 et 100 passages, et pour des essais de 10 et de 110 tirages, pour les quatre indicateurs du modèle aléatoire, avec ou sans plage de numéros
+- **AND** cela vaut avec 1 et 100 passages, et pour des essais de 10 et de 110 tirages, pour les quatre indicateurs mesurés du modèle aléatoire, avec ou sans plage de numéros
 - **AND** pour une grille toujours identique, cela vaut pour « finir gagnant » et la part récupérée
 
 #### Scenario: Aucun cas observé
@@ -80,7 +95,7 @@ Le système SHALL afficher « marge non fiable » pour le retour et le gros gain
 #### Scenario: Grille toujours identique
 - **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi, et même si elle doit un bon résultat à un seul gros gain de l'historique
 - **THEN** l'appli indique que les gros gains sont trop rares pour mesurer ces deux indicateurs
-- **AND** « finir gagnant » et la part récupérée gardent leur marge
+- **AND** « finir gagnant », la part récupérée et le gros lot gardent leur marge
 
 #### Scenario: Trop peu d'essais
 - **WHEN** un modèle sans loi connue joue des grilles toutes différentes, mais trop peu pour attendre 5 de ces gains
@@ -102,7 +117,7 @@ Le système SHALL rendre les indicateurs d'un réglage consultables avant que le
 Le système SHALL accepter des indicateurs déclarés par un jeu, positifs et d'autant meilleurs qu'ils sont grands. Ils comptent dans la note entre réglages de ce jeu, jamais entre deux jeux. Le jeu SHALL fournir pour chacun une valeur de référence à une mise donnée, strictement positive, qui joue le rôle du repère.
 
 #### Scenario: Jeu avec un indicateur propre
-- **WHEN** un jeu de test déclare un cinquième indicateur
+- **WHEN** un jeu de test déclare un sixième indicateur
 - **THEN** il apparaît dans la comparaison de ses réglages avec sa marge
 - **AND** il reçoit par défaut 10 % de la note, les autres poids étant réduits en proportion, sans descendre sous 5 %
 

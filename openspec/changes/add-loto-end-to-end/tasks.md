@@ -33,13 +33,14 @@
 - [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier les scénarios de `prediction-models` correspondants, dont un modèle qui ne répond jamais
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique, et avec un modèle qui modifie l'historique reçu, sans effet sur les autres essais
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
+- [ ] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier les scénarios de « Version d'un modèle », dont un fichier modifié pendant un test alors qu'un processus de calcul est remplacé, et la même empreinte quelles que soient les fins de ligne
 
 ## 5. Moteur d'évaluation
 
 - [ ] 5.1 Implémenter mises en centimes, essais, passages, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants et les bornes de 10 € et 10 000 €
-- [ ] 5.2 Implémenter le calcul par issues, le retour et le gros gain exacts ; vérifier les valeurs du scénario « Contrôle réussi » sur l'historique réel
+- [ ] 5.2 Implémenter le calcul par issues, le retour et le gros gain exacts, et la chance de gros lot ; vérifier les valeurs du scénario « Contrôle réussi » sur l'historique réel
 - [ ] 5.3 Implémenter le calcul par grilles réelles et le contrôle de chaque grille ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire, Numéro7 et codes compris
-- [ ] 5.4 Implémenter les quatre indicateurs, les indicateurs propres à un jeu et la loterie étalon ; vérifier les scénarios de `performance-indicators` hors marges, les valeurs exactes de l'étalon à 330 € par un calcul indépendant et son nombre de tickets à 6, 184,80 et 10 000 €
+- [ ] 5.4 Implémenter les quatre indicateurs mesurés, les indicateurs propres à un jeu et la loterie étalon ; vérifier les scénarios de `performance-indicators` hors marges, les valeurs exactes de l'étalon à 330 € par un calcul indépendant et son nombre de tickets à 6, 184,80 et 10 000 €
 - [ ] 5.5 Implémenter les marges d'erreur ; vérifier les scénarios de `performance-indicators` sur les marges, sur des historiques fictifs, et « marge non fiable » quand une grille identique est jouée plus de 600 000 fois ; s'arrêter pour en parler si la couverture de 90 % n'est pas atteinte
 - [ ] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
 
@@ -52,7 +53,7 @@
 
 - [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants et des indicateurs identiques avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'un essai au plus par cœur
-- [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés », « Modèle refusé » et « Contrôle interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, et un modèle utilisé par deux jeux fictifs aux bornes différentes
+- [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés » et « Contrôle refusé ou interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, et un modèle utilisé par deux jeux fictifs aux bornes différentes
 - [ ] 7.4 Implémenter la reprise après plantage et le rejeu d'un test enregistré ; vérifier les scénarios de `evaluation-jobs` sur la reprise, avec une coupure au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, et le rejeu identique sur une ancienne version de l'historique
 - [ ] 7.5 Isoler les échecs et les modèles trop lents ; vérifier la table « Étendue d'un échec » avec des modèles fictifs, et un modèle à 0,5 seconde par tirage à grosse mise
 - [ ] 7.6 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
@@ -70,12 +71,12 @@
 ## 9. Interface : écrans Comparer et Prédire
 
 - [ ] 9.1 Créer l'écran Comparer avec tableau, marges, objectifs, poids, filtre et détail ; vérifier dans un navigateur les scénarios de `settings-comparison`
-- [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles et le réglage présent dans deux tests
+- [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles, le réglage présent dans deux tests et deux versions d'un même modèle
 - [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur les scénarios de `results-explorer` correspondants, et l'affichage de la fin du tableau dans les mêmes délais que le tri
 - [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier chaque ligne de la table « État d'un réglage » sur un petit jeu fictif, avant et après l'ajout d'un tirage, dont un réglage en échec pendant ses marges, et qu'aucun calcul ne part sans confirmation
 - [ ] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier les scénarios de `draw-prediction` avec un tirage fictif publié après coup, une demande faite pendant un très long essai et une autre derrière un test en pause
-- [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
+- [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, les scénarios de « Grilles lisibles », la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 
 ## 10. Vérification d'ensemble

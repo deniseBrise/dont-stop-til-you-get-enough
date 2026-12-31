@@ -86,7 +86,7 @@ Le système SHALL fournir un contrôle qui compare les résultats du moteur aux 
 - **THEN** le retour d'une grille simple est 0,539 € par euro joué à 0,001 près
 - **AND** celui d'une grille avec 2nd tirage est 0,562 € à 0,001 près
 - **AND** la part de grilles simples gagnantes est 16,7 % à 0,1 point près
-- **AND** le gros gain d'une grille simple par tirage, à 330 €, est 0,122 % à 0,001 point près
+- **AND** le gros gain d'une grille simple par tirage, à 330 €, est 0,122 % à 0,001 point près, et sa chance de gros lot 1 sur 127 354
 
 #### Scenario: Codes et Numéro7
 - **WHEN** le contrôle porte sur un réglage avec Numéro7, codes compris
@@ -100,7 +100,7 @@ Le système SHALL terminer le test de référence du Loto en moins de 60 seconde
 - **THEN** le test se termine en moins de 60 secondes
 
 ### Requirement: Test rejouable
-Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, sa graine, la version de l'historique, celle de l'appli et la version de calcul : trois numéros, ceux du moteur, du jeu et du modèle.
+Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nombre de passages, sa graine, la version de l'historique, celle de l'appli et la version de calcul, faite de celles du moteur, du jeu et du modèle.
 
 #### Scenario: Relance à l'identique
 - **WHEN** l'utilisateur rejoue un test enregistré avec la même version de calcul
@@ -111,7 +111,7 @@ Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nom
 - **THEN** l'appli prévient avant le lancement que les résultats peuvent différer
 
 ### Requirement: Résultats à actualiser
-Quand l'historique ou le calcul change, le système SHALL garder les résultats existants, consultables avec la date de leur dernier tirage, et les signaler « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
+Quand l'historique, le moteur ou le jeu change, le système SHALL garder les résultats existants, consultables avec la date de leur dernier tirage, et les signaler « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
 
 #### Scenario: Ce qui périme un résultat
 - **WHEN** l'un de ces changements a lieu après un test
@@ -122,4 +122,5 @@ Quand l'historique ou le calcul change, le système SHALL garder les résultats 
 | Tirage ajouté, corrigé ou retiré | ceux du jeu |
 | Correction du jeu, ou de la liste de ses indicateurs | ceux du jeu |
 | Correction du moteur | tous |
-| Correction d'un modèle | ceux de ce modèle |
+
+- **AND** la modification d'un modèle n'en périme aucun, car elle crée une autre version de ce modèle

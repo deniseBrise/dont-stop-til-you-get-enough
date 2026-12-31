@@ -35,7 +35,12 @@ Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numér
 #### Scenario: Valeurs proposées
 - **WHEN** l'utilisateur ouvre l'écran Tester pour le Loto
 - **THEN** il peut cocher sans ou avec 2nd tirage, chacune des 15 formules de Numéro7 dont « aucun jeu », grilles multiples « non », « oui » ou « uniquement », 5 à 9 numéros, 1 à 10 numéros Chance, et 1, 2, 5, 10, 30 ou 100 grilles
-- **AND** « non » et « oui » sont cochés au départ pour les grilles multiples
+
+#### Scenario: Valeurs cochées au départ
+- **WHEN** l'utilisateur ouvre cet écran sans avoir rien modifié
+- **THEN** sont cochés : sans et avec 2nd tirage, « aucun jeu » et « 1 € avec +ou–1 » pour Numéro7, « non » pour les grilles multiples, 1 et 10 grilles, et tous les numéros pour le modèle
+- **AND** la mise va de 110 à 330 € par pas de 110 €, avec 100 passages : 8 réglages et 24 résultats à calculer
+- **AND** si l'utilisateur ajoute « oui » ou « uniquement », il trouve 7 numéros et 1 numéro Chance déjà cochés
 
 #### Scenario: Grilles simples seulement
 - **WHEN** seule la valeur « non » est cochée pour les grilles multiples

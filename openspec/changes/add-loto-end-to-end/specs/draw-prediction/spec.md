@@ -7,7 +7,7 @@ Applique un réglage testé aux prochains tirages, puis confronte ces prédictio
 ## ADDED Requirements
 
 ### Requirement: Prédire les prochains tirages
-Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 30 et valant 3 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit son nombre moyen de grilles simples par tirage, arrondi à l'entier inférieur.
+Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 10 et valant 1 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit son nombre moyen de grilles simples par tirage, arrondi à l'entier inférieur.
 
 #### Scenario: Réglage avec complément
 - **WHEN** l'utilisateur prédit 3 tirages avec un réglage « Oui » à 184,80 €, testé à 330 €
@@ -28,12 +28,32 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne après 5 minutes sans réponse pour un tirage
 - **AND** une grille produite après l'heure limite du tirage n'est pas enregistrée
 
+### Requirement: Grilles lisibles
+L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après un résumé en une phrase de ce qu'il faut jouer et de son prix. Les grilles multiples SHALL venir d'abord, puis les grilles simples, toutes numérotées. Au-delà de 100 grilles, la liste SHALL être découpée en pages, avec le nombre total de grilles toujours visible.
+
+#### Scenario: Une grille multiple et beaucoup de grilles simples
+- **WHEN** l'utilisateur prédit le prochain tirage avec un réglage « Oui » de 9 numéros et 1 numéro Chance, testé à 390 €
+- **THEN** l'écran résume : 1 grille multiple de 9 numéros et 51 grilles simples, pour 389,40 €
+- **AND** il montre la grille multiple avec ses numéros cochés, son prix de 277,20 € et les 126 grilles simples qu'elle vaut, puis les 51 grilles simples en liste compacte
+
+#### Scenario: Plus grand nombre de grilles au Loto
+- **WHEN** un tirage compte 100 grilles multiples et 2 145 grilles simples
+- **THEN** elles s'affichent par pages de 100, et une page s'affiche en moins d'une seconde
+
+#### Scenario: Plusieurs tirages
+- **WHEN** l'utilisateur prédit 3 tirages
+- **THEN** l'écran montre les grilles du premier, et donne accès aux autres par leur date
+
 ### Requirement: Tout réglage testé est utilisable
-Le système SHALL permettre de prédire avec n'importe quel réglage testé, même battu, incertain ou mal classé.
+Le système SHALL permettre de prédire avec n'importe quel réglage testé dont le modèle est encore installé, même battu, incertain ou mal classé.
 
 #### Scenario: Réglage battu
 - **WHEN** l'utilisateur choisit un réglage battu
 - **THEN** les grilles sont produites et le rang du réglage est rappelé
+
+#### Scenario: Ancienne version du modèle
+- **WHEN** l'utilisateur choisit un résultat obtenu avec une ancienne version du modèle
+- **THEN** les grilles sont produites avec la version installée, et l'appli le précise
 
 ### Requirement: Présentation honnête
 L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable. Ces trois chiffres SHALL porter sur le réglage entier : complément, Numéro7 et codes compris.
@@ -53,9 +73,9 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **THEN** il n'est pas lancé, et l'appli propose de le lancer en indiquant sa durée
 - **AND** en attendant, si la loi des grilles n'est pas connue, le retour moyen est celui du résultat testé, avec la mention « estimation »
 
-#### Scenario: Modèle corrigé depuis le test
-- **WHEN** le modèle du réglage a changé de version depuis son dernier contrôle
-- **THEN** il est contrôlé avant ce calcul, et la chance n'est pas affichée s'il est refusé
+#### Scenario: Version du modèle pas encore contrôlée
+- **WHEN** la version installée du modèle n'a pas encore été contrôlée pour ces grilles
+- **THEN** elle l'est avant ce calcul, et la chance n'est pas affichée si elle est refusée
 
 #### Scenario: Numéro7
 - **WHEN** le réglage comprend une option dont les numéros sont attribués au hasard au moment de jouer, comme Numéro7
@@ -80,6 +100,10 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **THEN** la prédiction passe dans les prédictions vérifiées avec son gain, et le total est mis à jour
 - **AND** chaque bon numéro est mis en évidence dans la grille et dans le tirage, et une légende explique cette mise en évidence
 
+#### Scenario: Beaucoup de grilles à vérifier
+- **WHEN** une prédiction de 52 grilles est vérifiée
+- **THEN** l'écran donne le nombre de grilles gagnantes et le gain total, puis les grilles, de la plus gagnante à la moins gagnante
+
 #### Scenario: Tirage corrigé
 - **WHEN** la FDJ corrige un tirage déjà vérifié
 - **THEN** la vérification et le total sont recalculés, et l'appli signale la correction
@@ -99,6 +123,7 @@ Le total SHALL compter une seule prédiction par tirage et par réglage, complé
 
 | Prédictions du même tirage | Compté dans le total |
 |----------------------------|----------------------|
-| Même réglage et même complément, avec des historiques différents ou après une correction du modèle | la dernière produite avant l'heure limite de prise de jeu ; les autres portent la mention « remplacée » |
+| Même réglage et même complément, avec des historiques différents ou après une correction du jeu ou du moteur | la dernière produite avant l'heure limite de prise de jeu ; les autres portent la mention « remplacée » |
+| Mêmes choix, avec deux versions du modèle | les deux, car une version modifiée est un autre modèle |
 | « Oui » testé à 330 €, puis à 1 000 € : 66 et 6 grilles simples | les deux, qui sont distinctes |
 | « Oui » puis « Uniquement », quand le complément moyen, inférieur à une grille par tirage, est arrondi à 0 | une seule, car c'est la même prédiction |

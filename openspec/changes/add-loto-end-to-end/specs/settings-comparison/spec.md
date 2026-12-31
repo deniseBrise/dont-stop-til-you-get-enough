@@ -57,7 +57,7 @@ La sélection d'un réglage SHALL afficher une explication en phrases simples : 
 - **THEN** l'écran Prédire s'ouvre avec ce réglage et la mise de ce résultat, quel que soit son rang
 
 ### Requirement: Réunir plusieurs tests
-L'écran SHALL permettre de réunir et de classer ensemble des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, la même version de l'historique et la même version de calcul du moteur et du jeu.
+L'écran SHALL permettre de réunir et de classer ensemble des réglages de tests différents s'ils ont le même jeu, le même nombre de passages, la même version de l'historique et les mêmes versions du moteur et du jeu.
 
 #### Scenario: Tests incompatibles
 - **WHEN** l'une de ces conditions n'est pas remplie
@@ -65,7 +65,11 @@ L'écran SHALL permettre de réunir et de classer ensemble des réglages de test
 
 #### Scenario: Réglage présent dans deux tests
 - **WHEN** les deux tests contiennent le même réglage à la même mise
-- **THEN** il n'apparaît qu'une fois, avec de préférence un résultat à jour, puis un résultat dont la marge est calculée, puis le plus récent
+- **THEN** il n'apparaît qu'une fois, avec de préférence un résultat dont la marge est calculée, puis le plus récent
+
+#### Scenario: Deux versions d'un modèle
+- **WHEN** les deux tests contiennent les mêmes choix, joués avec deux versions d'un même modèle
+- **THEN** les deux résultats sont affichés et classés ensemble, chacun avec sa version, pour voir si la modification a changé quelque chose
 
 ### Requirement: Grand nombre de réglages
 L'écran SHALL rester utilisable avec 35 000 lignes, plus que tous les réglages du Loto à une mise, avec tri et filtre par option. Au-delà, il SHALL demander de choisir une mise, un modèle ou une valeur d'option.

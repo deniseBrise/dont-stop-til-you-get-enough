@@ -20,7 +20,7 @@ Changement `add-loto-end-to-end`. À la fin, on peut :
 
 - récupérer l'historique officiel du Loto, ou l'importer à la main ;
 - cocher des options et lancer un test, le mettre en pause, l'arrêter, le reprendre ;
-- comparer les réglages avec les quatre indicateurs, leurs marges et la note ;
+- comparer les réglages avec les cinq indicateurs, leurs marges et la note ;
 - consulter toutes les données dans un tableau triable et filtrable ;
 - voir les réglages peu testés et calculer ceux qui manquent ;
 - prédire les N prochains tirages, puis vérifier ces prédictions.
@@ -33,15 +33,17 @@ résultat.
 
 - Ajouter Euromillions, puis Super Loto et Grand Loto, qui dérivent du Loto et
   réutilisent son code de mise à jour.
-- Ajouter au moteur le calcul hors gros lot, repère compris : le jalon 2
-  n'enregistre que des résultats qui le comprennent.
-- Écran « Les jeux entre eux » : indicateurs communs, mise égale, hors gros lot.
-  Chaque jeu y est représenté par des grilles simples, plusieurs par tirage si son
-  historique est trop court pour la mise, et par son meilleur réglage testé.
-  L'alerte « peu de tirages » du jalon 2 y figure aussi.
+- Ajouter au moteur le calcul sans le premier rang de gain, repère compris : le
+  jalon 2 n'enregistre que des résultats qui le comprennent.
+- Écran « Les jeux entre eux » : indicateurs communs, mise égale, sans le premier
+  rang de gain, sauf pour la chance de gros lot. Chaque jeu y est représenté par des
+  grilles simples, plusieurs par tirage si son historique est trop court pour la
+  mise, et par son meilleur réglage testé. L'alerte « peu de tirages » du jalon 2 y
+  figure aussi.
 
 **Terminé quand :** l'ajout de ces jeux n'a demandé aucun changement hors de leurs
-propres fichiers, sauf le calcul hors gros lot et le nouvel écran de comparaison.
+propres fichiers, sauf le calcul sans le premier rang et le nouvel écran de
+comparaison.
 
 ## Jalon 4 : accueil et installation
 
@@ -59,8 +61,8 @@ Sans ordre arrêté :
 
 - modèles à valeurs fixes et par fréquences ;
 - video poker ;
-- section Paramètres de l'appli, par exemple pour le nombre de cœurs, le dossier
-  de données ou la proposition de mise à jour ;
+- section Paramètres de l'appli : nombre de cœurs et limite de mémoire, demandés par
+  le propriétaire du projet, puis dossier de données et proposition de mise à jour ;
 - carte de chaleur en 3D des résultats ;
 - anglais ;
 - export des résultats.

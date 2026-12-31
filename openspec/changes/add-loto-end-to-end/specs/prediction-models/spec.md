@@ -40,6 +40,20 @@ Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages st
 - **WHEN** un modèle de test tente d'utiliser le tirage qu'il joue ou un tirage postérieur, en produisant des grilles ou en décrivant leur loi
 - **THEN** ces données lui sont inaccessibles dans les deux cas
 
+### Requirement: Version d'un modèle
+Le système SHALL identifier chaque version d'un modèle par son numéro et par l'empreinte de son fichier, lus au démarrage, et la traiter comme un modèle à part. Modifier un modèle, même sans changer son numéro, MUST NOT rien changer aux résultats de ses versions précédentes : ils restent consultables et classés, avec la mention « ancienne version du modèle ».
+
+#### Scenario: Modèle modifié
+- **WHEN** le fichier d'un modèle déjà testé est modifié sans changer son numéro, puis que l'appli redémarre
+- **THEN** la nouvelle version est contrôlée avant son premier calcul, et ses réglages sont à tester
+- **AND** même si elle est refusée, les résultats de l'ancienne restent classés
+- **AND** l'appli distingue les deux versions par le début de leur empreinte
+
+#### Scenario: Modification pendant un test
+- **WHEN** le fichier d'un modèle est modifié pendant que l'appli le teste
+- **THEN** le test se termine avec la version lue au démarrage
+- **AND** la nouvelle version n'est proposée qu'au redémarrage suivant
+
 ### Requirement: Contrôle du modèle
 Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si la loi qu'il déclare est nettement contredite par ses grilles : fréquence des numéros, des paires de numéros ou des grilles répétées. Le modèle aléatoire en est dispensé, car les tests du projet le contrôlent.
 
@@ -54,15 +68,10 @@ Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un m
 | Il déclare une loi uniforme mais ne joue que des grilles toutes paires ou toutes impaires, où chaque numéro sort aussi souvent que prévu | refusé |
 | Sa loi est juste, pour toutes les formes de grille du Loto et trois valeurs de paramètre | accepté |
 
-#### Scenario: Modèle refusé
-- **WHEN** le contrôle refuse un modèle
-- **THEN** tous ses réglages sont marqués « en échec » avec la cause
-- **AND** il est signalé comme invalide jusqu'à sa prochaine version, y compris avec ses résultats déjà calculés
-
-#### Scenario: Contrôle interrompu
-- **WHEN** le modèle se bloque ou plante pendant ce contrôle pour une forme de grille et des paramètres du modèle
-- **THEN** seuls les réglages qui jouent cette forme avec ces paramètres, même en complément, sont « en échec »
-- **AND** les autres sont calculés et le modèle n'est pas signalé comme invalide
+#### Scenario: Contrôle refusé ou interrompu
+- **WHEN** le contrôle refuse le modèle, ou que celui-ci se bloque ou plante pendant le contrôle, pour une forme de grille et des paramètres du modèle
+- **THEN** seuls les réglages qui jouent cette forme avec ces paramètres, même en complément, sont « en échec », avec la cause
+- **AND** les autres sont calculés, et les résultats obtenus après un contrôle réussi restent valables
 
 ### Requirement: Modèle aléatoire
 Le système SHALL fournir un modèle qui choisit chaque grille au hasard, de façon indépendante et avec la même probabilité pour toutes les grilles permises. Il SHALL permettre de limiter ses numéros à une plage : tous, 1 à 31, ou 32 au dernier numéro du jeu. Ce paramètre appartient au modèle, pas au jeu.

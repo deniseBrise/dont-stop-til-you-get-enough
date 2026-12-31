@@ -20,7 +20,7 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** un message nomme le fichier et l'élément manquant ou faux
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, les cas où chacun s'applique, les combinaisons et les grilles autorisées, le coût d'un tirage, le calcul des gains, la grille simple qui sert de complément, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et la mise à jour de son historique.
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ, les cas où chacun s'applique, les combinaisons et les grilles autorisées, le coût d'un tirage, le calcul des gains, la grille simple qui sert de complément, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et la mise à jour de son historique.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue

@@ -7,7 +7,7 @@ Donne accès à tous les résultats calculés, au-delà du classement, et montre
 ## ADDED Requirements
 
 ### Requirement: Tableau de toutes les données
-Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, le test, sa date et la version de l'historique.
+Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, le test, sa date, la version du modèle et celle de l'historique.
 
 #### Scenario: Résultats de plusieurs tests
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests
@@ -43,23 +43,23 @@ Le tableau SHALL rester utilisable avec 1 500 000 résultats, l'ordre de grandeu
 - **AND** l'écran indique que le tri est en cours
 
 ### Requirement: Couverture des tests
-Pour un jeu, un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
+Pour un jeu, la version installée d'un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées.
 
 #### Scenario: Valeur peu testée
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5
 - **THEN** la valeur « 7 numéros » apparaît avant « 5 numéros », avec « 2 sur 40 »
 
 #### Scenario: État d'un réglage
-- **WHEN** la couverture compte un réglage, où « à jour » veut dire sur la dernière version de l'historique et avec la version de calcul actuelle
+- **WHEN** la couverture compte un réglage, où « à jour » veut dire sur la dernière version de l'historique, avec les versions actuelles du moteur et du jeu
 - **THEN** elle lui donne le premier état qui convient, de haut en bas :
 
 | État | Quand | « Calculer les manquants » |
 |------|-------|----------------------------|
-| Testé | Son résultat et ses marges sont à jour, et son modèle n'est pas invalide | non |
+| Testé | Son résultat et ses marges sont à jour | non |
 | Déjà prévu | Un test en cours, en pause ou en attente doit encore calculer ce résultat ou ses marges, à jour | non |
-| En échec | Le calcul ou les marges ont échoué dans un test à jour, ou le modèle est invalide | non, mais l'appli permet de le réessayer à part si le modèle n'est pas invalide |
+| En échec | Le contrôle du modèle, le calcul ou les marges ont échoué dans un test à jour | non, mais l'appli permet de le réessayer à part, sauf si le contrôle a refusé le modèle |
 | À actualiser | Il a un résultat, mais pas à jour | oui |
-| Manquant | Tous les autres cas : jamais testé, testé avec un autre nombre de passages, ou test arrêté avant ses marges | oui |
+| Manquant | Tous les autres cas : jamais testé avec cette version du modèle, testé avec un autre nombre de passages, ou test arrêté avant ses marges | oui |
 
 - **AND** si un test à jour a été arrêté avant les marges d'un réglage, l'appli propose de le reprendre, sans rejouer ce qui a déjà été calculé
 

@@ -59,15 +59,16 @@ Deux garde-fous complètent ces principes :
 | Grille multiple | Une grille qui réunit plusieurs grilles simples, dont la plupart des numéros sont en commun. Elle se joue, et gagne, comme une seule grille. |
 | Complément | Les grilles simples achetées avec l'argent que le réglage laisse sur la mise. |
 | Essai | Une suite de tirages consécutifs joués avec un réglage. Leur nombre dépend de la mise et du prix le plus élevé de l'historique : la mise n'est jamais dépassée. |
+| Version d'un modèle | Son numéro et l'empreinte de son fichier. Un modèle modifié compte comme un nouveau modèle : les résultats de l'ancienne version restent valables. |
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. |
 | Test | Le calcul d'un ou plusieurs réglages avec les mêmes mises et le même nombre de passages. |
 | Repère | Une loterie étalon : un ticket fictif aux règles figées, le même pour tous les jeux. |
-| À actualiser | Se dit d'un résultat calculé avant l'ajout, la correction ou le retrait de tirages, ou avant une correction du calcul. |
-| Gros lot | Le premier rang de gain d'un jeu. |
+| À actualiser | Se dit d'un résultat calculé avant l'ajout, la correction ou le retrait de tirages, ou avant une correction du moteur de calcul ou du jeu. |
+| Gros lot | Un gain d'au moins 1 000 000 € avec une seule combinaison simple ou un seul code. Au Loto, c'est le premier rang. |
 
 ## 5. Indicateurs et note
 
-Quatre indicateurs sont communs à tous les jeux :
+Cinq indicateurs sont communs à tous les jeux :
 
 | Indicateur | Question à laquelle il répond |
 |------------|-------------------------------|
@@ -75,6 +76,11 @@ Quatre indicateurs sont communs à tous les jeux :
 | Finir gagnant | Quelle part des essais rapporte plus que la mise ? |
 | Gros gain | Quelle part des essais touche au moins 1 000 € en un seul gain : celui d'une grille, d'un code ou d'un jeu Numéro7 ? |
 | Part récupérée (médiane) | Quelle part de sa mise récupère un joueur « du milieu » ? |
+| Gros lot | Quelle chance a un essai de toucher au moins 1 000 000 € avec une seule combinaison ou un seul code ? |
+
+Les quatre premiers se mesurent sur l'historique. Le gros lot est trop rare pour
+être mesuré : sa chance se calcule d'après les règles du jeu. Elle dépend du nombre
+de combinaisons différentes jouées, jamais des numéros choisis.
 
 **Note.** Chaque indicateur donne une note partielle
 `100 × valeur / (valeur + repère)`. La note est la moyenne pondérée des notes
@@ -82,15 +88,17 @@ partielles. Un résultat égal au repère vaut 50, et rien ne peut dépasser 100
 
 **Objectifs.** Un objectif est un jeu de poids, modifiable. Aucun poids n'est nul.
 
-| Objectif | Retour | Part récupérée | Finir gagnant | Gros gain |
-|----------|-------:|---------------:|--------------:|----------:|
-| Perdre le moins possible | 50 % | 30 % | 10 % | 10 % |
-| Finir gagnant | 20 % | 10 % | 60 % | 10 % |
-| Viser un gros lot | 20 % | 10 % | 10 % | 60 % |
+| Objectif | Retour | Part récupérée | Finir gagnant | Gros gain | Gros lot |
+|----------|-------:|---------------:|--------------:|----------:|---------:|
+| Perdre le moins possible | 50 % | 30 % | 10 % | 5 % | 5 % |
+| Finir gagnant | 20 % | 10 % | 60 % | 5 % | 5 % |
+| Viser un gros gain | 15 % | 10 % | 10 % | 60 % | 5 % |
+| Viser le gros lot | 15 % | 10 % | 10 % | 5 % | 60 % |
 
-**Entre deux jeux**, seuls les indicateurs communs comptent, et le gros lot est
-retiré pour tous, repère compris : l'historique d'Euromillions ne donne pas son
-montant quand personne ne le gagne.
+**Entre deux jeux**, seuls les indicateurs communs comptent. Le premier rang de gain
+est retiré des quatre indicateurs mesurés, pour tous, repère compris : l'historique
+d'Euromillions ne donne pas son montant quand personne ne le gagne. La chance de
+gros lot reste, car elle ne demande pas ce montant.
 
 ## 6. Périmètre
 

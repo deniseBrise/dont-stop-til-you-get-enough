@@ -50,7 +50,7 @@ Le repère SHALL être une loterie étalon : un ticket fictif à 2 €, le même
 #### Scenario: Valeurs exactes
 - **WHEN** le repère est calculé pour une mise de 330 €
 - **THEN** il joue 165 tickets et rend 0,5075 € par euro joué
-- **AND** sa part d'essais gagnants est 1,77 %, sa part récupérée médiane 31,2 % et son gros gain 0,135 %
+- **AND** sa part d'essais gagnants est 1,77 %, sa part récupérée médiane 31,2 %, son gros gain 0,135 % et sa chance de gros lot 1 sur 121 213
 
 #### Scenario: Nombre de tickets
 - **WHEN** la mise réelle d'un réglage est de 184,80 €, puis de 6 €
@@ -58,14 +58,14 @@ Le repère SHALL être une loterie étalon : un ticket fictif à 2 €, le même
 
 #### Scenario: Grille simple de Loto
 - **WHEN** une grille simple de Loto est testée sur l'historique réel à 10, 330 et 1 000 €
-- **THEN** sa note est comprise entre 45 et 60 pour chacun des trois objectifs
+- **THEN** sa note est comprise entre 45 et 60 pour chacun des quatre objectifs
 
 ### Requirement: Objectifs
-Le système SHALL proposer trois objectifs, qui fixent les poids des indicateurs selon le tableau « Objectifs » de `docs/cadrage.md`, et permettre de modifier ces poids puis d'y revenir.
+Le système SHALL proposer quatre objectifs, qui fixent les poids des indicateurs selon le tableau « Objectifs » de `docs/cadrage.md`, et permettre de modifier ces poids puis d'y revenir.
 
 #### Scenario: Changement d'objectif ou de poids
 - **WHEN** l'utilisateur change d'objectif ou modifie un poids
-- **THEN** les notes, leurs marges et les rangs changent sans relancer de calcul
+- **THEN** les notes, leurs marges, les rangs et les mentions « battu » sont mis à jour sans relancer de calcul
 - **AND** les indicateurs restent identiques
 
 ### Requirement: Marge de la note
@@ -80,11 +80,11 @@ Le système SHALL calculer la marge de la note à partir des mêmes historiques 
 - **THEN** la part de la marge de la note due aux essais diminue, comme pour les indicateurs
 
 #### Scenario: Gros gain jamais observé
-- **WHEN** la loi des grilles n'est pas connue, qu'aucun des 111 900 essais à 330 € ne touche un gros gain et que l'objectif est « Viser un gros lot »
+- **WHEN** la loi des grilles n'est pas connue, qu'aucun des 111 900 essais à 330 € ne touche un gros gain et que l'objectif est « Viser un gros gain »
 - **THEN** la marge de la note est d'au moins 1,16 point : la marge de 3 essais donne 1,95 sur 100 à cet indicateur, qui compte pour 60 %
 
 ### Requirement: Marge combinée
-La marge combinée de deux réglages SHALL être la racine carrée de la somme des carrés de leurs marges s'ils ont le même modèle avec les mêmes paramètres du modèle, et la somme de leurs marges sinon.
+La marge combinée de deux réglages SHALL être la racine carrée de la somme des carrés de leurs marges s'ils ont la même version d'un modèle avec les mêmes paramètres du modèle, et la somme de leurs marges sinon.
 
 #### Scenario: Deux marges de 0,6
 - **WHEN** deux réglages du modèle aléatoire ont chacun une marge de 0,6
@@ -102,9 +102,7 @@ Le système SHALL classer séparément les réglages de chaque mise demandée. S
 | Marges calculées et fiables | aucune | oui |
 | Mise réelle à plus de 5 % de la mise demandée | mise différente | oui |
 | Historique, moteur ou jeu changé depuis son test | à actualiser | oui |
-| Modèle corrigé depuis son test, seul test affiché | à actualiser | oui |
-| Modèle corrigé depuis son test, tests réunis | à actualiser | non |
-| Modèle refusé depuis par le contrôle | modèle invalide | non |
+| Modèle modifié depuis son test | ancienne version du modèle | oui |
 | Marges pas encore calculées | marge en attente | non |
 | Échec pendant le calcul des marges | marge impossible à calculer | non |
 | Gros gains trop rares pour être mesurés | marge non fiable | non |
@@ -154,12 +152,17 @@ Le système SHALL afficher « incertain » à la place du rang quand plus de 40 
 - **THEN** son rang est « incertain » et sa note reste affichée avec sa marge
 
 ### Requirement: Réglage battu
-Le système SHALL signaler comme « battu » un réglage classé, même « incertain », dont tous les indicateurs de la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage classé, à mise égale : la mise demandée est la même, et les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande.
+Le système SHALL signaler comme « battu » un réglage classé, même « incertain », dont tous les indicateurs de la note sont inférieurs, au-delà de leur marge combinée, à ceux d'un même autre réglage classé, à mise égale : la mise demandée est la même, et les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande. Le gros lot ne compte que si son poids dépasse 5 % ; il suffit alors que cet autre réglage n'y soit pas moins bon au-delà de cette marge.
 
 #### Scenario: Mise égale ou non
-- **WHEN** tous les indicateurs d'un réglage sont inférieurs à ceux d'un autre au-delà des marges combinées
-- **THEN** il est « battu » si la mise demandée est 10 € et qu'ils jouent chacun 8,80 €, même avec la mention « mise différente »
+- **WHEN** un autre réglage remplit les conditions sur les indicateurs
+- **THEN** le premier est « battu » si la mise demandée est 10 € et qu'ils jouent chacun 8,80 €, même avec la mention « mise différente »
 - **AND** il ne l'est pas si la mise demandée est 330 € et qu'ils jouent 184,80 € et 330 €
+
+#### Scenario: Rôle du gros lot
+- **WHEN** une grille simple sans option est nettement moins bonne que la même avec 2nd tirage et Numéro7 sur les quatre indicateurs mesurés, à 330 €, mais garde la meilleure chance de gros lot
+- **THEN** elle est « battue » avec les objectifs où le gros lot pèse 5 %, le minimum
+- **AND** elle ne l'est pas avec l'objectif « Viser le gros lot »
 
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu

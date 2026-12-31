@@ -59,7 +59,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 
 | Élément | Rôle |
 |---------|------|
-| `parameters()` | Options, valeurs, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
+| `parameters()` | Options, valeurs, valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
 | `settings(choices)` | Réglages que donnent des valeurs cochées. Par défaut, leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » et « Uniquement » avec 5 numéros et 1 numéro Chance. |
 | `is_allowed(setting)`, `is_valid(ticket)` | Ce que le règlement permet, pour un réglage et pour une grille rendue par un modèle. |
 | `cost(setting, date)` | Prix d'un tirage à cette date. |
@@ -67,6 +67,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `outcome_law(setting, ticket_law, draw)` | Probabilité et montant de chaque issue possible des grilles pour un tirage. |
 | `payout(setting, tickets, draw)` | Gain de grilles précises, 2nd tirage compris. |
 | `win_probability(setting, ticket_law, draw, amount)` | Probabilité qu'une grille rapporte au moins un montant, une grille multiple comptant pour la somme de ses combinaisons. |
+| `jackpot_probability(setting, tickets, draw)` | Probabilité, avant de connaître les numéros sortis, qu'une combinaison simple de ces grilles rapporte au moins 1 000 000 €. `tickets` est une liste de grilles, ou leur loi et leur nombre ; une combinaison jouée deux fois ne compte qu'une fois. |
 | `side_law(setting, draw)` | Probabilité et montant des gains qui ne dépendent pas des grilles, comme Numéro7 et les codes. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu. |
@@ -74,6 +75,8 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `next_draws(after, count)`, `rules_end` | Historique réel seulement : date et heure limite de prise de jeu des prochains tirages, à l'heure de Paris, et fin des dernières règles connues, s'il y en a une. Au-delà, `next_draws` ne donne plus de date. |
 
 **Contrat d'un modèle.** Il fournit `parameters()`, `supports(game)`, `cost_hint()` et `tickets(setting, context, count, rng)`. Il peut aussi fournir `ticket_law(form, parameters, context)`, où `form` est la forme d'une grille pour ce jeu : combien de numéros choisir, et parmi lesquels. Cette méthode décrit la loi de ses grilles, par exemple « uniforme sur les numéros 32 à 49 », et indique si elle dépend de l'historique. Elle ne reçoit rien d'autre : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi.
+
+**Version d'un modèle.** Elle réunit le numéro que le modèle déclare et l'empreinte SHA-256 du texte de son fichier, avec des fins de ligne uniformes. L'appli lit ce texte une seule fois, au démarrage, et les processus de calcul chargent le modèle à partir de lui : comme chacun d'eux recharge le modèle à sa création, un fichier modifié pendant un test donnerait sinon un mélange de deux versions. Le numéro sert à l'affichage, l'empreinte fait foi. Un changement de commentaire crée donc aussi une version, ce qui coûte un nouveau test mais ne laisse passer aucun oubli.
 
 **Ce que voit un modèle.** Le contexte est une copie de l'historique, coupée avant le tirage joué, pour `tickets` comme pour `ticket_law`. C'est le jeu qui déduit du tirage joué la probabilité des issues. Une simple vue NumPy ne suffirait pas : elle donne accès au tableau complet par son attribut `base`, et un modèle qui la trierait modifierait l'historique des essais suivants. Mesuré : 5 ms pour les 1 119 copies d'un passage.
 
@@ -102,7 +105,7 @@ Pour le Loto, l'option « Grilles multiples » décide du complément :
 
 Avec le complément, aucun réglage ne s'écarte de plus de 5 % d'une mise de 330 €. Sans lui, c'est le cas de 4 830 réglages « Uniquement ».
 
-**Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €, ou, sous 100 €, des réglages « Non » que le complément amène au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions.
+**Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : « Oui » et « Uniquement » quand le reste ne suffit pas pour une grille simple, soit 429 réglages à 330 €, ou, sous 100 €, des réglages « Non » que le complément amène au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme des grilles, nombre de grilles de cette forme et de grilles simples à chaque tirage de l'essai, modèle, version et paramètres. Cette identité sert aux graines, aux résultats enregistrés, à la couverture et, pour un seul tirage, aux prédictions.
 
 Elle change avec la mise dès que le complément change. Pour suivre un réglage d'une mise à l'autre, l'écran Comparer part donc des valeurs choisies : à chaque mise, il calcule ce qu'elles font jouer et prend, parmi les résultats affichés, celui de même identité. Les filtres et la couverture font de même.
 
@@ -118,6 +121,8 @@ Le modèle aléatoire suit le premier chemin. Un test l'oblige aussi à suivre l
 Les deux tirages du Loto ne sont pas indépendants pour une même grille : la loi des issues est calculée conjointement, selon le nombre de numéros communs aux deux tirages du jour.
 
 **Gros gain exact.** Le jeu donne la probabilité `p` qu'une grille atteigne 1 000 € à un tirage. Un essai l'atteint avec la probabilité `1 − ∏(1 − p)` sur toutes ses grilles, tous ses codes, tous ses jeux Numéro7 et tous ses tirages. C'est ce qui a fait choisir un seuil par grille, et non par tirage. Mesuré sur le vrai historique, à 10 € : il vaut 0,0032 % sans les codes et environ 0,004 % avec. Sa marge est de 4 % de sa valeur, sans les codes, alors qu'une simulation de 100 passages donnait une marge de plus de 8 fois la valeur. Le calcul prend 0,1 seconde pour les 60 historiques refaits.
+
+**Gros lot.** Il est trop rare pour être mesuré : sur 111 900 essais à 330 €, on en attend moins d'un. Avant le tirage, toutes les combinaisons ont la même chance : il suffit donc de compter celles qui sont différentes, et de réunir les tirages d'un essai comme pour le gros gain. Pour `n` grilles tirées au hasard, qui réunissent chacune `c` combinaisons parmi `M`, ce nombre vaut en moyenne `M × (1 − (1 − c/M)^n)`. Un tirage dont le premier rang, partagé entre plusieurs gagnants, a rapporté moins d'un million ne compte pas : c'est le cas de 2 tirages sur 1 119. Vérifié sur l'historique réel à 330 € : 1 chance sur 127 354 pour une grille simple par tirage, et 1 sur 173 664 avec le 2nd tirage. Sa marge, 0,3 % de sa valeur, ne vient que des montants publiés.
 
 ### 6. Numéro7 et codes
 
@@ -166,16 +171,18 @@ Les notes sont calculées à l'affichage à partir des indicateurs enregistrés.
 
 **Marge combinée de deux réglages.** Elle dépend de leur modèle :
 
-- **Même modèle et mêmes paramètres du modèle** : racine de la somme des carrés. Les gains des tirages les font varier dans le même sens, cette formule est donc prudente.
+- **Même version d'un modèle et mêmes paramètres** : racine de la somme des carrés. Les gains des tirages les font varier dans le même sens, cette formule est donc prudente.
 - **Sinon** : somme des deux marges. Deux plages de numéros peuvent varier en sens contraire, car un tirage riche en petits numéros aide l'une et dessert l'autre. Mesuré sur 400 historiques refaits, entre 1 à 31 et 32 à 49 : corrélation de −0,47 pour le retour hors 5 bons numéros et de −0,86 pour la part de grilles gagnantes. La racine des carrés serait alors 17 % trop étroite pour ce retour, la somme reste suffisante dans tous les cas.
 
 Ces formules peuvent déclarer ex æquo deux réglages qu'une comparaison directe départagerait. Elles permettent en revanche de reclasser tous les réglages aussitôt qu'un poids change : une fois les notes triées, seules les paires de notes proches sont comparées une à une. Mesuré sur 34 020 réglages fictifs : 0,6 seconde sur un cœur.
 
+**Réglages battus.** Toute option coûte des chances de gros lot. S'il comptait toujours, presque aucun réglage ne serait battu : essayé sur 14 réglages du Loto à 330 €, 6 le sont sur les quatre indicateurs mesurés, et aucun si l'on ajoute le gros lot. Il n'entre donc dans ce constat que si l'utilisateur lui donne plus que le poids minimal, comme avec « Viser le gros lot ». Sans cette exception, la meilleure grille pour cet objectif pourrait être dite battue.
+
 **Loterie étalon.** Comme elle ne dépend d'aucun jeu ni d'aucun historique, les notes de deux jeux ont la même échelle, et un nouveau tirage ne déplace pas le repère. Avec moins de 4 tickets, plus d'un essai sur deux ne gagnerait rien et la médiane serait nulle.
 
-Ses tickets sont indépendants. Ses quatre indicateurs se calculent donc exactement, en ajoutant les tickets un par un à la répartition des gains, sans simulation. Mesuré : 1,3 seconde pour toutes les mises de 8 à 10 000 €. Rien n'est à enregistrer, et sa table ne change qu'avec le numéro de version du moteur.
+Ses tickets sont indépendants. Ses cinq indicateurs se calculent donc exactement, en ajoutant les tickets un par un à la répartition des gains, sans simulation. Mesuré : 1,3 seconde pour toutes les mises de 8 à 10 000 €. Rien n'est à enregistrer, et sa table ne change qu'avec le numéro de version du moteur.
 
-Ses lots sont inventés, mais choisis pour qu'une grille simple de Loto reste proche de 50. Vérifié sur l'historique réel, hors codes, à neuf mises de 10 à 10 000 € et pour les trois objectifs : la note va de 47 à 57.
+Ses lots sont inventés, mais choisis pour qu'une grille simple de Loto reste proche de 50. Vérifié sur l'historique réel, hors codes, à neuf mises de 10 à 10 000 € et pour les quatre objectifs : la note va de 47 à 57.
 
 *Écartés :* une note relative au meilleur réglage affiché, qui changerait à chaque ajout. Un indice à base 100 sans plafond, refusé par le propriétaire du projet. Une grille simple de Loto comme repère, qui obligeait à avoir l'historique du Loto pour noter un autre jeu et à refaire le repère à chaque tirage. Un jeu équitable, qui rend toute la mise en moyenne : une grille simple y aurait environ 35 pour le retour et moins de 1 pour le gros gain, ce qui écraserait les écarts.
 
@@ -202,13 +209,14 @@ Une loi est demandée une seule fois par forme de grille si elle ne dépend pas 
 | Prédiction | réglage, complément par tirage, date du tirage, version de l'historique | les grilles à jouer |
 | Chance sur N tirages | réglage, complément par tirage, N, version de l'historique, numéro de l'historique refait s'il y en a un, grains | les mêmes répartitions que pour un test |
 
-Chaque clé comprend aussi la **version de calcul**. Chacun de ses trois numéros augmente quand une correction change les résultats, et celui du jeu aussi quand la liste de ses indicateurs change.
+Chaque clé comprend aussi la **version de calcul** : le numéro du moteur, celui du jeu et la version du modèle (point 3). Les deux numéros augmentent quand une correction change les résultats, et celui du jeu aussi quand la liste de ses indicateurs change.
 
 **Répartitions.** Elles s'additionnent sans perte, ce qui permet de reprendre n'importe quel calcul interrompu :
 
 - le nombre d'essais par tranche de gain de 0,1 % de la mise réelle, jusqu'à 300 %, plus une tranche pour le reste, pour la médiane ;
 - le nombre d'essais dont les gains dépassent leur coût réel, pour « finir gagnant » : le gain total ne suffit pas, car il ne dit pas ce que l'essai a coûté quand le prix a changé ;
 - le nombre d'essais où un seul gain atteint le seuil, pour le gros gain des modèles sans loi connue : le gain total ne dit pas s'il vient d'une seule grille ;
+- la somme des chances de gros lot des essais ;
 - les totaux des gains et des mises, séparés entre les grilles, Numéro7 et les codes, car le retour affiché à côté des prédictions vérifiées ne porte que sur les grilles ;
 - pour les modèles sans loi connue, une estimation du nombre de couples grille-tirage différents (HyperLogLog, 4 Ko, erreur d'environ 2 %), qui se réunit elle aussi sans perte. Un simple compteur ne suffirait pas : une grille toujours identique, jouée 20 fois à chaque tirage, y compterait 22 380 couples au lieu de 1 119 ;
 - ce que le jeu déclare pour ses indicateurs propres.
@@ -223,7 +231,7 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 - **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes fait tuer son processus. La limite porte sur un appel, donc sur un seul tirage, et non sur l'essai, qui s'allonge avec la mise. Un appel bloqué touche un seul réglage pour une grille, tous ceux qui partagent la loi pour une loi.
 - **Version changée** : un test dont un réglage a une autre version de calcul n'est pas repris, car ses résultats mélangeraient deux calculs.
 - **Graines** : `numpy.random.SeedSequence` dérive une graine par nature de calcul, réglage, mise ou nombre N de tirages, numéro de l'historique refait s'il y en a un, passage et essai, à partir de la **graine enregistrée avec le test**, jamais de son identifiant : un test rejoué donne ainsi les mêmes résultats. Les historiques refaits partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
-- **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant une section Paramètres.
+- **Nombre de cœurs** : choisi par une option de la commande de lancement, en attendant la section Paramètres, qui réglera aussi la mémoire (voir la feuille de route).
 
 *Écartés :* `ProcessPoolExecutor`, car l'arrêt d'un seul processus rend tout le groupe inutilisable. Des fils d'exécution, limités pour un modèle écrit en Python pur. Une file externe comme Celery ou Redis, trop lourde à installer pour une appli locale.
 
@@ -272,6 +280,8 @@ L'heure limite de prise de jeu se lit à l'heure de Paris, quel que soit le rég
 
 Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoire, est lancé d'office dans le processus réservé, après les grilles. Plus long, il est lancé à la demande et passe par la file d'attente comme un test. En attendant, le retour du résultat testé n'est qu'une estimation, car l'arrondi du complément change un peu la part des grilles simples.
 
+**Affichage.** Le cas le plus chargé du Loto est un seul tirage à 10 000 €, avec 100 grilles de 6 numéros et 4 numéros Chance et 2 145 grilles simples. L'écran ne reçoit donc qu'une page de 100 grilles à la fois, pour un seul tirage.
+
 ### 15. Tests
 
 - Moteur : tests unitaires avec données fictives nommées comme telles.
@@ -285,13 +295,13 @@ Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoi
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
 - [Un modèle qui joue peu de grilles différentes dépend de gros gains trop rares pour être mesurés] → « marge non fiable » et pas de rang. Pour le retour, le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 85 680 grilles, soit 95,9 millions de couples.
-- [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
+- [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs mesurés dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée avant le lancement, pause et reprise.
 - [Les gains repris au hasard perdent le lien entre numéros populaires et petits gains] → effet limité à la marge, le résultat affiché vient toujours du vrai historique.
 - [Les prix ou les gains fixes ont changé depuis 2019] → règles datées dans le contrat. Les gains du Loto viennent de l'historique, seuls les prix et la table de Numéro7 sont supposés constants. À vérifier sur les anciens règlements à la tâche 2.3.
 - [L'estimation des codes est biaisée par les numéros populaires] → la part des codes est petite et signalée comme estimée.
 - [Un réglage paraît bon parce qu'on en compare des milliers] → marges, rangs ex æquo et vérification des prédictions sur les tirages futurs. Le guide du jalon 4 l'expliquera.
-- [L'auteur d'un modèle ou d'un jeu le modifie sans augmenter son numéro de version] → anciens et nouveaux résultats se mélangent sans avertissement. Le guide du jalon 4 le rappellera.
+- [L'auteur d'un jeu, ou d'un module importé par un modèle, le modifie sans augmenter de numéro de version] → anciens et nouveaux résultats se mélangent sans avertissement, car seul le fichier du modèle a une empreinte. Le guide du jalon 4 le rappellera.
 
 ## Migration Plan
 
