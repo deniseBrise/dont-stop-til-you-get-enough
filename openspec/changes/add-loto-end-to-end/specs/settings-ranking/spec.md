@@ -18,9 +18,10 @@ Le système SHALL donner à chaque réglage une note de 0 à 100 : la moyenne po
 - **THEN** sa note partielle est 94
 - **AND** aucune note ne dépasse 100
 
-#### Scenario: Curseur au minimum
-- **WHEN** l'utilisateur baisse un poids au minimum
-- **THEN** l'indicateur garde 5 % de la note et les autres poids sont ajustés pour totaliser 100 %
+#### Scenario: Poids modifié
+- **WHEN** l'utilisateur change un poids
+- **THEN** les poids totalisent toujours 100 % : ceux qui sont à 5 %, le minimum, y restent, et les autres s'ajustent en proportion de ce qu'ils ont au-dessus
+- **AND** si tous les autres sont à 5 %, ce poids ne peut pas baisser
 
 #### Scenario: Ajout d'un réglage
 - **WHEN** un nouveau réglage est testé et ajouté à la comparaison
@@ -152,7 +153,7 @@ Le système SHALL afficher « incertain » à la place du rang quand plus de 40 
 - **THEN** son rang est « incertain » et sa note reste affichée avec sa marge
 
 ### Requirement: Réglage battu
-Le système SHALL signaler comme « battu » un réglage classé, même « incertain », quand un même autre réglage classé, à mise égale, est meilleur au-delà de leur marge combinée sur tous les indicateurs de la note, gros lot à part. La mise est égale si la mise demandée est la même et que les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande. Si le gros lot a reçu plus que le poids minimal, cet autre réglage SHALL aussi ne pas y être moins bon au-delà de cette marge.
+Le système SHALL signaler comme « battu » un réglage classé, même « incertain », quand un même autre réglage classé, à mise égale, est meilleur au-delà de leur marge combinée sur tous les indicateurs de la note, gros lot à part. La mise est égale si la mise demandée est la même et que les mises réelles, au prix le plus élevé, s'écartent au plus de 5 % de la plus grande. Si le poids du gros lot dépasse 5 %, cet autre réglage SHALL aussi ne pas y être moins bon au-delà de cette marge.
 
 #### Scenario: Mise égale ou non
 - **WHEN** un autre réglage remplit les conditions sur les indicateurs
@@ -163,7 +164,7 @@ Le système SHALL signaler comme « battu » un réglage classé, même « incer
 - **WHEN** une grille simple sans option est nettement moins bonne que la même avec 2nd tirage et Numéro7 sur les quatre indicateurs mesurés, à 330 €, mais garde la meilleure chance de gros lot
 - **THEN** elle est « battue » avec les objectifs où le gros lot pèse 5 %, le minimum
 - **AND** elle ne l'est pas avec l'objectif « Viser le gros lot »
-- **AND** baisser le poids d'un autre indicateur, ce qui augmente un peu la part du gros lot, ne change pas ces mentions
+- **AND** changer le poids d'un autre indicateur n'y change rien, car le gros lot reste à 5 %
 
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu

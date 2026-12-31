@@ -62,7 +62,7 @@ Le système SHALL accepter de 1 à 50 mises par test, entre 10 € et 10 000 €
 - **THEN** le lancement est impossible, et l'appli rappelle les bornes ou demande d'augmenter le pas
 
 ### Requirement: Changement de prix pendant l'historique
-Le nombre de tirages d'un essai SHALL être fixé avec le prix le plus élevé de l'historique, pour ne jamais dépasser la mise. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
+Le nombre de tirages d'un essai et son complément SHALL être fixés avec les prix les plus élevés de l'historique, pour ne jamais dépasser la mise. Chaque tirage est payé au prix de sa date, et la mise réelle affichée est la moyenne des essais.
 
 #### Scenario: Prix passé de 3 € à 3,50 €
 - **WHEN** le prix d'un réglage est passé de 3 € à 3,50 € et que la mise demandée est 350 €
