@@ -88,9 +88,10 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 #### Scenario: Aucun cas observé
 - **WHEN** la loi des grilles n'est pas connue et qu'aucun des 111 900 essais d'un réglage n'atteint 1 000 €
 - **THEN** l'appli affiche 0 % avec une marge d'au moins 3 essais sur 111 900, et non une marge nulle
+- **AND** la mention « marge non fiable » remplace cette marge si ces gains sont trop rares, selon l'exigence suivante
 
 ### Requirement: Marge non fiable
-Le système SHALL afficher « marge non fiable » pour le retour et le gros gain d'un réglage quand, parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains d'au moins 1 000 € venant des numéros. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les essais qui sont trop peu nombreux.
+Le système SHALL afficher « marge non fiable » à la place de la marge du retour et du gros gain d'un réglage quand, parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains d'au moins 1 000 € venant des numéros. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les essais qui sont trop peu nombreux.
 
 #### Scenario: Grille toujours identique
 - **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi, et même si elle doit un bon résultat à un seul gros gain de l'historique

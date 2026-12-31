@@ -54,7 +54,7 @@ Le système SHALL permettre de prédire avec n'importe quel réglage testé que 
 #### Scenario: Ancienne version du modèle
 - **WHEN** l'utilisateur choisit un résultat obtenu avec une ancienne version du modèle
 - **THEN** les grilles sont produites avec la version installée, et l'appli le précise
-- **AND** si cette version n'accepte plus ce réglage, l'appli l'explique et ne produit aucune grille
+- **AND** si le modèle n'est plus proposé, ou que cette version n'accepte plus ce réglage, l'appli l'explique et ne produit aucune grille
 
 ### Requirement: Présentation honnête
 L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de finir gagnant sur ces N tirages, et préciser que la prédiction ne rend aucun numéro plus probable. Ces trois chiffres SHALL porter sur le réglage entier : complément, Numéro7 et codes compris.

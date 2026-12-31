@@ -67,7 +67,7 @@ Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une g
 - **WHEN** un jeu déclare des données générées
 - **THEN** ses tirages sont créés quand l'utilisateur choisit ce jeu pour la première fois
 - **AND** ses résultats sont calculés comme ceux des autres jeux, avec la mention « données générées »
-- **AND** l'appli ne propose aucune mise à jour de son historique
+- **AND** l'appli ne propose ni mise à jour de son historique, ni prédiction, car il n'a pas de tirage à venir
 
 ### Requirement: Option non évaluable expliquée
 Quand une option d'un jeu ne peut pas être évaluée, le système SHALL la garder visible avec la raison, et MUST NOT la masquer.

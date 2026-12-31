@@ -67,10 +67,10 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 #### Scenario: Historique mis à jour entre-temps
 - **WHEN** l'utilisateur reprend un test après l'ajout de tirages
 - **THEN** le test se termine sur la version de l'historique avec laquelle il a commencé
-- **AND** un test en attente qui n'a encore rien calculé commence sur la dernière version, sauf s'il rejoue un test enregistré
+- **AND** un test en attente qui n'a encore rien calculé commence sur la dernière version, sauf s'il rejoue un test enregistré ou calcule la chance d'une prédiction, qui gardent la leur
 
 #### Scenario: Calcul corrigé entre-temps
-- **WHEN** la version de calcul a changé depuis le début d'un test en pause ou arrêté
+- **WHEN** la version de calcul a changé depuis le début d'un test en pause ou arrêté, ou que son modèle n'est plus proposé
 - **THEN** l'appli ne le reprend pas, en donne la raison et le marque « arrêté », pour qu'il ne retienne pas les suivants
 - **AND** ses résultats déjà calculés restent consultables, et elle propose un nouveau test avec les mêmes réglages, mises et passages
 - **AND** un test encore en attente, qui n'a rien calculé, démarre avec la version actuelle, et l'appli prévient avant s'il rejoue un test enregistré
@@ -88,7 +88,7 @@ Si un modèle échoue, le système SHALL marquer « en échec » les seuls régl
 | Le modèle met plus de 5 minutes à répondre pour un seul tirage | les mêmes, aussitôt, avec la mention « modèle trop lent ou bloqué » |
 | Le modèle fait planter son processus | tous ceux qui dépendent de ce calcul ; les autres cœurs continuent |
 | Le même modèle s'est bloqué 3 fois dans le test | tous ses réglages restants, sans être essayés, ce que l'appli indique |
-| La version installée du modèle n'accepte plus un réglage, dans un test rejoué ou resté en attente | celui-là, sans être essayé |
+| Le modèle n'est plus proposé, ou sa version installée n'accepte plus un réglage, dans un test rejoué ou resté en attente | ceux qui en dépendent, sans être essayés |
 
 #### Scenario: Étape commune à plusieurs réglages
 - **WHEN** le modèle se bloque sur une étape commune à 180 réglages
