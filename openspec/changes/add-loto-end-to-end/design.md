@@ -216,7 +216,7 @@ Chaque clé comprend aussi la **version de calcul** : le numéro du moteur, celu
 - le nombre d'essais par tranche de gain de 0,1 % de la mise réelle, jusqu'à 300 %, plus une tranche pour le reste, pour la médiane ;
 - le nombre d'essais dont les gains dépassent leur coût réel, pour « finir gagnant » : le gain total ne suffit pas, car il ne dit pas ce que l'essai a coûté quand le prix a changé ;
 - le nombre d'essais où un seul gain atteint le seuil, pour le gros gain des modèles sans loi connue : le gain total ne dit pas s'il vient d'une seule grille ;
-- la somme des chances de gros lot des essais ;
+- la somme des chances de gros lot des essais, chacune arrondie à un nombre entier de 10⁻¹², pour que l'ordre des additions ne change rien ;
 - les totaux des gains et des mises, séparés entre les grilles, Numéro7 et les codes, car le retour affiché à côté des prédictions vérifiées ne porte que sur les grilles ;
 - pour les modèles sans loi connue, une estimation du nombre de couples grille-tirage différents (HyperLogLog, 4 Ko, erreur d'environ 2 %), qui se réunit elle aussi sans perte. Un simple compteur ne suffirait pas : une grille toujours identique, jouée 20 fois à chaque tirage, y compterait 22 380 couples au lieu de 1 119 ;
 - ce que le jeu déclare pour ses indicateurs propres.

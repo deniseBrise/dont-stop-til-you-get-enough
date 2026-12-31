@@ -29,7 +29,7 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **AND** une grille produite après l'heure limite du tirage n'est pas enregistrée
 
 ### Requirement: Grilles lisibles
-L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après un résumé en une phrase de ce qu'il faut jouer et de son prix. Les grilles multiples SHALL venir d'abord, puis les grilles simples, toutes numérotées. Au-delà de 100 grilles, la liste SHALL être découpée en pages, avec le nombre total de grilles toujours visible.
+L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après un résumé en une phrase de ce qu'il faut jouer et de son prix. Avant le tirage, les grilles multiples SHALL venir d'abord, puis les grilles simples, toutes numérotées. Au-delà de 100 grilles, la liste SHALL être découpée en pages, avec le nombre total de grilles toujours visible.
 
 #### Scenario: Une grille multiple et beaucoup de grilles simples
 - **WHEN** l'utilisateur prédit le prochain tirage avec un réglage « Oui » de 9 numéros et 1 numéro Chance, testé à 390 €
@@ -102,7 +102,7 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 
 #### Scenario: Beaucoup de grilles à vérifier
 - **WHEN** une prédiction de 52 grilles est vérifiée
-- **THEN** l'écran donne le nombre de grilles gagnantes et le gain total, puis les grilles, de la plus gagnante à la moins gagnante
+- **THEN** l'écran donne le nombre de grilles gagnantes et le gain total, puis les grilles avec leur numéro, de la plus gagnante à la moins gagnante
 
 #### Scenario: Tirage corrigé
 - **WHEN** la FDJ corrige un tirage déjà vérifié

@@ -61,7 +61,7 @@ Pour un jeu, la version installée d'un modèle, une mise et un nombre de passag
 | À actualiser | Il a un résultat, mais pas à jour | oui |
 | Manquant | Tous les autres cas : jamais testé avec cette version du modèle, testé avec un autre nombre de passages, ou test arrêté avant ses marges | oui |
 
-- **AND** si un test à jour a été arrêté avant les marges d'un réglage, l'appli propose de le reprendre, sans rejouer ce qui a déjà été calculé
+- **AND** si un test à jour, qui peut encore être repris, a été arrêté avant les marges d'un réglage, l'appli propose de le reprendre, sans rejouer ce qui a déjà été calculé
 
 ### Requirement: Calculer les réglages manquants
 Depuis la couverture, le système SHALL permettre de préparer un test des réglages manquants ou à actualiser, pour une valeur ou tout le jeu, sur la dernière version de l'historique, avec leur nombre et la durée estimée.

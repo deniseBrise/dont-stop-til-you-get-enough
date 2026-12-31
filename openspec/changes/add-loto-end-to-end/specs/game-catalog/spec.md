@@ -15,17 +15,17 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** ses options sont cochables dans l'écran Tester
 
 #### Scenario: Jeu invalide
-- **WHEN** un fichier de jeu ne respecte pas le contrat
+- **WHEN** un fichier de jeu ne respecte pas le contrat, ou que deux fichiers déclarent le même jeu
 - **THEN** l'appli démarre avec les autres jeux
-- **AND** un message nomme le fichier et l'élément manquant ou faux
+- **AND** un message nomme le ou les fichiers et l'élément manquant, faux ou en double
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ, les cas où chacun s'applique, les combinaisons et les grilles autorisées, le coût d'un tirage, le calcul des gains, la grille simple qui sert de complément, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et la mise à jour de son historique.
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ, les cas où chacun s'applique, les combinaisons et les grilles autorisées, le coût d'un tirage, le calcul des gains et de la chance de gros lot, la grille simple qui sert de complément, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et la mise à jour de son historique.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
 - **THEN** chaque élément obligatoire est présent
-- **AND** le coût et le gain sont calculables pour chaque combinaison autorisée
+- **AND** le coût, le gain et la chance de gros lot sont calculables pour chaque combinaison autorisée
 
 #### Scenario: Paramètre qui dépend d'une option
 - **WHEN** un jeu de test déclare un paramètre à 3 valeurs qui ne s'applique qu'avec la valeur « oui » d'une option, et que toutes les cases sont cochées

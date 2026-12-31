@@ -134,7 +134,7 @@ Le rang d'un réglage SHALL être 1 plus le nombre de réglages nettement meille
 | A 56,0 et B 55,1 sur tous les numéros, X 55,0 sur les numéros 1 à 31 | 0,85 entre A et B, 1,2 avec X | A 1er, B et X 2es ex æquo, bien que X ne soit pas nettement derrière A |
 
 ### Requirement: Classement provisoire
-Tant que des réglages affichés attendent leur marge, le système SHALL présenter les rangs comme provisoires et indiquer combien de réglages ne sont pas encore classés.
+Tant que des réglages de la comparaison attendent leur marge, même masqués par un filtre, le système SHALL présenter les rangs comme provisoires et indiquer combien de réglages ne sont pas encore classés.
 
 #### Scenario: Test arrêté avant les marges
 - **WHEN** 5 réglages sur 8 ont leur marge et que le test est arrêté

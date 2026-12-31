@@ -77,6 +77,7 @@ Le système SHALL compléter l'historique avec les tirages d'un nouveau fichier,
 - **WHEN** l'utilisateur ne répond pas à une de ces questions
 - **THEN** la valeur connue est gardée et les nouveaux tirages sont enregistrés
 - **AND** la question revient à la mise à jour suivante, alors qu'une réponse donnée n'est plus redemandée pour la même différence
+- **AND** si un fichier suivant fait accepter sa valeur selon la table, elle remplace cette réponse, et l'appli le signale
 
 #### Scenario: Fichier d'une période suivante
 - **WHEN** la FDJ publie de nouveaux tirages, dont le jeu connaît les règles, dans un fichier qui commence après ceux déjà connus
