@@ -72,11 +72,12 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 #### Scenario: Calcul long
 - **WHEN** le calcul de cette chance est estimé à plus de 10 secondes
 - **THEN** il n'est pas lancé, et l'appli propose de le lancer en indiquant sa durée
-- **AND** en attendant, si la loi des grilles n'est pas connue, le retour moyen est celui du résultat testé, avec la mention « estimation », ou n'est pas affiché si ce résultat vient d'une autre version du modèle
+- **AND** en attendant, si la loi des grilles n'est pas connue ou pas encore contrôlée, le retour moyen est celui du résultat testé, avec la mention « estimation », ou n'est pas affiché si ce résultat vient d'une autre version du modèle
 
 #### Scenario: Version du modèle pas encore contrôlée
 - **WHEN** la version installée du modèle n'a pas encore été contrôlée pour ces grilles
-- **THEN** elle l'est avant ce calcul, et la chance n'est pas affichée si elle est refusée
+- **THEN** elle l'est avant ce calcul, et avant d'afficher un retour moyen tiré de sa loi
+- **AND** si elle est refusée, ni la chance ni ce retour ne sont affichés
 
 #### Scenario: Numéro7
 - **WHEN** le réglage comprend une option dont les numéros sont attribués au hasard au moment de jouer, comme Numéro7

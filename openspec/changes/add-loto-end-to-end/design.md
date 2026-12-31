@@ -62,7 +62,8 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `parameters()` | Options, valeurs, valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
 | `settings(choices)` | Réglages que donnent des valeurs cochées. Par défaut, leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » et « Uniquement » avec 5 numéros et 1 numéro Chance. |
 | `is_allowed(setting)`, `is_valid(ticket)` | Ce que le règlement permet, pour un réglage et pour une grille rendue par un modèle. |
-| `cost(setting, date)` | Prix d'un tirage à cette date. |
+| `forms(setting)` | Forme des grilles du réglage et leur nombre par tirage, sans le complément : c'est ce que le moteur demande au modèle. |
+| `cost(setting, date)` | Prix d'un tirage à cette date, séparé entre les grilles et les jeux à part, comme Numéro7. |
 | `filler(setting)` | Grille simple qui sert de complément, ou rien si le réglage n'en veut pas. |
 | `outcome_law(setting, ticket_law, draw)` | Probabilité et montant de chaque issue possible des grilles pour un tirage. |
 | `payout(setting, tickets, draw)` | Gain de grilles précises, 2nd tirage compris. |
@@ -71,6 +72,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `side_law(setting, draw)` | Probabilité et montant des gains qui ne dépendent pas des grilles, comme Numéro7 et les codes. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu. |
+| `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre. La graine est enregistrée avec la version de l'historique. |
 | `update_history(client, store)` | Historique réel seulement : cherche, lit et contrôle les tirages. |
 | `next_draws(after, count)`, `rules_end` | Historique réel seulement : date et heure limite de prise de jeu des prochains tirages, à l'heure de Paris, et fin des dernières règles connues, s'il y en a une. Au-delà, `next_draws` ne donne plus de date. |
 
@@ -294,6 +296,7 @@ Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoi
 - [Trois nouveaux tirages par semaine rendent les résultats « à actualiser » en permanence] → les résultats restent consultables, un tirage de plus sur 1 119 les change peu, et l'utilisateur choisit quand recalculer.
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
+- [Un très grand test occupe de la place sur le disque] → environ 7 Ko par résultat (mesuré), soit 100 Mo pour tous les réglages à 330 €. Il faut 50 mises de 10 à 500 €, donc plus de 3 jours de calcul sur 2 cœurs, pour atteindre 4 Go.
 - [Un modèle qui joue peu de grilles différentes dépend de gros gains trop rares pour être mesurés] → « marge non fiable » et pas de rang. Pour le retour, le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 85 680 grilles, soit 95,9 millions de couples.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs mesurés dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée avant le lancement, pause et reprise.

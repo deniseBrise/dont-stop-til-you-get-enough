@@ -20,7 +20,7 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** un message nomme le ou les fichiers et l'élément manquant, faux ou en double
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ, les cas où chacun s'applique, les combinaisons et les grilles autorisées, le coût d'un tirage, le calcul des gains et de la chance de gros lot, la grille simple qui sert de complément, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et la mise à jour de son historique.
+Chaque jeu SHALL déclarer son identité, ses options et paramètres, leurs valeurs cochées au départ, les cas où chacun s'applique, les combinaisons et les grilles autorisées, la forme et le nombre des grilles d'un réglage, le coût d'un tirage, le calcul des gains et de la chance de gros lot, la grille simple qui sert de complément, la loi de ses tirages, sa source de données et ses indicateurs propres éventuels. Un jeu à historique réel SHALL aussi déclarer la première date retenue, son calendrier et la mise à jour de son historique.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
@@ -57,7 +57,7 @@ Un jeu SHALL associer ses prix et ses gains fixes à une période de validité, 
 - **AND** la mise à jour de l'historique n'est plus proposée pour ces tirages, et aucun n'est prédit
 
 ### Requirement: Source de données réelle ou générée
-Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés.
+Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés. Un jeu à données générées SHALL créer lui-même ses tirages, à partir d'une graine enregistrée avec l'historique.
 
 #### Scenario: Jeu à données générées
 - **WHEN** un jeu déclare des données générées
