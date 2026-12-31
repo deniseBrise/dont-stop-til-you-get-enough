@@ -107,7 +107,7 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **THEN** l'écran donne le nombre de grilles gagnantes et le gain total, puis les grilles avec leur numéro, de la plus gagnante à la moins gagnante
 
 #### Scenario: Tirage corrigé
-- **WHEN** la FDJ corrige un tirage déjà vérifié
+- **WHEN** la FDJ corrige un tirage déjà vérifié, ou qu'une nouvelle version du jeu corrige ses gains
 - **THEN** la vérification et le total sont recalculés, et l'appli signale la correction
 - **AND** si le tirage est retiré, la prédiction repasse en attente et sort du total
 

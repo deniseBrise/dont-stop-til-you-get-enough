@@ -76,7 +76,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 | Chance d'une prédiction | elle garde celui de la prédiction | elle est abandonnée |
 
 - **AND** si son jeu ou son modèle n'est plus proposé, un test commencé devient aussi « arrêté », sans nouveau test proposé, et la chance d'une prédiction est abandonnée
-- **AND** si les fichiers de l'appli sont modifiés pendant qu'elle calcule, le calcul se met en pause et l'appli demande à être relancée
+- **AND** si un processus de calcul doit être remplacé alors que les fichiers de l'appli, hors modèles, ont été modifiés, le calcul se met en pause et l'appli demande à être relancée
 
 ### Requirement: Échec isolé
 Si un modèle échoue, le système SHALL marquer « en échec » les seuls réglages qui en dépendent, avec la cause en une phrase, et poursuivre les autres. Il MUST NOT les relancer de lui-même.
