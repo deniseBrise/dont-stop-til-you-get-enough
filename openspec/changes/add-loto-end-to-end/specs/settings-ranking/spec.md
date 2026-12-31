@@ -140,9 +140,9 @@ Tant que des réglages de la comparaison attendent leur marge, même masqués pa
 - **WHEN** 5 réglages sur 8 ont leur marge et que le test est arrêté
 - **THEN** le classement porte la mention « provisoire, 3 réglages non classés »
 
-#### Scenario: Marge impossible à calculer
-- **WHEN** le test est terminé et que la marge d'un réglage n'a pas pu être calculée
-- **THEN** le classement n'est pas provisoire, et l'appli indique qu'un réglage n'a pas pu être classé
+#### Scenario: Réglages en échec
+- **WHEN** le test est terminé et que des réglages ont échoué, avant d'avoir un résultat ou pendant le calcul de leur marge
+- **THEN** le classement n'est pas provisoire, et l'appli indique combien de réglages n'ont pas pu être classés, avec la cause
 
 ### Requirement: Réglage incertain
 Le système SHALL afficher « incertain » à la place du rang quand plus de 40 % des places, et au moins 5, restent possibles pour un réglage. Les places possibles vont de son rang à la dernière place, moins le nombre de réglages nettement moins bons que lui.

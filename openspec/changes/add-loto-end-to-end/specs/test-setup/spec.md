@@ -106,7 +106,7 @@ L'écran SHALL afficher en continu le nombre de réglages et de résultats à ca
 - **THEN** l'appli le signale et laisse l'utilisateur lancer le test
 
 ### Requirement: Suivi des tests
-L'écran SHALL lister les tests en attente, en cours, en pause, arrêtés et terminés, avec leur avancement, un accès à leurs résultats et une action pour les rejouer.
+L'écran SHALL lister les tests en attente, en cours, en pause, arrêtés et terminés, avec leur avancement, un accès à leurs résultats et une action pour les rejouer. Les calculs longs demandés pour une prédiction y figurent aussi.
 
 #### Scenario: Test terminé
 - **WHEN** un test se termine

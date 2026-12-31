@@ -61,7 +61,8 @@ Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une g
 
 #### Scenario: Jeu à données générées
 - **WHEN** un jeu déclare des données générées
-- **THEN** ses résultats sont calculés comme ceux des autres jeux, avec la mention « données générées »
+- **THEN** ses tirages sont créés au lancement de son premier test
+- **AND** ses résultats sont calculés comme ceux des autres jeux, avec la mention « données générées »
 - **AND** l'appli ne propose aucune mise à jour de son historique
 
 ### Requirement: Option non évaluable expliquée

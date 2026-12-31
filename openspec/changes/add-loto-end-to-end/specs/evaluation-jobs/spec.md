@@ -29,7 +29,7 @@ Le système SHALL calculer d'abord tous les réglages d'un test, puis leurs marg
 - **AND** les 8 résultats sont consultables et les 5 premiers classés
 
 ### Requirement: File d'attente
-Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre. Un test en pause garde sa place et retient les suivants. Un test arrêté quitte la file. Au redémarrage de l'appli, la file attend que l'utilisateur la relance. Une prédiction MUST NOT attendre les tests.
+Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre. Un test en pause garde sa place et retient les suivants. Un test arrêté quitte la file, et la rejoint à la fin s'il est repris. Au redémarrage de l'appli, la file attend que l'utilisateur la relance. Une prédiction MUST NOT attendre les tests ; seul le calcul long de sa chance de finir gagnant se met en file et se suit comme un test.
 
 #### Scenario: Deuxième test
 - **WHEN** l'utilisateur lance un test pendant qu'un autre tourne
@@ -66,7 +66,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 #### Scenario: Historique mis à jour entre-temps
 - **WHEN** l'utilisateur reprend un test après l'ajout de tirages
 - **THEN** le test se termine sur la version de l'historique avec laquelle il a commencé
-- **AND** un test encore en attente commence sur la dernière version, sauf s'il rejoue un test enregistré
+- **AND** un test en attente qui n'a encore rien calculé commence sur la dernière version, sauf s'il rejoue un test enregistré
 
 #### Scenario: Calcul corrigé entre-temps
 - **WHEN** la version de calcul a changé depuis le début d'un test en pause ou arrêté

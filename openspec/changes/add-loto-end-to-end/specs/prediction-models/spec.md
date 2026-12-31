@@ -69,6 +69,7 @@ Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un m
 | Modèle de test | Résultat |
 |----------------|----------|
 | Il retient les tirages reçus et s'en sert pour jouer un tirage plus ancien, même seulement à partir de 100 tirages connus | refusé |
+| Il réutilise un calcul fait pour un autre historique de même longueur, ou pour une autre forme de grille | refusé |
 | Il déclare une loi uniforme mais garde la même grille pendant tout un essai, même si le test ne joue qu'un tirage par essai | refusé |
 | Il déclare une loi uniforme mais ne joue que des grilles toutes paires ou toutes impaires, où chaque numéro sort aussi souvent que prévu | refusé |
 | Sa loi est juste, pour toutes les formes de grille du Loto et trois valeurs de paramètre | accepté |

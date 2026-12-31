@@ -84,7 +84,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 
 **Contrôle du modèle.** Le moteur fait jouer le modèle sur un historique fictif aussi long que le vrai et vérifie deux choses :
 
-- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le moteur choisit 10 tirages répartis sur tout l'historique, dont le premier. Pour chacun, un processus joue le dernier tirage puis celui-là, un processus neuf ne joue que celui-là, et les deux doivent donner les mêmes grilles et la même loi pour une même graine. Un historique court ne suffirait pas : un modèle fictif qui n'utilise sa mémoire qu'après 100 tirages y échappait.
+- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le moteur choisit 10 tirages répartis sur tout l'historique, dont le premier. Pour chacun, un premier processus joue le dernier tirage, puis le même tirage dans un autre historique fictif de même longueur, puis avec une autre forme de grille et d'autres paramètres s'il en existe, et enfin celui-là. Un processus neuf ne joue que celui-là, et les deux doivent donner les mêmes grilles et la même loi pour une même graine. Essayé sur des modèles fictifs : un historique court laissait passer celui qui n'utilise sa mémoire qu'après 100 tirages, et le dernier tirage seul laissait passer celui qui range ses calculs selon le nombre de tirages connus, une erreur courante.
 - **Sa loi est juste**, s'il en déclare une. Le moteur demande 20 grilles pour chacun de 50 tirages, quelle que soit la mise du test, et compare à la loi déclarée la fréquence des numéros, des paires de numéros et des grilles répétées, qui trahit des grilles liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
 
 Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par jeu, version du modèle, paramètres et forme de grille : un modèle contrôlé sur les 9 tirages du Grand Loto ne l'est pas pour le Loto. Il n'a pas lieu au démarrage, où rien n'arrêterait un modèle bloqué.
@@ -196,7 +196,7 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 
 - un essai, si le modèle fournit ses grilles ;
 - un passage, s'il déclare leur loi : c'est alors un calcul du moteur, en quelques millisecondes ;
-- pour le contrôle du modèle, un des 10 tirages comparés, soit 3 appels, 6 avec une loi, ou un des 50 tirages dont on vérifie la loi.
+- pour le contrôle du modèle, un des 10 tirages comparés, soit 5 appels, 10 avec une loi, ou un des 50 tirages dont on vérifie la loi.
 
 Une loi est demandée une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Une loi déclarée indépendante de l'historique est demandée avec un historique vide : le modèle ne peut donc pas s'en servir sans le dire.
 
@@ -255,7 +255,7 @@ La mise à jour lit la page officielle des historiques et y cherche les liens de
 
 L'estimation compte séparément :
 
-- les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 30 sans loi, 110 avec une loi, 160 si cette loi dépend de l'historique ;
+- les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 50 sans loi, 150 avec une loi, 200 si cette loi dépend de l'historique ;
 - les passages calculés par le moteur, au temps unitaire du moteur.
 
 Ces temps sont ceux des tests précédents sur la machine, sinon l'ordre de grandeur `cost_hint()` déclaré par le modèle et une valeur par défaut pour le moteur, présentés comme approximatifs. L'estimation s'affine dès les premières unités d'un test lancé.
@@ -296,7 +296,7 @@ Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoi
 - [Trois nouveaux tirages par semaine rendent les résultats « à actualiser » en permanence] → les résultats restent consultables, un tirage de plus sur 1 119 les change peu, et l'utilisateur choisit quand recalculer.
 - [La FDJ change la page, l'adresse ou le format] → contrôle strict du fichier, message précis et import manuel. L'historique déjà présent reste utilisable.
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
-- [Un très grand test occupe de la place sur le disque] → environ 7 Ko par résultat (mesuré), soit 100 Mo pour tous les réglages à 330 €. Il faut 50 mises de 10 à 500 €, donc plus de 3 jours de calcul sur 2 cœurs, pour atteindre 4 Go.
+- [Un très grand test occupe de la place sur le disque] → environ 7 Ko par résultat (mesuré), soit 100 Mo pour tous les réglages à 330 €. Il faut 50 mises de 10 à 500 €, donc plus de 3 jours de calcul sur 2 cœurs, pour atteindre 4 Go. Le plus grand test possible, 10 Go, durerait plus de 9 mois.
 - [Un modèle qui joue peu de grilles différentes dépend de gros gains trop rares pour être mesurés] → « marge non fiable » et pas de rang. Pour le retour, le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 85 680 grilles, soit 95,9 millions de couples.
 - [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs mesurés dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée avant le lancement, pause et reprise.

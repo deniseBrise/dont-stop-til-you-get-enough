@@ -72,7 +72,7 @@ L'écran SHALL permettre de réunir et de classer ensemble des réglages de test
 - **THEN** les deux résultats sont affichés et classés ensemble, chacun avec sa version, pour voir si la modification a changé quelque chose
 
 ### Requirement: Grand nombre de réglages
-L'écran SHALL rester utilisable avec 35 000 lignes, plus que tous les réglages du Loto à une mise, avec tri et filtre par option. Au-delà, il SHALL demander de choisir une mise, un modèle ou une valeur d'option.
+L'écran SHALL rester utilisable avec 35 000 lignes, plus que tous les réglages du Loto à une mise, avec tri et filtre par option. Au-delà, il SHALL demander de limiter la comparaison à une mise, un modèle ou une valeur d'option : le classement porte alors sur ces seuls réglages.
 
 #### Scenario: Tri d'un grand test
 - **WHEN** 35 000 lignes sont affichées et que l'utilisateur trie une colonne
