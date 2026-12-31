@@ -14,9 +14,9 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **THEN** chaque tirage a sa grille multiple et 66 grilles simples, soit 330 € par tirage
 
 #### Scenario: Tirage déjà passé
-- **WHEN** l'historique n'est pas à jour et que l'heure limite d'un tirage est passée
-- **THEN** l'appli le signale et propose de mettre à jour l'historique avant de prédire
-- **AND** si l'utilisateur continue sans mise à jour, les N tirages sont comptés à partir du prochain à venir : le 5 janvier 2027, 3 tirages sont ceux des 6, 9 et 11 janvier, même si le dernier connu est celui du 28 décembre
+- **WHEN** l'utilisateur prédit alors qu'une mise à jour de l'historique lui est proposée
+- **THEN** l'appli le rappelle avant de prédire
+- **AND** s'il continue sans mise à jour, ou prédit le soir même d'un tirage, les N tirages sont comptés à partir du prochain à venir : le 5 janvier 2027, 3 tirages sont ceux des 6, 9 et 11 janvier, même si le dernier connu est celui du 28 décembre
 
 #### Scenario: Fin des règles connues
 - **WHEN** l'utilisateur demande 3 tirages de Loto le 1er octobre 2027, alors que la nouvelle formule commence le 4
@@ -25,7 +25,7 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 
 #### Scenario: Modèle lent, bloqué ou en échec
 - **WHEN** le modèle met du temps à produire les grilles
-- **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne après 5 minutes sans réponse pour un tirage
+- **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne dans le même délai qu'un test : 5 minutes par tirage, ou par centaine de grilles au-delà de 100
 - **AND** s'il échoue, rend une grille invalide ou répond après l'heure limite, la demande s'arrête et l'appli en donne la cause : rien n'est enregistré pour ce tirage, et les chiffres affichés portent sur les tirages déjà produits, qui sont gardés
 
 ### Requirement: Grilles lisibles
@@ -91,6 +91,7 @@ Le système SHALL enregistrer toute prédiction valide dès qu'elle est produite
 #### Scenario: Prédiction produite
 - **WHEN** l'utilisateur demande 3 tirages
 - **THEN** les 3 prédictions sont enregistrées sans autre action et apparaissent en attente de résultat
+- **AND** une prédiction qui ne peut pas être enregistrée, par exemple parce que le disque est plein, n'est pas affichée, et l'appli en donne la cause
 
 #### Scenario: Demande répétée
 - **WHEN** l'utilisateur passe de 3 à 5 tirages avec le même réglage, le même complément et le même historique

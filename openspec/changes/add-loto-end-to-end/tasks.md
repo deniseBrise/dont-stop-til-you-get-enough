@@ -72,7 +72,7 @@
 
 - [ ] 9.1 Créer l'écran Comparer avec tableau, marges, objectifs, poids, filtre et détail ; vérifier dans un navigateur les scénarios de `settings-comparison`
 - [ ] 9.2 Permettre de réunir des tests compatibles ; vérifier le refus motivé des tests incompatibles, le réglage présent dans deux tests et deux versions d'un même modèle
-- [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; le tri doit prendre moins de 2 secondes et un changement de poids moins d'une seconde
+- [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; l'ouverture et un changement de poids doivent prendre moins d'une seconde, les mentions « battu » moins de 3 et le tri moins de 2
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur les scénarios de `results-explorer` correspondants, et l'affichage de la fin du tableau dans les mêmes délais que le tri
 - [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier chaque ligne de la table « État d'un réglage » sur un petit jeu fictif, avant et après l'ajout d'un tirage, dont un réglage en échec pendant ses marges, et qu'aucun calcul ne part sans confirmation
 - [ ] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier les scénarios de `draw-prediction` et la ligne « Chance d'une prédiction » de la table « Changement pendant la pause ou l'attente », avec un tirage fictif publié après coup, une demande faite pendant un très long essai et une autre derrière un test en pause

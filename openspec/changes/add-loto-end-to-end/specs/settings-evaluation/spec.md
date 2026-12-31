@@ -58,7 +58,7 @@ Le système SHALL accepter de 1 à 50 mises par test, en euros entiers de 10 à 
 - **THEN** 18 résultats sont calculés, chacun avec sa mise
 
 #### Scenario: Mise ou fourchette refusée
-- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €, une fourchette de plus de 50 mises, un pas nul, ou un minimum supérieur au maximum
+- **WHEN** l'utilisateur demande une mise de 5 € ou de 12 000 €, une fourchette de plus de 50 mises, un pas nul entre deux bornes différentes, ou un minimum supérieur au maximum
 - **THEN** le lancement est impossible, et l'appli dit ce qu'il faut corriger
 
 ### Requirement: Changement de prix pendant l'historique

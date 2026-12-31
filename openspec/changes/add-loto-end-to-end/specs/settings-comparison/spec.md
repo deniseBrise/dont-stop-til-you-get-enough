@@ -77,3 +77,7 @@ L'écran SHALL rester utilisable avec 35 000 lignes, plus que tous les réglages
 #### Scenario: Tri d'un grand test
 - **WHEN** 35 000 lignes sont affichées et que l'utilisateur trie une colonne
 - **THEN** le tableau est à jour en moins de 2 secondes
+
+#### Scenario: Ouverture d'un grand test
+- **WHEN** l'utilisateur ouvre une comparaison de 35 000 réglages
+- **THEN** les réglages, leurs notes et leurs rangs s'affichent en moins d'une seconde, et les mentions « battu » en moins de 3 secondes
