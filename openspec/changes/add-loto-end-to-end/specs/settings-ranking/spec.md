@@ -102,7 +102,7 @@ Le système SHALL classer séparément les réglages de chaque mise demandée. S
 |-----------|---------|--------|
 | Marges calculées et fiables | aucune | oui |
 | Mise réelle, au prix le plus élevé, à plus de 5 % de la mise demandée | mise différente | oui |
-| Historique, moteur ou jeu changé depuis son test | à actualiser | oui |
+| Historique, moteur ou jeu plus ancien que l'actuel | à actualiser | oui |
 | Modèle modifié depuis son test | ancienne version du modèle | oui |
 | Marges pas encore calculées | marge en attente | non |
 | Échec pendant le calcul des marges | marge impossible à calculer | non |

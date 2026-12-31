@@ -16,7 +16,7 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 
 #### Scenario: Page d'un autre site
 - **WHEN** une page d'un autre site, ouverte sur la même machine, tente de joindre l'appli ou de l'afficher dans un cadre, même par un nom de domaine qui désigne cette machine
-- **THEN** la requête est refusée, et rien n'est lu, calculé ni téléchargé
+- **THEN** la requête est refusée ou reste sans effet : rien n'est lu, calculé, téléchargé ni enregistré, et l'appli ne s'affiche pas dans ce cadre
 
 #### Scenario: Appli déjà lancée
 - **WHEN** la commande est lancée une seconde fois

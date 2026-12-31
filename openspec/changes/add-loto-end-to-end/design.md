@@ -86,7 +86,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 
 **Contrôle du modèle.** Le moteur fait jouer le modèle sur un historique fictif aussi long que le vrai, et d'au moins 1 000 tirages : le résultat reste ainsi valable quand un historique court s'allonge. Il vérifie deux choses :
 
-- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le moteur choisit 10 tirages répartis sur tout l'historique, dont le premier. Pour chacun, un premier processus joue le dernier tirage, puis le même tirage dans un autre historique fictif de même longueur, puis avec une autre forme de grille et d'autres paramètres s'il en existe, et enfin celui-là. Un processus neuf ne joue que celui-là, et les deux doivent donner les mêmes grilles et la même loi pour une même graine. Essayé sur des modèles fictifs : un historique court laissait passer celui qui n'utilise sa mémoire qu'après 100 tirages, et le dernier tirage seul laissait passer celui qui range ses calculs selon le nombre de tirages connus, une erreur courante.
+- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le moteur choisit 10 tirages répartis sur tout l'historique, dont le premier. Pour chacun, un premier processus appelle d'abord le modèle en changeant une seule chose à la fois, quand une autre valeur existe : le tirage (le dernier), l'historique (un autre, de même longueur), la forme de grille, les paramètres, le nombre de grilles, puis la graine. Il joue enfin le tirage choisi. Un processus neuf ne joue que celui-ci, et les deux doivent donner les mêmes grilles et la même loi. Essayé sur six modèles fictifs qui rangent leurs calculs en oubliant l'une de ces six informations, une erreur courante : tous sont refusés, et celui qui n'en oublie aucune est accepté. Un historique court laisserait passer un modèle qui n'utilise sa mémoire qu'après 100 tirages.
 - **Sa loi est juste**, s'il en déclare une. Le moteur demande 20 grilles pour chacun de 50 tirages, quelle que soit la mise du test, et compare à la loi déclarée la fréquence des numéros, des paires de numéros et des grilles répétées, qui trahit des grilles liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
 
 Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par jeu, version du modèle, paramètres et forme de grille. Il n'a pas lieu au démarrage, où rien n'arrêterait un modèle bloqué.
@@ -198,7 +198,7 @@ Un superviseur unique, dans le processus de l'appli, distribue des unités de tr
 
 - un essai, si le modèle fournit ses grilles ;
 - un passage, s'il déclare leur loi : c'est alors un calcul du moteur, en quelques millisecondes ;
-- pour le contrôle du modèle, un des 10 tirages comparés, soit 5 appels, 10 avec une loi, ou un des 50 tirages dont on vérifie la loi.
+- pour le contrôle du modèle, un des 10 tirages comparés, soit 8 appels, 14 avec une loi, ou un des 50 tirages dont on vérifie la loi.
 
 Une loi est demandée une seule fois par forme de grille si elle ne dépend pas de l'historique, comme pour le modèle aléatoire, et une fois par tirage sinon. Une loi déclarée indépendante de l'historique est demandée avec un historique vide : le modèle ne peut donc pas s'en servir sans le dire.
 
@@ -257,7 +257,7 @@ La mise à jour lit la page officielle des historiques et y cherche les liens de
 
 L'estimation compte séparément :
 
-- les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 50 sans loi, 150 avec une loi, 200 si cette loi dépend de l'historique ;
+- les appels au modèle, au temps unitaire du modèle, y compris ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 80 sans loi, 190 avec une loi, 240 si cette loi dépend de l'historique ;
 - les passages calculés par le moteur, au temps unitaire du moteur.
 
 Ces temps sont ceux des tests précédents sur la machine, sinon l'ordre de grandeur `cost_hint()` déclaré par le modèle et une valeur par défaut pour le moteur, présentés comme approximatifs. L'estimation s'affine dès les premières unités d'un test lancé.

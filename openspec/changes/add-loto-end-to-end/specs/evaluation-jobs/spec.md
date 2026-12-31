@@ -43,7 +43,7 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 #### Scenario: Redémarrage avec des tests non terminés
 - **WHEN** l'appli redémarre alors que la file n'était pas vide
 - **THEN** aucun de ses tests ne démarre avant que l'utilisateur relance la file, ce que l'appli propose, même s'il en arrête un ou en ajoute un nouveau, qui prend la dernière place
-- **AND** si la file était vide, un nouveau test démarre dès qu'il est lancé
+- **AND** si la file était vide, ou qu'il n'y reste aucun de ces tests, un nouveau test démarre dès qu'il est lancé
 
 #### Scenario: Prédiction demandée pendant un test
 - **WHEN** l'utilisateur demande une prédiction alors qu'un long test est en cours ou en pause

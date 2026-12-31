@@ -111,7 +111,7 @@ Le système SHALL enregistrer avec chaque test ses réglages, ses mises, son nom
 - **THEN** l'appli prévient avant le lancement que les résultats peuvent différer
 
 ### Requirement: Résultats à actualiser
-Quand l'historique, le moteur ou le jeu change, le système SHALL garder les résultats existants, consultables avec la date de leur dernier tirage, et les signaler « à actualiser ». Il MUST NOT relancer de calcul sans demande de l'utilisateur.
+Le système SHALL signaler « à actualiser » tout résultat qui n'utilise pas la dernière version de l'historique, du moteur et du jeu, y compris celui d'un test rejoué sur un ancien historique, et le garder consultable avec la date de son dernier tirage. Il MUST NOT relancer de calcul sans demande de l'utilisateur.
 
 #### Scenario: Ce qui périme un résultat
 - **WHEN** l'un de ces changements a lieu après un test
