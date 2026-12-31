@@ -29,7 +29,7 @@ Le système SHALL calculer d'abord tous les réglages d'un test, puis leurs marg
 - **AND** les 8 résultats sont consultables et les 5 premiers classés
 
 ### Requirement: File d'attente
-Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre. Un test en pause garde sa place et retient les suivants. Un test arrêté quitte la file, et la rejoint à la fin s'il est repris. Au redémarrage de l'appli, la file attend que l'utilisateur la relance. Une prédiction MUST NOT attendre les tests ; seul le calcul long de sa chance de finir gagnant se met en file et se suit comme un test.
+Le système SHALL mettre en file les tests lancés pendant un calcul et les exécuter dans l'ordre. Un test en pause garde sa place et retient les suivants. Un test arrêté quitte la file, et la rejoint à la fin s'il est repris. Au redémarrage de l'appli, la file attend que l'utilisateur la relance, et un nouveau test la rejoint à la fin. Une prédiction MUST NOT attendre les tests ; seul le calcul long de sa chance de finir gagnant se met en file et se suit comme un test.
 
 #### Scenario: Deuxième test
 - **WHEN** l'utilisateur lance un test pendant qu'un autre tourne
@@ -46,7 +46,7 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 - **AND** la chance de finir gagnant n'attend pas non plus, si son calcul est estimé à moins de 10 secondes
 
 ### Requirement: Pause, arrêt et reprise
-Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, quel que soit le modèle, en gardant ce qui est calculé, puis repris là où il en était. Il MUST être repris avec la version de l'historique et la version de calcul enregistrées avec lui, jamais avec d'autres. Un test en cours quand l'appli se ferme ou plante est en pause au redémarrage.
+Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, quel que soit le modèle, en gardant ce qui est calculé, puis repris là où il en était. Dès qu'il a joué un essai, il MUST être repris avec la version de l'historique et la version de calcul enregistrées avec lui, jamais avec d'autres. Un test en cours quand l'appli se ferme ou plante est en pause au redémarrage.
 
 #### Scenario: Arrêt
 - **WHEN** l'utilisateur arrête un test
@@ -71,8 +71,8 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 | Pas encore terminé | Historique mis à jour | Version de calcul changée |
 |--------------------|-----------------------|---------------------------|
 | Test commencé, en pause ou arrêté | il garde le sien | il ne peut plus être repris et devient « arrêté », pour ne pas retenir les suivants ; ses résultats restent consultables, et l'appli propose un nouveau test avec les mêmes réglages, mises et passages |
-| Test qui n'a rien calculé | il prend le dernier | il prend la version actuelle |
-| Test rejoué qui n'a rien calculé | il garde celui du test d'origine | il prend la version actuelle, après un avertissement : les résultats peuvent différer |
+| Test qui n'a joué aucun essai | il prend le dernier | il prend la version actuelle |
+| Test rejoué qui n'a joué aucun essai | il garde celui du test d'origine | il prend la version actuelle, après un avertissement : les résultats peuvent différer |
 | Chance d'une prédiction | elle garde celui de la prédiction | elle est abandonnée |
 
 - **AND** si son jeu ou son modèle n'est plus proposé, un test commencé devient aussi « arrêté », sans nouveau test proposé, et la chance d'une prédiction est abandonnée
@@ -90,7 +90,7 @@ Si un modèle échoue, le système SHALL marquer « en échec » les seuls régl
 | Le modèle met plus de 5 minutes à répondre pour un seul tirage | les mêmes, aussitôt, avec la mention « modèle trop lent ou bloqué » |
 | Le modèle fait planter son processus | tous ceux qui dépendent de ce calcul ; les autres cœurs continuent |
 | Le même modèle s'est bloqué 3 fois dans le test | tous ses réglages restants, sans être essayés, ce que l'appli indique |
-| Le jeu ou le modèle n'est plus proposé, ou n'accepte plus un réglage, dans un test qui n'avait rien calculé | ceux qui en dépendent, sans être essayés |
+| Le jeu ou le modèle n'est plus proposé, ou n'accepte plus un réglage, dans un test qui n'avait joué aucun essai | ceux qui en dépendent, sans être essayés |
 
 #### Scenario: Étape commune à plusieurs réglages
 - **WHEN** le modèle se bloque sur une étape commune à 180 réglages

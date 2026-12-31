@@ -53,7 +53,7 @@ Pour les navigateurs qui n'envoient pas ce dernier, l'appli interdit aussi d'êt
 
 Un jeu et un modèle sont des classes qui dérivent d'une base abstraite, `Game` ou `Model`. Au démarrage, `pkgutil` parcourt `dontstop/games` et `dontstop/models`, importe chaque module et contrôle la structure de son contrat : méthodes présentes, identité et paramètres bien formés. Aucune grille ni aucune loi n'est demandée à ce stade. Une erreur d'import ou de contrat est isolée et signalée.
 
-Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : prix, options, calendrier, nom et première date de l'historique, et règles du gros lot. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
+Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dériveront de `Loto` au jalon 3 et ne déclareront que leurs différences : identité, version, prix, options, calendrier, nom et première date de l'historique, et règles du gros lot. `Loto` expose donc ces éléments comme attributs ou méthodes à redéfinir, y compris la présence du 2nd tirage.
 
 **Contrat d'un jeu.**
 
@@ -73,7 +73,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `side_law(setting, draw)` | Probabilité et montant des gains qui ne dépendent pas des grilles, comme Numéro7 et les codes. Les deux chemins de calcul l'utilisent, avec la graine du moteur. |
 | `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, et façons de jouer non proposées. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
-| `data_source`, `redraw(history, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu. |
+| `data_source`, `redraw(history, count, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu, de la longueur demandée. |
 | `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre. La graine est enregistrée avec la version de l'historique. |
 | `fetch_history(client)`, `read_history(file)` | Historique réel seulement : la première cherche et télécharge les fichiers, la seconde lit et contrôle un fichier, téléchargé ou importé. |
 | `next_draws(after, count)`, `rules_end` | Historique réel seulement : date et heure limite de prise de jeu des prochains tirages, à l'heure de Paris, et fin des dernières règles connues, s'il y en a une. Au-delà, `next_draws` ne donne plus de date. |
@@ -84,12 +84,12 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 
 **Ce que voit un modèle.** Le contexte est une copie de l'historique, coupée avant le tirage joué, pour `tickets` comme pour `ticket_law`. C'est le jeu qui déduit du tirage joué la probabilité des issues. Une simple vue NumPy ne suffirait pas : elle donne accès au tableau complet par son attribut `base`, et un modèle qui la trierait modifierait l'historique des essais suivants. Mesuré : 5 ms pour les 1 119 copies d'un passage.
 
-**Contrôle du modèle.** Le moteur fait jouer le modèle sur un historique fictif aussi long que le vrai et vérifie deux choses :
+**Contrôle du modèle.** Le moteur fait jouer le modèle sur un historique fictif aussi long que le vrai, et d'au moins 1 000 tirages : le résultat reste ainsi valable quand un historique court s'allonge. Il vérifie deux choses :
 
-- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le moteur choisit 10 tirages répartis sur tout l'historique, dont le premier, ou tous s'il y en a moins. Pour chacun, un premier processus joue le dernier tirage, puis le même tirage dans un autre historique fictif de même longueur, puis avec une autre forme de grille et d'autres paramètres s'il en existe, et enfin celui-là. Un processus neuf ne joue que celui-là, et les deux doivent donner les mêmes grilles et la même loi pour une même graine. Essayé sur des modèles fictifs : un historique court laissait passer celui qui n'utilise sa mémoire qu'après 100 tirages, et le dernier tirage seul laissait passer celui qui range ses calculs selon le nombre de tirages connus, une erreur courante.
-- **Sa loi est juste**, s'il en déclare une. Le moteur demande 1 000 grilles, soit 20 pour chacun de 50 tirages, ou davantage par tirage si l'historique est plus court. Quelle que soit la mise du test, il compare à la loi déclarée la fréquence des numéros, des paires de numéros et des grilles répétées, qui trahit des grilles liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
+- **Il ne garde rien en mémoire.** Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. Le moteur choisit 10 tirages répartis sur tout l'historique, dont le premier. Pour chacun, un premier processus joue le dernier tirage, puis le même tirage dans un autre historique fictif de même longueur, puis avec une autre forme de grille et d'autres paramètres s'il en existe, et enfin celui-là. Un processus neuf ne joue que celui-là, et les deux doivent donner les mêmes grilles et la même loi pour une même graine. Essayé sur des modèles fictifs : un historique court laissait passer celui qui n'utilise sa mémoire qu'après 100 tirages, et le dernier tirage seul laissait passer celui qui range ses calculs selon le nombre de tirages connus, une erreur courante.
+- **Sa loi est juste**, s'il en déclare une. Le moteur demande 20 grilles pour chacun de 50 tirages, quelle que soit la mise du test, et compare à la loi déclarée la fréquence des numéros, des paires de numéros et des grilles répétées, qui trahit des grilles liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
 
-Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par jeu, version du modèle, paramètres et forme de grille : un modèle contrôlé sur les 9 tirages du Grand Loto ne l'est pas pour le Loto. Il n'a pas lieu au démarrage, où rien n'arrêterait un modèle bloqué.
+Il est fait dans un processus de calcul, avec la limite de 5 minutes par appel, une fois par jeu, version du modèle, paramètres et forme de grille. Il n'a pas lieu au démarrage, où rien n'arrêterait un modèle bloqué.
 
 ### 4. Essais et passages
 
@@ -213,7 +213,7 @@ Une loi est demandée une seule fois par forme de grille si elle ne dépend pas 
 | Prédiction | réglage, complément par tirage, date du tirage, version de l'historique | les grilles à jouer |
 | Chance sur N tirages | réglage, complément par tirage, N, version de l'historique, numéro de l'historique refait s'il y en a un, grains | les mêmes répartitions que pour un test |
 
-Chaque clé comprend aussi la **version de calcul** : le numéro du moteur, celui du jeu et la version du modèle (point 3). Les deux numéros augmentent quand une correction change les résultats, et celui du jeu aussi quand la liste de ses indicateurs change.
+Chaque clé comprend aussi la **version de calcul** : le numéro du moteur, celui du jeu et la version du modèle (point 3). Les deux numéros augmentent quand une correction change les résultats, et celui du jeu aussi quand la liste de ses indicateurs change. NumPy ne garantit pas les mêmes tirages aléatoires d'une version à l'autre : un test sur des tirages de référence échoue tant que le numéro du moteur n'a pas suivi.
 
 **Répartitions.** Elles s'additionnent sans perte, ce qui permet de reprendre n'importe quel calcul interrompu :
 

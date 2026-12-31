@@ -37,7 +37,7 @@
 
 ## 5. Moteur d'évaluation
 
-- [ ] 5.1 Implémenter mises en centimes, essais, passages, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants et les bornes de 10 € et 10 000 €
+- [ ] 5.1 Implémenter mises en centimes, essais, passages, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants, les bornes de 10 € et 10 000 €, et des tirages aléatoires de référence qui signalent un changement de NumPy
 - [ ] 5.2 Implémenter le calcul par issues, le retour et le gros gain exacts, et la chance de gros lot ; vérifier les valeurs du scénario « Contrôle réussi » sur l'historique réel
 - [ ] 5.3 Implémenter le calcul par grilles réelles et le contrôle de chaque grille ; vérifier qu'il concorde avec le précédent sur le modèle aléatoire, Numéro7 et codes compris
 - [ ] 5.4 Implémenter les quatre indicateurs mesurés, les indicateurs propres à un jeu et la loterie étalon ; vérifier les scénarios de `performance-indicators` hors marges, les valeurs exactes de l'étalon à 330 € par un calcul indépendant et son nombre de tickets à 6, 184,80 et 10 000 €

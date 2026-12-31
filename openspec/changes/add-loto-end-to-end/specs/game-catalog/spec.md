@@ -51,7 +51,7 @@ Chaque jeu SHALL déclarer tous les éléments qui le concernent dans la table c
 Chaque jeu garde son historique et SHALL se mettre à jour séparément. Un jeu dérivé d'un autre SHALL pouvoir réutiliser son code de mise à jour, en ne déclarant que ce qui le distingue.
 
 #### Scenario: Jeu dérivé
-- **WHEN** un jeu de test dérive du Loto et ne déclare que son prix, ses options, le nom de son historique et sa première date
+- **WHEN** un jeu de test dérive du Loto et ne déclare que son identité, sa version, son prix, ses options, le nom de son historique et sa première date
 - **THEN** il se met à jour, se teste et se compare sans autre code
 - **AND** sa mise à jour ne modifie pas l'historique du Loto
 
