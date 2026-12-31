@@ -23,7 +23,7 @@ Un passage SHALL comporter un essai commençant à chaque tirage de l'historique
 - **AND** chaque tirage est joué exactement 11 000 fois
 
 ### Requirement: Mise égale
-Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle, et la mention « mise différente » si elle s'écarte de plus de 5 % de la mise demandée.
+Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. L'argent qui reste SHALL acheter autant de grilles simples que possible, réparties également entre les tirages de l'essai, sauf si le réglage refuse ce complément. Le système SHALL afficher la mise réelle, et la mention « mise différente » si, au prix le plus élevé, elle s'écarte de plus de 5 % de la mise demandée.
 
 #### Scenario: Tirages et complément
 - **WHEN** des réglages sont testés avec ces mises

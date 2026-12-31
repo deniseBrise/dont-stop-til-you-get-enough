@@ -72,7 +72,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 #### Scenario: Calcul corrigé entre-temps
 - **WHEN** la version de calcul a changé depuis le début d'un test en pause ou arrêté, ou que son modèle n'est plus proposé
 - **THEN** l'appli ne le reprend pas, en donne la raison et le marque « arrêté », pour qu'il ne retienne pas les suivants
-- **AND** ses résultats déjà calculés restent consultables, et elle propose un nouveau test avec les mêmes réglages, mises et passages
+- **AND** ses résultats déjà calculés restent consultables, et elle propose, si le modèle l'est encore, un nouveau test avec les mêmes réglages, mises et passages
 - **AND** un test encore en attente, qui n'a rien calculé, démarre avec la version actuelle, et l'appli prévient avant s'il rejoue un test enregistré
 
 ### Requirement: Échec isolé

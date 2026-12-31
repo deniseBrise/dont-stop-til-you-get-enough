@@ -61,7 +61,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 |---------|------|
 | `parameters()` | Options, valeurs, valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
 | `settings(choices)` | Réglages que donnent des valeurs cochées. Par défaut, leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » et « Uniquement » avec 5 numéros et 1 numéro Chance. |
-| `is_allowed(setting)`, `is_valid(ticket)` | Ce que le règlement permet, pour un réglage et pour une grille rendue par un modèle. |
+| `is_allowed(setting)`, `is_valid(ticket, form)` | Ce que le règlement permet pour un réglage, et si une grille rendue par un modèle le respecte et a bien la forme demandée. Le moteur contrôle leur nombre. |
 | `forms(setting)` | Forme des grilles du réglage et leur nombre par tirage, sans le complément : c'est ce que le moteur demande au modèle. |
 | `cost(setting, date)` | Prix d'un tirage à cette date, séparé entre les grilles et les jeux à part, comme Numéro7. |
 | `filler(setting)` | Grille simple qui sert de complément, ou rien si le réglage n'en veut pas. |

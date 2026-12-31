@@ -45,7 +45,7 @@ L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après 
 - **THEN** l'écran montre les grilles du premier, et donne accès aux autres par leur date
 
 ### Requirement: Tout réglage testé est utilisable
-Le système SHALL permettre de prédire avec n'importe quel réglage testé que la version installée du modèle accepte encore, même battu, incertain ou mal classé.
+Le système SHALL permettre de prédire avec n'importe quel réglage testé d'un jeu à historique réel, si la version installée du modèle l'accepte encore, même battu, incertain ou mal classé.
 
 #### Scenario: Réglage battu
 - **WHEN** l'utilisateur choisit un réglage battu
