@@ -7,7 +7,7 @@ Donne accès à tous les résultats calculés, au-delà du classement, et montre
 ## ADDED Requirements
 
 ### Requirement: Tableau de toutes les données
-Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise réelle, le nombre d'essais, le test, sa date, la version du modèle et celle de l'historique.
+Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise demandée et la mise réelle, le nombre d'essais, le test, sa date, la version du modèle et celle de l'historique.
 
 #### Scenario: Résultats de plusieurs tests
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests

@@ -91,7 +91,7 @@ Le système SHALL afficher chaque indicateur avec un intervalle à 95 % qui tien
 - **AND** la mention « marge non fiable » remplace cette marge si ces gains sont trop rares, selon l'exigence suivante
 
 ### Requirement: Marge non fiable
-Le système SHALL afficher « marge non fiable » à la place de la marge du retour et du gros gain d'un réglage quand, parmi ses couples différents d'une grille et d'un tirage, on attend moins de 5 gains d'au moins 1 000 € venant des numéros. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les essais qui sont trop peu nombreux.
+Le système SHALL afficher « marge non fiable » à la place de la marge du retour et du gros gain d'un réglage dont les numéros peuvent rapporter au moins 1 000 €, quand on attend moins de 5 de ces gains parmi ses couples différents d'une grille et d'un tirage. Il SHALL dire si ce sont les grilles qui manquent de variété, ou les essais qui sont trop peu nombreux.
 
 #### Scenario: Grille toujours identique
 - **WHEN** un modèle joue toujours la même grille simple, qu'il déclare ou non sa loi, et même si elle doit un bon résultat à un seul gros gain de l'historique
