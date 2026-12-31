@@ -162,9 +162,8 @@ Le système SHALL signaler comme « battu » un réglage classé, même « incer
 
 #### Scenario: Rôle du gros lot
 - **WHEN** une grille simple sans option est nettement moins bonne que la même avec 2nd tirage et Numéro7 sur les quatre indicateurs mesurés, à 330 €, mais garde la meilleure chance de gros lot
-- **THEN** elle est « battue » avec les objectifs où le gros lot pèse 5 %, le minimum
+- **THEN** elle est « battue » tant que le gros lot pèse 5 %, le minimum, ce que ne change pas le réglage des autres poids
 - **AND** elle ne l'est pas avec l'objectif « Viser le gros lot »
-- **AND** changer le poids d'un autre indicateur n'y change rien, car le gros lot reste à 5 %
 
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu
