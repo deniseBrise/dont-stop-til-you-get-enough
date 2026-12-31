@@ -60,7 +60,7 @@ Le système SHALL identifier chaque version d'un modèle par son numéro et par 
 - **AND** la nouvelle version n'est proposée qu'au redémarrage suivant
 
 ### Requirement: Contrôle du modèle
-Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si la loi qu'il déclare est nettement contredite par ses grilles : fréquence des numéros, des paires de numéros ou des grilles répétées. Le modèle aléatoire en est dispensé, car les tests du projet le contrôlent.
+Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si la loi qu'il déclare est nettement contredite par ses grilles : fréquence des numéros, des paires de numéros ou des grilles répétées. Seul le modèle aléatoire d'origine en est dispensé, car les tests du projet le contrôlent.
 
 #### Scenario: Modèles contrôlés
 - **WHEN** le premier test d'un modèle est lancé

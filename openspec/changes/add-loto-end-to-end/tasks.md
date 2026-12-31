@@ -33,7 +33,7 @@
 - [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier les scénarios de `prediction-models` correspondants, dont un modèle qui ne répond jamais
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique, et avec un modèle qui modifie l'historique reçu, sans effet sur les autres essais
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées
-- [ ] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier les scénarios de « Version d'un modèle », dont un fichier modifié pendant un test alors qu'un processus de calcul est remplacé, et la même empreinte quelles que soient les fins de ligne
+- [ ] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier que deux fichiers de même numéro donnent deux versions, et que les fins de ligne ne changent pas l'empreinte
 
 ## 5. Moteur d'évaluation
 
@@ -53,8 +53,8 @@
 
 - [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants et des indicateurs identiques avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'un essai au plus par cœur
-- [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés » et « Contrôle refusé ou interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, et un modèle utilisé par deux jeux fictifs aux bornes différentes
-- [ ] 7.4 Implémenter la reprise après plantage et le rejeu d'un test enregistré ; vérifier les scénarios de `evaluation-jobs` sur la reprise, avec une coupure au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, et le rejeu identique sur une ancienne version de l'historique
+- [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés » et « Contrôle refusé ou interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, un modèle utilisé par deux jeux fictifs aux bornes différentes, et le scénario « Modèle modifié », y compris pour le modèle aléatoire
+- [ ] 7.4 Implémenter la reprise après plantage et le rejeu d'un test enregistré ; vérifier les scénarios de `evaluation-jobs` sur la reprise, avec une coupure au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, le rejeu identique sur une ancienne version de l'historique, et un fichier de modèle modifié pendant un test alors qu'un processus de calcul est remplacé
 - [ ] 7.5 Isoler les échecs et les modèles trop lents ; vérifier la table « Étendue d'un échec » avec des modèles fictifs, et un modèle à 0,5 seconde par tirage à grosse mise
 - [ ] 7.6 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
 - [ ] 7.7 Mesurer le test de référence décrit dans la spec `settings-evaluation`, marges comprises ; vérifier qu'il dure moins de 60 secondes sur 2 cœurs

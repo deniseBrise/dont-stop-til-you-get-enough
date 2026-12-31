@@ -81,7 +81,7 @@ Le système SHALL calculer la marge de la note à partir des mêmes historiques 
 
 #### Scenario: Gros gain jamais observé
 - **WHEN** la loi des grilles n'est pas connue, qu'aucun des 111 900 essais à 330 € ne touche un gros gain et que l'objectif est « Viser un gros gain »
-- **THEN** la marge de la note est d'au moins 1,16 point : la marge de 3 essais donne 1,95 sur 100 à cet indicateur, qui compte pour 60 %
+- **THEN** la marge de la note est d'au moins 1,16 point : la marge de 3 essais donne 1,94 sur 100 à cet indicateur, qui compte pour 60 %
 
 ### Requirement: Marge combinée
 La marge combinée de deux réglages SHALL être la racine carrée de la somme des carrés de leurs marges s'ils ont la même version d'un modèle avec les mêmes paramètres du modèle, et la somme de leurs marges sinon.

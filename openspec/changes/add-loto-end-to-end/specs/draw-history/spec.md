@@ -41,7 +41,7 @@ Le système SHALL accepter le fichier officiel de la FDJ choisi par l'utilisateu
 - **THEN** l'historique et sa version sont les mêmes dans les trois cas
 
 ### Requirement: Contrôle des tirages
-Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide et unique, numéros dans les bornes et sans doublon, gains présents pour chaque rang, sauf ceux que le jeu déclare absents de son fichier, et toute autre donnée dont le calcul du jeu a besoin. Un fichier non conforme MUST être refusé en entier.
+Le système SHALL vérifier chaque tirage avant de l'enregistrer : date valide, unique et qui n'est pas dans le futur, numéros dans les bornes et sans doublon, gains présents pour chaque rang, sauf ceux que le jeu déclare absents de son fichier, et toute autre donnée dont le calcul du jeu a besoin. Un fichier non conforme MUST être refusé en entier.
 
 #### Scenario: Ligne invalide
 - **WHEN** un fichier contient un tirage avec un numéro 50 ou un gain manquant
