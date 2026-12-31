@@ -43,6 +43,7 @@ Le système SHALL mettre en file les tests lancés pendant un calcul et les exé
 #### Scenario: Redémarrage avec des tests non terminés
 - **WHEN** l'appli redémarre alors que la file n'était pas vide
 - **THEN** aucun de ses tests ne démarre avant que l'utilisateur relance la file, ce que l'appli propose, même s'il en arrête un ou en ajoute un nouveau, qui prend la dernière place
+- **AND** la relancer reprend d'abord le test interrompu, puis les suivants dans l'ordre
 - **AND** si la file était vide, ou qu'il n'y reste aucun de ces tests, un nouveau test démarre dès qu'il est lancé
 
 #### Scenario: Prédiction demandée pendant un test
@@ -64,7 +65,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 
 #### Scenario: Fermeture brutale
 - **WHEN** l'appli est tuée pendant un test, alors que d'autres sont en attente, puis relancée
-- **THEN** la file garde son ordre et l'appli propose de reprendre le test, sans le lancer d'office
+- **THEN** la file garde son ordre, et le test ne reprend que si l'utilisateur la relance
 - **AND** aucun calcul n'a continué après la fin de l'appli
 - **AND** le résultat final est identique à celui d'un test non interrompu, même s'il avait été mis en pause au milieu d'un réglage
 

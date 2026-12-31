@@ -120,7 +120,7 @@ Le système SHALL signaler « à actualiser » tout résultat qui n'utilise pas 
 | Changement | Résultats concernés |
 |------------|---------------------|
 | Tirage ajouté, corrigé ou retiré | ceux du jeu |
-| Correction du jeu, ou de la liste de ses indicateurs | ceux du jeu |
+| Correction du jeu, ou de la liste de ses indicateurs | ceux du jeu et des jeux qui en dérivent |
 | Correction du moteur | tous |
 
 - **AND** la modification d'un modèle n'en périme aucun, car elle crée une autre version de ce modèle
