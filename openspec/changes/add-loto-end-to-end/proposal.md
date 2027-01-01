@@ -9,17 +9,18 @@ Le but, les principes et le vocabulaire sont fixés dans `docs/cadrage.md`.
 ## What Changes
 
 - Un catalogue de jeux et de modèles : déposer un fichier suffit pour en ajouter un.
-- Le Loto complet : 2nd tirage, Numéro7, grilles multiples complétées ou non par des grilles simples, codes Loto, prix et gains officiels.
+- Le Loto complet : 2nd tirage, Numéro7, grilles multiples, codes Loto, prix et gains officiels.
 - L'historique officiel de la FDJ, téléchargé à la demande de l'utilisateur ou importé à la main.
-- Deux modèles : l'aléatoire, dont le résultat théorique se calcule exactement, et la grille fixe, qui joue toujours les numéros saisis par l'utilisateur.
+- Deux modèles : l'aléatoire, dont le résultat théorique se calcule exactement, et la grille fixe, qui joue à chaque tirage les grilles saisies par l'utilisateur.
+- Une table où chaque modèle range ce qu'il veut, rattaché à l'UUID d'un test, d'un passage ou d'un tirage, sans pouvoir y lire l'avenir.
 - Un moteur qui teste tous les réglages de la même façon, sur tout l'historique, à mise égale.
 - Cinq indicateurs avec leur marge d'erreur, une note sur 100 par rapport à une loterie étalon, la même pour tous les jeux, et quatre objectifs.
 - Des calculs en arrière-plan : progression, pause, arrêt et reprise après une fermeture ou un plantage.
-- Trois écrans : Tester, Comparer et Prédire. Comparer donne aussi accès à toutes les données et aux réglages pas encore testés.
+- Trois écrans : Tester, Comparer et Prédire, pour le jeu choisi dans un volet à gauche. Comparer donne aussi accès à toutes les données et aux réglages pas encore testés.
 - Des prédictions toutes enregistrées d'office, puis vérifiées quand les tirages sont publiés.
 - Une aide qui définit le vocabulaire de l'appli.
 
-Hors de ce changement : Euromillions, Super Loto, Grand Loto et la comparaison entre jeux (jalon 3), l'accueil, la visite de départ et l'installation simplifiée (jalon 4).
+Hors de ce changement : Super Loto, Grand Loto, Euromillions et la comparaison entre jeux (jalon 3), l'accueil, la visite de départ et l'installation simplifiée (jalon 4).
 
 ## Capabilities
 

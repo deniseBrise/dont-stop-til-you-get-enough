@@ -52,12 +52,13 @@ Deux garde-fous complètent ces principes :
 | Terme | Sens |
 |-------|------|
 | Jeu | Un jeu de hasard avec ses règles, ses prix, ses gains et ses données. |
+| Tirage | Les numéros tirés au sort pour un jeu à une date, avec les gains payés ce jour-là. Au Loto, le 2nd tirage du même soir en fait partie. Les tirages connus forment l'historique du jeu. |
 | Option | Un choix proposé par le jeu (2nd tirage, Étoile+, Numéro7…). |
 | Paramètre du modèle | Un choix qui règle le modèle, sans existence sur le bulletin (plage des numéros tirés…). |
 | Réglage | Une combinaison complète : options et paramètres du jeu, modèle et paramètres du modèle. |
 | Mise | La somme jouée pendant un essai. |
 | Grille multiple | Une grille qui réunit plusieurs grilles simples, dont la plupart des numéros sont en commun. Elle se joue, et gagne, comme une seule grille. |
-| Complément | Les grilles simples achetées avec l'argent que le réglage laisse sur la mise. |
+| Complément | Les grilles simples ajoutées à un réglage de grilles simples, avec l'argent qui reste sur la mise. |
 | Essai | Une suite de tirages consécutifs joués avec un réglage. Leur nombre dépend de la mise et du prix le plus élevé de l'historique : la mise n'est jamais dépassée. |
 | Version d'un modèle | Son numéro et l'empreinte de son fichier. Un modèle modifié compte comme un nouveau modèle : les résultats de l'ancienne version restent valables. |
 | Passage | Une série d'essais où chaque tirage de l'historique sert une fois de point de départ. C'est comme un joueur, avec sa graine, gardée pour tous les tests, les mises à jour et les prédictions. |
@@ -108,9 +109,9 @@ gros lot reste, car elle ne demande pas ce montant.
 | Jeu | Grille simple | Tirages | Historique retenu | Options |
 |-----|--------------:|---------|-------------------|---------|
 | Loto | 2,20 € | lundi, mercredi, samedi | depuis novembre 2019, 1 119 tirages | 2nd tirage, Numéro7, grilles multiples |
-| Euromillions | 2,50 € | mardi, vendredi | depuis février 2020, 721 tirages | Étoile+, grilles multiples |
 | Super Loto | 3,00 € | dates annoncées | depuis juillet 2019, 35 tirages | Numéro7, grilles multiples |
 | Grand Loto | 5,00 € | un ou deux par an | depuis décembre 2019, 9 tirages | Numéro7, grilles multiples |
+| Euromillions | 2,50 € | mardi, vendredi | depuis février 2020, 721 tirages | Étoile+, grilles multiples |
 
 Super Loto et Grand Loto sont des **jeux séparés** du Loto, dont ils dérivent. Ils
 partagent les mêmes numéros, mais ont leur prix, leur calendrier, leur historique
@@ -120,14 +121,17 @@ et leurs règles de gros lot, et n'ont pas de 2nd tirage.
 
 - Le modèle **aléatoire**. Son résultat théorique se calcule exactement, ce qui
   permet de prouver que le moteur est juste.
-- Le modèle à **grille fixe**, qui joue toujours les numéros saisis par
-  l'utilisateur.
+- Le modèle à **grille fixe**, qui joue à chaque tirage les grilles saisies par
+  l'utilisateur, autant qu'il en faut pour le test.
+
+Chaque modèle peut ranger ce qu'il veut en base, rattaché à un test, un passage ou
+un tirage, sans jamais pouvoir y lire l'avenir.
 
 ### Hors MVP
 
 - Autres modèles : fréquences des numéros, etc.
 - Choix du passage qui fait les prédictions.
-- Données propres à un modèle, gardées d'un tirage au suivant.
+- Suppression d'un test et de ses résultats.
 - Jeux à données générées, comme le video poker. Le contrat d'un jeu les prévoit
   dès le départ.
 - Anglais. Les textes sont regroupés pour faciliter la traduction.
@@ -144,6 +148,8 @@ et leurs règles de gros lot, et n'ont pas de 2nd tirage.
 - **Dash** pour l'interface, **NumPy** pour les calculs, **SQLite** pour le
   stockage local.
 - Uniquement des composants libres. Licence du projet : MIT.
+- Les logos des jeux sont ceux de la FDJ. Ce sont des marques protégées : l'appli les
+  télécharge avec l'historique, et le dépôt public ne les contient pas.
 
 ## 8. Faits vérifiés
 

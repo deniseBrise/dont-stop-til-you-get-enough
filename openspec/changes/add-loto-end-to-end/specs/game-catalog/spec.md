@@ -28,14 +28,14 @@ Chaque jeu SHALL déclarer tous les éléments qui le concernent dans la table c
 
 | Élément | Jeux concernés |
 |---------|----------------|
-| Identité et numéro de version | tous |
+| Identité, place dans la liste des jeux et numéro de version | tous |
 | Options et paramètres, leurs valeurs cochées au départ et les cas où ils s'appliquent | tous |
 | Combinaisons et grilles autorisées, grilles que joue un réglage et son complément, bons numéros d'une grille | tous |
 | Coût d'un tirage, calcul des gains et de la chance de gros lot, loi des tirages | tous |
 | Source des données | tous |
 | Première date retenue, calendrier, adresse et taille approximative de la source, recherche et lecture de l'historique | ceux à historique réel |
 | Création des tirages | ceux à données générées |
-| Indicateurs propres, mentions à afficher et limites d'une prise de jeu | ceux qui en ont |
+| Logo, indicateurs propres, mentions à afficher et limites d'une prise de jeu | ceux qui en ont |
 
 - **AND** le coût, le gain et la chance de gros lot sont calculables pour chaque combinaison autorisée et évaluable
 

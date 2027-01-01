@@ -35,6 +35,30 @@ L'interface SHALL donner accès aux écrans Tester, Comparer, Prédire et Aide d
 - **WHEN** un test est en cours
 - **THEN** chaque page affiche son avancement et un accès à son suivi
 
+### Requirement: Volet des jeux
+Les écrans Tester, Comparer et Prédire SHALL montrer à gauche la liste des jeux, chacun avec son logo et son nombre de tirages, dans l'ordre que déclarent leurs fichiers : Loto, Super Loto, Grand Loto, Euromillions. Le jeu choisi SHALL valoir pour ces trois écrans, et rester choisi à la prochaine ouverture.
+
+#### Scenario: Changement de jeu
+- **WHEN** l'utilisateur choisit un autre jeu dans l'écran Comparer, puis ouvre Tester et Prédire
+- **THEN** les trois écrans portent sur ce jeu : ses résultats, ses options et ses prochains tirages
+- **AND** ce choix ne lance aucun calcul ni téléchargement
+
+#### Scenario: Jeu sans historique
+- **WHEN** un jeu n'a pas encore d'historique
+- **THEN** le volet l'indique à la place du nombre de tirages
+
+#### Scenario: Logo manquant
+- **WHEN** le logo d'un jeu n'a pas encore été récupéré, ou n'existe pas
+- **THEN** le nom du jeu s'affiche à la place
+
+#### Scenario: Jeu retiré
+- **WHEN** le fichier d'un jeu déjà testé a été retiré, ou ne se charge plus
+- **THEN** le jeu reste dans le volet, avec une mention qui le dit, et ses résultats restent consultables
+
+#### Scenario: Petit écran
+- **WHEN** la page fait 390 pixels de large
+- **THEN** la liste des jeux passe au-dessus de l'écran, et la page ne défile pas de gauche à droite
+
 ### Requirement: Aide et vocabulaire
 L'interface SHALL proposer une aide qui définit en langage simple chaque terme de l'appli : vocabulaire du cadrage, indicateurs, note et mentions du classement, avec une recherche.
 

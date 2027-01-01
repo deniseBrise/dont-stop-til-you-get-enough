@@ -9,7 +9,7 @@ le précédent aura appris.
 |-------|---------|------|
 | 1. Cadrage | Cadrage, feuille de route, spec détaillée du jalon 2 | Terminé |
 | 2. Loto de bout en bout | Un jeu et deux modèles, des données à la prédiction | Spécifié |
-| 3. Plusieurs jeux | Euromillions, Super Loto, Grand Loto, comparaison entre jeux | À spécifier |
+| 3. Plusieurs jeux | Super Loto, Grand Loto, Euromillions, comparaison entre jeux | À spécifier |
 | 4. Accueil et installation | Accueil, visite de départ, installation simple, guide | À spécifier |
 
 **Le MVP est atteint à la fin du jalon 4.**
@@ -20,7 +20,7 @@ Changement `add-loto-end-to-end`. À la fin, on peut :
 
 - récupérer l'historique officiel du Loto, ou l'importer à la main ;
 - cocher des options et lancer un test, le mettre en pause, l'arrêter, le reprendre ;
-- tester ses propres numéros avec le modèle à grille fixe ;
+- tester ses propres grilles avec le modèle à grille fixe ;
 - comparer les réglages avec les cinq indicateurs, leurs marges et la note ;
 - consulter toutes les données dans un tableau triable et filtrable ;
 - voir les réglages peu testés et calculer ceux qui manquent ;
@@ -37,11 +37,11 @@ résultat.
   jeu : celui du Loto contient toutes les colonnes utiles aux deux autres.
 - Ajouter au moteur le calcul sans le premier rang de gain, repère compris : le
   jalon 2 n'enregistre que des résultats qui le comprennent.
-- Écran « Les jeux entre eux » : indicateurs communs, mise égale, sans le premier
-  rang de gain, sauf pour la chance de gros lot. Chaque jeu y est représenté par des
-  grilles simples, plusieurs par tirage si son historique est trop court pour la
-  mise, et par son meilleur réglage testé. L'alerte « peu de tirages » du jalon 2 y
-  figure aussi.
+- Écran « Comparer les jeux », ouvert depuis le volet des jeux : indicateurs communs,
+  mise égale, sans le premier rang de gain, sauf pour la chance de gros lot. Chaque
+  jeu y est représenté par des grilles simples, plusieurs par tirage si son
+  historique est trop court pour la mise, et par son meilleur réglage testé.
+  L'alerte « peu de tirages » du jalon 2 y figure aussi.
 
 **Terminé quand :** l'ajout de ces jeux n'a demandé aucun changement hors de leurs
 propres fichiers, sauf le calcul sans le premier rang et le nouvel écran de
@@ -49,7 +49,7 @@ comparaison.
 
 ## Jalon 4 : accueil et installation
 
-- Accueil avec le meilleur réglage déjà testé pour l'objectif choisi.
+- Accueil avec, pour le jeu choisi, le meilleur réglage déjà testé selon l'objectif.
 - Visite de départ facultative, sans calcul lancé d'office.
 - Installation en quelques commandes sous Linux, macOS et Windows.
 - Guide d'utilisation et guide « ajouter un jeu ou un modèle ».
@@ -62,8 +62,8 @@ obtient un premier résultat avec le seul guide.
 Sans ordre arrêté :
 
 - modèle par fréquences des numéros ;
-- données propres à un modèle, demandées par le propriétaire du projet : rangées par
-  passage et par tirage, pour qu'un modèle n'y lise jamais un tirage futur ;
+- suppression d'un test, de ses résultats et des données que les modèles y ont
+  rattachées, demandée par le propriétaire du projet. Les prédictions restent ;
 - choix du passage qui fait les prédictions, demandé par le propriétaire du projet.
   L'écran dira que le meilleur passage du passé n'a pas plus de chances ensuite : sur
   l'historique réel du Loto, le meilleur de 100 sur la première moitié des tirages

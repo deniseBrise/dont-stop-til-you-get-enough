@@ -7,11 +7,11 @@ Applique un réglage testé aux prochains tirages, puis confronte ces prédictio
 ## ADDED Requirements
 
 ### Requirement: Prédire les prochains tirages
-Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 10 et valant 1 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit son nombre moyen de grilles simples par tirage, arrondi à l'entier inférieur. Les grilles SHALL être celles du passage n° 1.
+Le système SHALL produire les grilles des N prochains tirages du jeu, N allant de 1 à 10 et valant 1 par défaut, avec leur date et le réglage choisi, dans la limite des tirages dont le jeu connaît les règles. Un réglage avec complément SHALL être prédit avec la mise d'un de ses résultats : chaque tirage reçoit en plus le nombre moyen de grilles de complément par tirage, arrondi à l'entier inférieur. Les grilles SHALL être celles du passage n° 1.
 
 #### Scenario: Réglage avec complément
-- **WHEN** l'utilisateur prédit 3 tirages avec un réglage « Oui » à 184,80 €, testé à 330 €
-- **THEN** chaque tirage a sa grille multiple et 66 grilles simples, soit 330 € par tirage
+- **WHEN** l'utilisateur prédit 3 tirages avec un réglage de 100 grilles simples, testé à 330 €
+- **THEN** chaque tirage a 150 grilles simples, soit 330 € par tirage
 
 #### Scenario: Tirage déjà passé
 - **WHEN** l'utilisateur prédit alors qu'une mise à jour de l'historique lui est proposée
@@ -29,16 +29,16 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 - **AND** s'il échoue, rend une grille invalide ou répond après l'heure limite, la demande s'arrête et l'appli en donne la cause : rien n'est enregistré pour ce tirage, et les chiffres affichés portent sur les tirages déjà produits, qui sont gardés
 
 ### Requirement: Grilles lisibles
-L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après un résumé en une phrase de ce qu'il faut jouer et de son prix. Avant le tirage, les grilles multiples SHALL venir d'abord, puis les grilles simples, toutes numérotées. Au-delà de 100 grilles, la liste SHALL être découpée en pages, avec le nombre total de grilles toujours visible.
+L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après un résumé en une phrase de ce qu'il faut jouer et de son prix. Avant le tirage, les grilles SHALL être numérotées dans l'ordre où le modèle les donne. Au-delà de 100 grilles, la liste SHALL être découpée en pages, avec le nombre total de grilles toujours visible.
 
-#### Scenario: Une grille multiple et beaucoup de grilles simples
-- **WHEN** l'utilisateur prédit le prochain tirage avec un réglage « Oui » de 9 numéros et 1 numéro Chance, testé à 390 €
-- **THEN** l'écran résume : 1 grille multiple de 9 numéros et 51 grilles simples, pour 389,40 €, sur au moins 9 bulletins
-- **AND** il montre la grille multiple avec ses numéros cochés, son prix de 277,20 € et les 126 grilles simples qu'elle vaut, puis les 51 grilles simples en liste compacte
+#### Scenario: Beaucoup de grilles simples
+- **WHEN** l'utilisateur prédit le prochain tirage avec un réglage de 100 grilles simples, testé à 330 €
+- **THEN** l'écran résume : 150 grilles simples, pour 330 €, sur au moins 25 bulletins
+- **AND** il les montre en liste compacte, par pages de 100, et une page s'affiche en moins d'une seconde
 
-#### Scenario: Plus grand nombre de grilles au Loto
-- **WHEN** un tirage compte 100 grilles multiples et 2 145 grilles simples
-- **THEN** elles s'affichent par pages de 100, et une page s'affiche en moins d'une seconde
+#### Scenario: Grille multiple
+- **WHEN** il prédit ce tirage avec une grille multiple de 9 numéros et 1 numéro Chance
+- **THEN** l'écran la montre avec ses numéros cochés, son prix de 277,20 € et les 126 grilles simples qu'elle vaut
 
 #### Scenario: Plusieurs tirages
 - **WHEN** l'utilisateur prédit 3 tirages
@@ -107,7 +107,7 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **AND** chaque bon numéro est mis en évidence dans la grille et dans le tirage, à part pour le tirage principal et le 2nd tirage, et une légende l'explique
 
 #### Scenario: Beaucoup de grilles à vérifier
-- **WHEN** une prédiction de 52 grilles est vérifiée
+- **WHEN** une prédiction de 150 grilles est vérifiée
 - **THEN** l'écran donne le nombre de grilles gagnantes et le gain total, puis les grilles avec leur numéro, de la plus gagnante à la moins gagnante
 
 #### Scenario: Tirage corrigé
@@ -131,5 +131,5 @@ Le total SHALL compter une seule prédiction par tirage et par réglage, complé
 |----------------------------|----------------------|
 | Même réglage et même complément, mais des grilles différentes, car l'historique, le jeu ou le moteur a changé | la dernière produite avant l'heure limite de prise de jeu ; les autres portent la mention « remplacée » |
 | Mêmes choix, avec deux versions du modèle | les deux, car une version modifiée est un autre modèle |
-| « Oui » testé à 330 €, puis à 1 000 € : 66 et 6 grilles simples | les deux, qui sont distinctes |
-| « Oui » puis « Uniquement », quand le complément moyen, inférieur à une grille par tirage, est arrondi à 0 | une seule, car c'est la même prédiction |
+| 100 grilles simples testées à 330 €, puis à 1 000 € : 50 et 13 grilles de complément par tirage | les deux, qui sont distinctes |
+| 1 grille simple et un jeu Numéro7 à 2 €, testés à 110 €, puis à 330 € : le complément moyen, inférieur à une grille par tirage, est arrondi à 0 | une seule, car c'est la même prédiction |

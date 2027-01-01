@@ -52,6 +52,26 @@ Quand un modèle ne déclare pas sa loi, le système SHALL garder les grilles qu
 - **THEN** seuls ces 3 tirages demandent de nouvelles grilles, marges à part
 - **AND** si un ancien tirage est corrigé, tous ceux qui le suivent en demandent aussi
 
+### Requirement: Données d'un modèle
+Un modèle SHALL pouvoir ranger ce qu'il veut dans une table réservée aux modèles, chaque objet étant rattaché à l'UUID d'un test, d'un passage ou d'un tirage, et le relire plus tard. Il MUST NOT y retrouver un objet rangé en jouant un tirage plus récent ou sur un historique différent, ni un objet d'un autre modèle ou d'une autre version du sien, sauf les grilles saisies par l'utilisateur.
+
+#### Scenario: Calcul réutilisé
+- **WHEN** un modèle lent range son calcul avec l'UUID du tirage qu'il joue, puis rejoue ce tirage pour un autre passage, même après un redémarrage
+- **THEN** il relit ce calcul au lieu de le refaire
+
+#### Scenario: Aucun indice sur l'avenir
+- **WHEN** un modèle range tous les tirages qu'il voit en jouant celui du 28 décembre 2026, puis joue celui du 1er janvier 2024
+- **THEN** il ne retrouve rien de ce qu'il a rangé à ce moment-là
+- **AND** il ne retrouve pas non plus, sur le vrai historique, ce qu'il a rangé sur un historique refait
+
+#### Scenario: Ancien tirage corrigé
+- **WHEN** la FDJ corrige un ancien tirage
+- **THEN** les objets rangés en jouant les tirages suivants ne sont plus rendus, et ceux d'avant le restent
+
+#### Scenario: Appel interrompu
+- **WHEN** un modèle échoue ou est arrêté avant d'avoir rendu ses grilles
+- **THEN** rien de ce qu'il a rangé pendant cet appel n'est gardé
+
 ### Requirement: Aucun accès au futur
 Pour jouer un tirage, le système SHALL ne fournir au modèle que les tirages strictement antérieurs à celui-ci.
 
@@ -74,7 +94,7 @@ Le système SHALL identifier chaque version d'un modèle par son numéro et par 
 - **AND** la nouvelle version n'est proposée qu'au redémarrage suivant
 
 ### Requirement: Contrôle du modèle
-Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent de ce qu'il a reçu lors d'appels précédents, ou si ses grilles contredisent nettement la loi qu'il déclare. Seuls les modèles fournis avec l'appli, non modifiés, en sont dispensés, car les tests du projet les contrôlent.
+Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent du test, ou de ce qu'il a reçu ou rangé lors d'appels précédents, ou si ses grilles contredisent nettement la loi qu'il déclare. Seuls les modèles fournis avec l'appli, non modifiés, en sont dispensés, car les tests du projet les contrôlent.
 
 #### Scenario: Modèles contrôlés
 - **WHEN** le premier test d'un modèle est lancé
@@ -83,7 +103,9 @@ Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un m
 | Modèle de test | Résultat |
 |----------------|----------|
 | Il retient les tirages reçus et s'en sert pour jouer un tirage plus ancien, même seulement à partir de 100 tirages connus | refusé |
-| Il réutilise un calcul fait pour un autre tirage, un autre historique, une autre forme de grille, d'autres paramètres, un autre nombre de grilles ou une autre graine | refusé |
+| Il réutilise un calcul fait pour un autre tirage, un autre historique, une autre forme de grille, d'autres paramètres, un autre nombre de grilles ou une autre graine, qu'il l'ait gardé en mémoire ou rangé dans ses données | refusé |
+| Il range une graine tirée au hasard, au lieu de partir de celle du passage | refusé |
+| Il range un calcul avec tout ce dont il dépend, et le refait s'il ne le retrouve pas | accepté |
 | Il déclare une loi uniforme mais garde la même grille pendant tout un essai, même si le test ne joue qu'un tirage par essai | refusé |
 | Il déclare une loi uniforme mais ne joue que des grilles toutes paires ou toutes impaires, où chaque numéro sort aussi souvent que prévu | refusé |
 | Il déclare une loi uniforme mais répartit les numéros entre les grilles d'un même tirage, pour qu'elles en aient le moins possible en commun | refusé |
@@ -91,7 +113,7 @@ Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un m
 
 #### Scenario: Contrôle refusé ou interrompu
 - **WHEN** le contrôle refuse le modèle, ou que celui-ci se bloque ou plante pendant le contrôle, pour une forme de grille et des paramètres du modèle
-- **THEN** seuls les réglages qui jouent cette forme avec ces paramètres, même en complément, sont « en échec », avec la cause
+- **THEN** seuls les réglages qui jouent cette forme avec ces paramètres sont « en échec », avec la cause
 - **AND** les autres sont calculés, et les résultats obtenus après un contrôle réussi restent valables
 
 ### Requirement: Modèle aléatoire
@@ -111,17 +133,20 @@ Le système SHALL fournir un modèle qui choisit chaque grille au hasard, de fa�
 - **THEN** seule la valeur « tous » est proposée, car les autres plages seraient vides ou identiques
 
 ### Requirement: Modèle à grille fixe
-Le système SHALL fournir un modèle qui joue à chaque tirage la grille saisie par l'utilisateur, simple ou multiple, et aucune autre. S'il faut plusieurs grilles par tirage, il joue plusieurs fois la même. Une grille saisie SHALL être testée seulement avec les réglages qui ne jouent que des grilles de sa forme, complément compris.
+Le système SHALL fournir un modèle qui joue à chaque tirage les grilles saisies par l'utilisateur, et aucune autre. Un réglage de N grilles par tirage SHALL jouer les N premières grilles saisies de la forme qu'il demande, toutes différentes. Ces grilles SHALL être gardées dans les données du modèle, rattachées à l'UUID du test.
 
-#### Scenario: Grille simple
-- **WHEN** l'utilisateur teste les numéros 3, 7, 12, 25 et 41 avec le numéro Chance 4, à 330 €, avec 1 puis 10 grilles par tirage
-- **THEN** cette grille est jouée 1 fois à chacun des 150 tirages d'un essai, puis 10 fois à chacun de ses 15 tirages
+#### Scenario: Une puis dix grilles
+- **WHEN** l'utilisateur saisit 10 grilles simples et les teste à 330 €, avec 1 puis 10 grilles par tirage
+- **THEN** la première est jouée seule à chacun des 150 tirages d'un essai, puis les 10 ensemble à chacun de ses 15 tirages
 
-#### Scenario: Grille multiple
-- **WHEN** l'utilisateur saisit 7 numéros et 1 numéro Chance, et que toutes les cases sont cochées
-- **THEN** cette grille n'est testée qu'avec « uniquement », 7 numéros et 1 numéro Chance
-- **AND** l'appli explique qu'avec « oui », le complément demanderait une grille simple que l'utilisateur n'a pas saisie
+#### Scenario: Grilles relues
+- **WHEN** un test à grilles saisies est repris, rejoué ou sert à prédire, même après une modification du modèle
+- **THEN** les grilles jouées sont celles de ce test
 
-#### Scenario: Grille simple non classée
-- **WHEN** le test d'une grille simple est terminé
-- **THEN** ses indicateurs sont affichés, sans rang : un seul gros gain de l'historique peut changer son retour, qui a donc la mention « marge non fiable »
+#### Scenario: Mêmes grilles dans deux tests
+- **WHEN** deux tests jouent les mêmes grilles saisies, avec les mêmes options et la même mise
+- **THEN** ils portent sur le même réglage
+
+#### Scenario: Grilles simples non classées
+- **WHEN** un test joue de 1 à 100 grilles simples saisies par tirage
+- **THEN** ses indicateurs sont affichés, sans rang : un seul gros gain de l'historique peut changer leur retour, qui a donc la mention « marge non fiable »

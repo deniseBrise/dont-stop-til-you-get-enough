@@ -7,7 +7,7 @@ Donne accès à tous les résultats calculés, au-delà du classement, et montre
 ## ADDED Requirements
 
 ### Requirement: Tableau de toutes les données
-Le système SHALL présenter tous les résultats enregistrés dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise demandée et la mise réelle, le nombre d'essais, le test, sa date, la version du modèle et celle de l'historique.
+Le système SHALL présenter tous les résultats enregistrés du jeu choisi dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise demandée et la mise réelle, le nombre d'essais, le test, sa date, la version du modèle et celle de l'historique.
 
 #### Scenario: Résultats de plusieurs tests
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests
@@ -30,16 +30,16 @@ Chaque colonne SHALL être triable et filtrable, par valeurs pour un paramètre 
 - **AND** une action retire tous les filtres
 
 #### Scenario: Résultat commun à plusieurs choix
-- **WHEN** un résultat à 330 € vaut à la fois pour « Oui » et « Uniquement », et que l'utilisateur filtre l'une de ces deux valeurs
+- **WHEN** un résultat à 20 € vaut à la fois pour 1, 2 et 5 grilles par tirage, et que l'utilisateur filtre l'une de ces trois valeurs
 - **THEN** il reste affiché, même si cette valeur n'était pas cochée dans son test
-- **AND** la couverture le compte comme testé pour chacune des deux
+- **AND** la couverture le compte comme testé pour chacune des trois
 
 #### Scenario: Colonnes choisies
 - **WHEN** l'utilisateur masque ou déplace une colonne
 - **THEN** son choix est conservé à la prochaine ouverture
 
 ### Requirement: Grand nombre de résultats
-Le tableau SHALL rester utilisable avec 1 500 000 résultats, l'ordre de grandeur du plus grand test possible au Loto : tous les réglages avec 50 mises proches de 10 000 €.
+Le tableau SHALL rester utilisable avec 1 500 000 résultats, le double du plus grand test possible au Loto : tous les réglages avec 50 mises.
 
 #### Scenario: Tri d'un très grand tableau
 - **WHEN** l'utilisateur trie ou filtre une colonne, note comprise
@@ -47,7 +47,7 @@ Le tableau SHALL rester utilisable avec 1 500 000 résultats, l'ordre de grandeu
 - **AND** l'écran indique que le tri est en cours
 
 ### Requirement: Couverture des tests
-Pour un jeu, la version installée d'un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées. Pour une grille à saisir, seules les grilles déjà saisies comptent.
+Pour un jeu, la version installée d'un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées. Un modèle à grilles saisies n'y figure pas, car ses réglages dépendent des grilles de l'utilisateur.
 
 #### Scenario: Valeur peu testée
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5
@@ -78,8 +78,8 @@ Depuis la couverture, le système SHALL permettre de préparer un test des régl
 - **AND** le calcul démarre seulement après confirmation
 
 #### Scenario: Après une mise à jour
-- **WHEN** 11 réglages sont à actualiser et 14 236 n'ont jamais été testés
-- **THEN** l'appli annonce 14 247 réglages, dont 11 à actualiser
+- **WHEN** 11 réglages sont à actualiser et 7 597 n'ont jamais été testés
+- **THEN** l'appli annonce 7 608 réglages, dont 11 à actualiser
 
 #### Scenario: Rien à calculer
 - **WHEN** aucun réglage jouable n'est manquant ni à actualiser

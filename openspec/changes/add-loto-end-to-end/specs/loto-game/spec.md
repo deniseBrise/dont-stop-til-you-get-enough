@@ -29,10 +29,10 @@ Le système SHALL accepter les grilles multiples admises par le règlement, et l
 - **THEN** le gain est la somme de 2 combinaisons à 4 bons numéros et de 4 combinaisons à 3 bons numéros
 
 ### Requirement: Option Grilles multiples
-Le système SHALL proposer une option « Grilles multiples » à trois valeurs. « Non » joue des grilles simples. « Oui » joue des grilles multiples, puis des grilles simples en complément avec l'argent qui reste. « Uniquement » joue des grilles multiples sans complément. Une grille de 5 numéros et 1 numéro Chance est une grille simple : avec « Oui » ou « Uniquement », ce croisement n'est pas un réglage.
+Le système SHALL proposer une option « Grilles multiples » à deux valeurs. « Non » joue des grilles simples, et l'argent qui reste sur la mise en achète d'autres. « Oui » ne joue que des grilles multiples, et l'argent qui reste n'est pas joué. Une grille de 5 numéros et 1 numéro Chance est une grille simple : avec « Oui », ce croisement n'est pas un réglage.
 
 #### Scenario: Complément avec options
-- **WHEN** un réglage « Oui » comprend le 2nd tirage et un jeu Numéro7
+- **WHEN** un réglage « Non » comprend le 2nd tirage et un jeu Numéro7, et que l'argent qui reste permet d'ajouter des grilles
 - **THEN** chaque grille du complément a aussi le 2nd tirage et coûte 3 €
 - **AND** aucun jeu Numéro7 n'est ajouté
 
@@ -108,13 +108,13 @@ Le système SHALL connaître les jours de tirage du Loto, lundi, mercredi et sam
 Le jeu SHALL déclarer les limites que son règlement fixe à une prise de jeu, au Loto 6 grilles et 4 000 € par bulletin. Quand ce qu'il faut jouer pour un tirage les dépasse, l'appli SHALL dire sur combien de bulletins le répartir au moins.
 
 #### Scenario: Prédiction à répartir
-- **WHEN** une prédiction demande 1 grille multiple et 51 grilles simples pour 389,40 €, puis une autre 2 245 grilles pour 9 999 €
-- **THEN** l'appli indique au moins 9 bulletins, puis au moins 375
+- **WHEN** une prédiction demande 10 grilles pour 22 €, puis une autre 150 grilles pour 330 €
+- **THEN** l'appli indique au moins 2 bulletins, puis au moins 25
 
 ### Requirement: Façons de jouer non modélisées
-Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », mélange de grilles multiples de formes différentes sur un même tirage, et 2nd tirage sur une partie seulement des grilles.
+Le système SHALL indiquer les façons de jouer qui ne sont pas proposées, et pourquoi : « Jeu en groupe », « Packs MultiChances », mélange de grilles simples et multiples, ou de grilles multiples de formes différentes, sur un même tirage, et 2nd tirage sur une partie seulement des grilles.
 
 #### Scenario: Consultation des options
 - **WHEN** l'utilisateur ouvre l'aide des options du Loto
 - **THEN** il lit que les deux premières partagent entre joueurs des combinaisons déjà couvertes par les grilles simples et multiples
-- **AND** que les grilles d'un réglage ont toutes les mêmes options, et ses grilles multiples la même forme, chaque choix pouvant être testé séparément
+- **AND** que les grilles d'un réglage ont toutes la même forme et les mêmes options, chaque choix pouvant être testé séparément

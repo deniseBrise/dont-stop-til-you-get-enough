@@ -14,7 +14,7 @@
 - [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier les scénarios de `game-catalog` sur la découverte et le contrat, avec des jeux fictifs
 - [ ] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif dont le prix monte, un autre dont il baisse et un dont les règles prennent fin
 - [ ] 2.3 Comparer les prix du Loto, du 2nd tirage et de Joker+/Numéro7 aux règlements publiés depuis 2019 ; consigner les sources dans `docs/sources-loto.md` et dater les règles en conséquence
-- [ ] 2.4 Implémenter combinaisons autorisées, coûts du Loto et option « Grilles multiples » avec son complément ; vérifier les scénarios de `loto-game` sur les grilles et les prix
+- [ ] 2.4 Implémenter combinaisons autorisées, coûts du Loto, option « Grilles multiples » et complément des grilles simples ; vérifier les scénarios de `loto-game` sur les grilles et les prix
 - [ ] 2.5 Implémenter les gains du tirage principal, des grilles multiples et du 2nd tirage ; vérifier par énumération complète sur un petit jeu fictif et par les scénarios de `loto-game` sur les gains
 - [ ] 2.6 Enregistrer la table de Numéro7 et ses gains ; vérifier la table « Prix et retour théorique »
 - [ ] 2.7 Implémenter l'estimation des codes Loto ; vérifier sur un tirage fictif dont le nombre de combinaisons est connu
@@ -22,9 +22,9 @@
 
 ## 3. Historique et stockage
 
-- [ ] 3.1 Créer la base SQLite, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
+- [ ] 3.1 Créer la base SQLite, avec un UUID pour clé de chaque élément, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
 - [ ] 3.2 Lire, contrôler et rapprocher le fichier officiel, téléchargé ou importé en ZIP et en CSV ; vérifier les scénarios de `draw-history` avec des fichiers fictifs, plus une date en double
-- [ ] 3.3 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture ; vérifier avec un serveur de test (succès, échecs répétés, page modifiée, deux fichiers dont un refusé), l'absence de toute requête sans action de l'utilisateur et la réutilisation telle quelle par un jeu fictif dérivé
+- [ ] 3.3 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture, logo ; vérifier avec un serveur de test (succès, échecs répétés, requête refusée, logo introuvable, page modifiée, deux fichiers dont un refusé), l'absence de toute requête sans action de l'utilisateur et la réutilisation telle quelle par un jeu fictif dérivé
 - [ ] 3.4 Implémenter les versions d'historique, y compris celui qu'un jeu à données générées crée lui-même, et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un jeu fictif à données générées retrouve ses tirages à partir de la graine enregistrée
 - [ ] 3.5 Télécharger le vrai fichier et lancer les tests `history` ; vérifier au moins 1 119 tirages depuis le 6 novembre 2019
 
@@ -34,11 +34,12 @@
 - [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique, et avec un modèle qui modifie l'historique reçu, sans effet sur les autres essais
 - [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées, dont les premières ne changent pas quand on en demande plus
 - [ ] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier que deux fichiers de même numéro donnent deux versions, et que les fins de ligne ne changent pas l'empreinte
-- [ ] 4.5 Implémenter le modèle à grille fixe ; vérifier ses scénarios, et qu'il s'ajoute en déposant son seul fichier
+- [ ] 4.5 Implémenter la table où les modèles rangent leurs données ; vérifier les scénarios « Données d'un modèle » avec des modèles fictifs, dont un espion qui range tous les tirages qu'il voit et un modèle qui reprend son calcul du tirage précédent
+- [ ] 4.6 Implémenter le modèle à grille fixe et ses grilles saisies ; vérifier ses scénarios, et qu'il s'ajoute en déposant son seul fichier
 
 ## 5. Moteur d'évaluation
 
-- [ ] 5.1 Implémenter mises en centimes, essais, passages et leurs graines, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants, les bornes de 10 € et 10 000 €, et des tirages aléatoires de référence qui signalent un changement de NumPy
+- [ ] 5.1 Implémenter mises en centimes, essais, passages, leurs UUID et leurs graines, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants, les bornes de 10 € et 10 000 €, et des tirages aléatoires de référence qui signalent un changement de NumPy
 - [ ] 5.2 Implémenter le calcul par issues, le retour et le gros gain exacts, et la chance de gros lot ; vérifier les valeurs du scénario « Contrôle réussi » sur l'historique réel
 - [ ] 5.3 Implémenter le calcul par grilles réelles, avec une seule réponse du modèle par passage et par tirage, et le contrôle de chaque grille ; vérifier les scénarios « Grilles gardées », et qu'il concorde avec le précédent sur les deux modèles, Numéro7 et codes compris
 - [ ] 5.4 Implémenter les quatre indicateurs mesurés, les indicateurs propres à un jeu et la loterie étalon ; vérifier les scénarios de `performance-indicators` hors marges, les valeurs exactes de l'étalon à 330 € par un calcul indépendant et son nombre de tickets à 6, 184,80 et 10 000 €
@@ -54,7 +55,7 @@
 
 - [ ] 7.1 Implémenter le superviseur, les unités de travail et la file ; vérifier l'ordre, la progression, un test en pause qui retient les suivants et des indicateurs identiques avec 1 et 2 cœurs et des découpages différents
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'une réponse du modèle au plus par cœur
-- [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés » et « Contrôle refusé ou interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, un modèle utilisé par deux jeux fictifs aux bornes différentes, et le scénario « Modèle modifié », y compris pour le modèle aléatoire
+- [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés » et « Contrôle refusé ou interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, des données relues pour un autre cas que le leur, un modèle utilisé par deux jeux fictifs aux bornes différentes, et le scénario « Modèle modifié », y compris pour le modèle aléatoire
 - [ ] 7.4 Implémenter la reprise après plantage et le rejeu d'un test enregistré ; vérifier les scénarios de `evaluation-jobs` sur la reprise, chaque ligne des tables « Changement pendant la pause ou l'attente », sauf la chance d'une prédiction, et « Ce qui périme un résultat », dont la correction du parent d'un jeu fictif dérivé, avec une coupure au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, le rejeu identique sur une ancienne version de l'historique, un fichier de modèle modifié pendant un test alors qu'un processus de calcul est remplacé, et l'arrêt des processus de calcul quand l'appli est tuée, même pendant un appel bloqué
 - [ ] 7.5 Isoler les échecs et les modèles trop lents ; vérifier la table « Étendue d'un échec » avec des modèles fictifs, y compris pendant les marges, un arrêt avant les marges, un modèle à 0,5 seconde par tirage à grosse mise, un disque plein et une mise en veille simulés
 - [ ] 7.6 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
@@ -62,10 +63,10 @@
 
 ## 8. Interface : socle et écran Tester
 
-- [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, « Quitter », la navigation, les messages d'erreur, les écrans vides, et le pied de page avec la taille des données et l'espace libre ; vérifier les scénarios de `app-shell` correspondants, dont l'ouverture en moins de 10 secondes, le nombre de cœurs utilisés et le refus d'une requête avec un en-tête `Host`, `Origin` ou `Sec-Fetch-Site` étranger et de l'affichage dans un cadre, et l'absence d'effet de toute requête GET
+- [ ] 8.1 Créer l'appli locale, sa commande et son option pour le nombre de cœurs, « Quitter », la navigation, le volet des jeux, les messages d'erreur, les écrans vides, et le pied de page avec la taille des données et l'espace libre ; vérifier les scénarios de `app-shell` correspondants, dont l'ouverture en moins de 10 secondes, le nombre de cœurs utilisés et le refus d'une requête avec un en-tête `Host`, `Origin` ou `Sec-Fetch-Site` étranger et de l'affichage dans un cadre, et l'absence d'effet de toute requête GET
 - [ ] 8.2 Créer la feuille de style de la maquette, dont le lien et les valeurs principales sont dans le design ; vérifier les contrastes et l'affichage à 1280 et 390 pixels de large
 - [ ] 8.3 Créer la proposition de téléchargement ou de mise à jour et l'import manuel ; vérifier dans un navigateur qu'aucune requête ne part au démarrage ni au changement de jeu
-- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, choix du modèle, grille à saisir, fourchette de mises, résumé et durée ; vérifier dans un navigateur les scénarios de `test-setup`, un résumé à jour en moins d'une seconde avec tout coché et 50 mises, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
+- [ ] 8.4 Créer l'écran Tester avec options du jeu et paramètres du modèle séparés, choix du modèle, grilles à saisir, curseurs de mise, résumé et durée ; vérifier dans un navigateur les scénarios de `test-setup`, un résumé à jour en moins d'une seconde avec tout coché et 50 mises, et avec un jeu fictif une option « non évaluable pour l'instant » et la mention « données générées »
 - [ ] 8.5 Créer l'aide, sa recherche, l'emplacement des données, l'accès à Joueurs Info Service, les définitions affichées sur place et l'explication des façons de jouer non proposées ; vérifier que chaque terme du cadrage y est défini
 - [ ] 8.6 Créer le suivi des tests ; vérifier dans un navigateur la progression, la pause, la reprise, l'arrêt, la relance de la file après un redémarrage, le rejeu avec son avertissement quand la version de calcul a changé, et un changement d'écran en moins d'une seconde pendant un test
 

@@ -19,13 +19,22 @@ Le système SHALL télécharger l'historique depuis le site officiel de la FDJ, 
 - **THEN** les tirages depuis la première date retenue par le jeu sont enregistrés, même si la FDJ les répartit dans plusieurs fichiers
 - **AND** l'appli affiche leur nombre, la première et la dernière date
 
+#### Scenario: Logo officiel
+- **WHEN** l'utilisateur télécharge ou met à jour l'historique d'un jeu dont le logo manque
+- **THEN** le logo est récupéré en même temps sur le site de la FDJ, et gardé avec les données
+- **AND** s'il est introuvable, les tirages sont quand même enregistrés
+
 ### Requirement: Échec de téléchargement
-En cas d'échec, le système SHALL réessayer 3 fois avec une attente croissante, puis proposer l'import manuel, sans perdre l'historique déjà présent.
+En cas d'échec, le système SHALL réessayer 3 fois avec une attente croissante, sauf si le site refuse la requête, puis proposer l'import manuel, sans perdre l'historique déjà présent.
 
 #### Scenario: Site indisponible
 - **WHEN** les 3 nouvelles tentatives échouent
 - **THEN** l'appli explique le problème en une phrase, donne l'adresse de la page officielle et propose d'importer le fichier
 - **AND** l'historique précédent reste utilisable
+
+#### Scenario: Requête refusée
+- **WHEN** le site refuse la requête, par exemple avec une page anti-robot
+- **THEN** l'appli ne réessaie pas, ne cherche pas à contourner ce refus et propose aussitôt l'import manuel
 
 #### Scenario: Un fichier sur deux refusé
 - **WHEN** la FDJ publie l'historique en deux fichiers et que l'un d'eux échoue ou n'est pas conforme
