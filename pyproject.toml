@@ -38,6 +38,9 @@ addopts = "--strict-markers"
 tmp_path_retention_count = 1
 tmp_path_retention_policy = "failed"
 filterwarnings = ["error"]
+# A test that is stuck says where, and ends the run: no test takes five minutes.
+faulthandler_timeout = 300
+faulthandler_exit_on_timeout = true
 markers = [
     "history: needs the real FDJ history, downloaded by the user",
     "e2e: drives the app in a browser",

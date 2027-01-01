@@ -23,10 +23,10 @@ def offices(tmp_path):
     """Open the app several times on the same data."""
     opened = []
 
-    def open_office(**options):
+    def open_office(path=tmp_path, **options):
         if opened:
             opened[-1].close()
-        opened.append(Office(tmp_path, **options))
+        opened.append(Office(path, **options))
         return opened[-1]
 
     yield open_office
@@ -121,11 +121,37 @@ if __name__ == "__main__":
             return test.begun and test.computed < test.results
         return test.settled > 0 and test.settled < test.results
     while not reached():
+        if office.test(first).state == "finished":
+            office.close()
+            sys.exit()  # too fast to be caught: the test asks for a longer one
         time.sleep(0.005)
     pids = [seat.worker.process.pid for seat in office.supervisor._lane.seats]
     print(*pids, flush=True)
     time.sleep(60)
 """
+
+
+def kill_halfway(tmp_path, model, delay, passes, moment):
+    """Run an app, and kill it in the middle of its first test. Return its folder, the passes
+    of this test, and its processes.
+
+    A fast computer can end the test between two looks at it: it is then made longer.
+    """
+    for attempt in range(6):
+        path = tmp_path / str(attempt)
+        path.mkdir()
+        arguments = [str(path), str(delay), model, str(passes), moment]
+        app = subprocess.Popen(
+            [sys.executable, "-c", KILLED, *arguments], stdout=subprocess.PIPE, text=True
+        )
+        pids = [int(pid) for pid in app.stdout.readline().split()]
+        app.send_signal(signal.SIGKILL)
+        app.wait()
+        app.stdout.close()
+        if pids:
+            return path, passes, pids
+        passes *= 4
+    raise AssertionError("the app always ends its test before it can be killed")
 
 
 def alive(pid):
@@ -140,21 +166,15 @@ def alive(pid):
     ("model", "delay", "passes", "moment"),
     [
         ("random", 0, 400, "play"),
+        ("random", 0, 1, "play"),  # too quick at first, as on a fast computer
         ("random", 0, 2, "margins"),
         ("fake-asked", 0.0005, 2, "play"),
     ],
 )
 def test_a_killed_app_goes_on_where_it_was(tmp_path, offices, model, delay, passes, moment):
-    arguments = [str(tmp_path), str(delay), model, str(passes), moment]
-    app = subprocess.Popen(
-        [sys.executable, "-c", KILLED, *arguments], stdout=subprocess.PIPE, text=True
-    )
-    pids = [int(pid) for pid in app.stdout.readline().split()]
-    app.send_signal(signal.SIGKILL)
-    app.wait()
-    app.stdout.close()
+    path, passes, pids = kill_halfway(tmp_path, model, delay, passes, moment)
 
-    office = offices(cores=2)
+    office = offices(path, cores=2)
     office.order()
     tests = [test.id for test in reversed(office.supervisor.store.all())]
     time.sleep(0.3)
@@ -165,10 +185,11 @@ def test_a_killed_app_goes_on_where_it_was(tmp_path, offices, model, delay, pass
 
     office.supervisor.relaunch_queue()
     office.finish(tests[0])
-    assert office.test(tests[1]).state != "finished"
 
     # The same test, never interrupted, gives the same results.
     office.finish(tests[2])
+    ends = [office.test(test).ended for test in tests]
+    assert ends == sorted(ends)  # the queue has kept its order
     saved = office.test(tests[0])
     again = office.supervisor.launch(
         office.catalog.game("fake-quick"),
