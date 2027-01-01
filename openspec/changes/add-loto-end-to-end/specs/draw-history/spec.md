@@ -43,7 +43,7 @@ En cas d'échec, le système SHALL réessayer 3 fois avec une attente croissante
 - **AND** tant que cette période manque, elle le rappelle avec les résultats et propose la mise à jour
 
 ### Requirement: Import manuel
-Le système SHALL accepter le fichier officiel de la FDJ choisi par l'utilisateur, sous sa forme compressée ou CSV, et le traiter comme un fichier téléchargé, à la seule différence indiquée par « Rapprochement des tirages ».
+Le système SHALL accepter le fichier officiel de la FDJ choisi par l'utilisateur, sous sa forme compressée ou CSV, et le traiter comme un fichier téléchargé, aux seules différences indiquées par « Rapprochement des tirages » et « Mise à jour proposée, jeu par jeu ».
 
 #### Scenario: Import d'un fichier officiel
 - **WHEN** l'utilisateur importe, en ZIP puis en CSV, le fichier que l'appli vient de télécharger
