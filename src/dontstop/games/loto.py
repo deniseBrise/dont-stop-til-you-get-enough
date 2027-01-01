@@ -291,6 +291,7 @@ class Loto(Game):
             Form((self.NUMBERS, self.CHANCES), (numbers, chances)),
             setting["tickets"],
             math.comb(numbers, PICKED) * chances,
+            {key: setting[key] for key in ("second_draw", "numero7") if key in setting},
         )
 
     @staticmethod
@@ -453,7 +454,9 @@ class Loto(Game):
             distinct_fives = self._expected_distinct(fives, math.comb(numbers, PICKED), count)
         else:
             distinct = self._distinct(tickets[:, :, :numbers], tickets[:, :, numbers:])
-            distinct_fives = self._distinct(tickets[:, :, :numbers], None)
+            distinct_fives = 0
+            if self._second_draw(setting):
+                distinct_fives = self._distinct(tickets[:, :, :numbers], None)
         main = distinct / (all_numbers * self.CHANCES.size) * (draws["ranks"][:, 0] >= JACKPOT)
         if not self._second_draw(setting):
             return main
@@ -470,15 +473,24 @@ class Loto(Game):
     @staticmethod
     def _distinct(numbers: np.ndarray, chances: np.ndarray | None) -> np.ndarray:
         """Count the different simple combinations of the tickets of each draw."""
-        fives = np.array(list(itertools.combinations(range(numbers.shape[2]), PICKED)))
+        draws, tickets, size = numbers.shape
+        per_ticket = math.comb(size, PICKED) * (1 if chances is None else chances.shape[2])
+        if tickets == 1:
+            return np.full(draws, per_ticket)
+        fives = np.array(list(itertools.combinations(range(size), PICKED)))
         weights = 64 ** np.arange(PICKED)
-        counts = np.empty(len(numbers), dtype=np.int64)
-        for row, tickets in enumerate(np.sort(numbers, axis=2)):
-            codes = (tickets[:, fives] * weights).sum(axis=2)
+        counts = []
+        # A few draws at a time, to keep the arrays small.
+        step = max(1, 1_000_000 // (tickets * per_ticket))
+        for start in range(0, draws, step):
+            part = np.sort(numbers[start : start + step], axis=2).astype(np.int64)
+            codes = part[:, :, fives] @ weights
             if chances is not None:
-                codes = codes[:, :, None] * 64 + chances[row][:, None, :]
-            counts[row] = len(np.unique(codes))
-        return counts
+                ticked = chances[start : start + step].astype(np.int64)
+                codes = codes[:, :, :, None] * 64 + ticked[:, :, None, :]
+            codes = np.sort(codes.reshape(len(part), -1), axis=1)
+            counts.append(1 + (codes[:, 1:] != codes[:, :-1]).sum(axis=1))
+        return np.concatenate(counts)
 
     def side_law(self, setting: Setting, combinations: int, draws: Draws) -> tuple[SideLaw, ...]:
         games = self._numero7_games(setting)
@@ -660,8 +672,14 @@ class Loto(Game):
 
     def redraw(self, history: Draws, count: int, rng: np.random.Generator) -> Draws:
         def pick(pool: Pool, size: int) -> np.ndarray:
-            order = rng.random((count, pool.size)).argpartition(size - 1, axis=1)
-            return (order[:, :size] + pool.low).astype(np.uint8)
+            """Draw different numbers one by one, each among those that are left."""
+            picked = np.empty((count, 0), dtype=np.int64)
+            for taken in range(size):
+                number = rng.integers(0, pool.size - taken, count)
+                for earlier in range(taken):
+                    number += number >= picked[:, earlier]
+                picked = np.sort(np.column_stack([picked, number]), axis=1)
+            return (picked + pool.low).astype(np.uint8)
 
         source = rng.integers(0, len(history), count)
         columns = {name: column[source] for name, column in history.columns.items()}

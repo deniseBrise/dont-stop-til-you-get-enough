@@ -37,6 +37,9 @@ class Plan:
     count: int
     combinations: int
     """How many simple combinations one ticket is worth."""
+    options: Mapping[str, Choice] | None = None
+    """What else is played, apart from the tickets. None stands for every choice of the
+    setting. Two settings with the same tickets and options play the same thing."""
 
 
 @dataclass(frozen=True)
@@ -142,6 +145,15 @@ class Game(ABC):
     @abstractmethod
     def parameters(self) -> tuple[Parameter, ...]:
         """Options of the game, in display order."""
+
+    def every_setting(self) -> list[Setting]:
+        """Settings that all the values that can be evaluated give."""
+        return self.settings(
+            {
+                parameter.key: [value.key for value in parameter.values if not value.unavailable]
+                for parameter in self.parameters()
+            }
+        ).settings
 
     def settings(self, choices: Mapping[str, Iterable[Choice]]) -> SettingsList:
         """Settings that the ticked values give."""

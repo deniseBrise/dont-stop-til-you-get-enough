@@ -40,7 +40,7 @@ class CallWatch:
     """Notes who has control, so that the app knows whom to blame if a process is stuck."""
 
     def __init__(self):
-        self.enter: Callable[[Culprit], None] | None = None
+        self.enter: Callable[[Culprit, int], None] | None = None
         self.leave: Callable[[], None] | None = None
 
 
@@ -48,10 +48,10 @@ WATCH = CallWatch()
 
 
 @contextmanager
-def handed_to(culprit: Culprit, name: str):
+def handed_to(culprit: Culprit, name: str, tickets: int = 0):
     """Hand control to a model or a game, and turn its errors into a `CallError`."""
     if WATCH.enter is not None:
-        WATCH.enter(culprit)
+        WATCH.enter(culprit, tickets)
     try:
         yield
     except CallError:
@@ -105,7 +105,7 @@ def ask_tickets(
     )
     rng = model_rng(passage.seed, game.key, context.day, form)
     with nothing_kept_on_error(data):
-        with handed_to("model", model.name):
+        with handed_to("model", model.name, count):
             answer = model.tickets(form, dict(parameters), context, count, rng)
         return checked_tickets(answer, model, game, form, count)
 

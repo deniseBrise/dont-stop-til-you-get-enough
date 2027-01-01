@@ -35,20 +35,20 @@
 - [x] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées, dont les premières ne changent pas quand on en demande plus
 - [x] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier que deux fichiers de même numéro donnent deux versions, et que les fins de ligne ne changent pas l'empreinte
 - [x] 4.5 Implémenter la table où les modèles rangent leurs données ; vérifier les scénarios « Données d'un modèle » avec des modèles fictifs, dont un espion qui range tous les tirages qu'il voit et un modèle qui reprend son calcul du tirage précédent
-- [ ] 4.6 Implémenter le modèle à grille fixe et ses grilles saisies ; vérifier ses scénarios, et qu'il s'ajoute en déposant son seul fichier
+- [x] 4.6 Implémenter le modèle à grille fixe et ses grilles saisies ; vérifier ses scénarios, et qu'il s'ajoute en déposant son seul fichier
 
 ## 5. Moteur d'évaluation
 
-- [ ] 5.1 Implémenter mises en centimes, essais, passages, leurs UUID et leurs graines, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants, les bornes de 10 € et 10 000 €, et des tirages aléatoires de référence qui signalent un changement de NumPy
-- [ ] 5.2 Implémenter le calcul par issues, le retour et le gros gain exacts, et la chance de gros lot ; vérifier les valeurs du scénario « Contrôle réussi » sur l'historique réel
-- [ ] 5.3 Implémenter le calcul par grilles réelles, avec une seule réponse du modèle par passage, par tirage et par nombre de grilles, et le contrôle de chaque grille ; vérifier les scénarios « Grilles gardées », et qu'il concorde avec le précédent sur les deux modèles, Numéro7 et codes compris
-- [ ] 5.4 Implémenter les quatre indicateurs mesurés, les indicateurs propres à un jeu et la loterie étalon ; vérifier les scénarios de `performance-indicators` hors marges, les valeurs exactes de l'étalon à 330 € par un calcul indépendant et son nombre de tickets à 6, 184,80 et 10 000 €
+- [x] 5.1 Implémenter mises en centimes, essais, passages, leurs UUID et leurs graines, complément, réglages identiques et changement de prix ; vérifier les scénarios de `settings-evaluation` correspondants, les bornes de 10 € et 10 000 €, et des tirages aléatoires de référence qui signalent un changement de NumPy
+- [x] 5.2 Implémenter le calcul par issues, le retour et le gros gain exacts, et la chance de gros lot ; vérifier les valeurs du scénario « Contrôle réussi » sur l'historique réel
+- [x] 5.3 Implémenter le calcul par grilles réelles, avec une seule réponse du modèle par passage, par tirage et par nombre de grilles, et le contrôle de chaque grille ; vérifier les scénarios « Grilles gardées », et qu'il concorde avec le précédent sur les deux modèles, Numéro7 et codes compris
+- [x] 5.4 Implémenter les quatre indicateurs mesurés, les indicateurs propres à un jeu et la loterie étalon ; vérifier les scénarios de `performance-indicators` hors marges, les valeurs exactes de l'étalon à 330 € par un calcul indépendant et son nombre de tickets à 6, 184,80 et 10 000 €
 - [ ] 5.5 Implémenter les marges d'erreur ; vérifier les scénarios de `performance-indicators` sur les marges, sauf l'arrêt et le blocage vérifiés en 7.5, sur des historiques fictifs, et « marge non fiable » quand une grille identique est jouée plus de 600 000 fois ; s'arrêter pour en parler si la couverture de 90 % n'est pas atteinte
-- [ ] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
+- [x] 5.6 Ajouter la commande de contrôle de justesse et son code indépendant du moteur ; vérifier qu'elle réussit et qu'elle échoue si un gain est faussé exprès
 
 ## 6. Note et classement
 
-- [ ] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les scénarios de `settings-ranking` correspondants, dont la note d'une grille simple sur l'historique réel, et l'indicateur propre d'un jeu fictif
+- [x] 6.1 Implémenter la note, sa marge, les objectifs et les poids ; vérifier les scénarios de `settings-ranking` correspondants, dont la note d'une grille simple sur l'historique réel, et l'indicateur propre d'un jeu fictif
 - [ ] 6.2 Implémenter marge combinée, rangs provisoires ou définitifs, ex æquo, « incertain » et « battu » ; vérifier les scénarios de `settings-ranking` correspondants, des rangs identiques à ceux d'une comparaison de toutes les paires, et mesurer de nouveau la corrélation entre plages de numéros et le nombre de réglages battus avec et sans le gros lot
 
 ## 7. Tâches de fond

@@ -15,6 +15,10 @@ WAIT = 30.0
 """Seconds to wait for another thread that is writing."""
 
 
+MOST_INDICATORS = 10
+"""The five common indicators, and up to five of a game."""
+
+
 class DatabaseError(Exception):
     """The data cannot be opened. The message says what to do, in French."""
 
@@ -75,6 +79,113 @@ def _create(connection: sqlite3.Connection) -> None:
             value BLOB NOT NULL
         )""",
         "CREATE INDEX model_data_by_element ON model_data (element, name, model)",
+        # `definition` says what to play; `names` keeps the texts to show once the file of
+        # the game or of the model is gone. `place` orders the queue, and is empty outside.
+        """CREATE TABLE tests (
+            id BLOB PRIMARY KEY,
+            number INTEGER NOT NULL UNIQUE,
+            game TEXT NOT NULL,
+            game_version TEXT NOT NULL,
+            model TEXT NOT NULL,
+            model_number INTEGER NOT NULL,
+            version TEXT NOT NULL,
+            engine INTEGER NOT NULL,
+            app TEXT NOT NULL,
+            history BLOB NOT NULL,
+            definition TEXT NOT NULL,
+            names TEXT NOT NULL,
+            indicators TEXT NOT NULL,
+            passes INTEGER NOT NULL,
+            state TEXT NOT NULL,
+            place INTEGER,
+            begun INTEGER NOT NULL DEFAULT 0,
+            lost INTEGER NOT NULL DEFAULT 0,
+            cause TEXT,
+            replay_of BLOB,
+            settings INTEGER NOT NULL DEFAULT 0,
+            results INTEGER NOT NULL DEFAULT 0,
+            computed INTEGER NOT NULL DEFAULT 0,
+            settled INTEGER NOT NULL DEFAULT 0,
+            failed INTEGER NOT NULL DEFAULT 0,
+            created TEXT NOT NULL,
+            ended TEXT
+        )""",
+        # What a setting plays, and the choices that lead to it.
+        """CREATE TABLE settings (
+            id BLOB PRIMARY KEY,
+            game TEXT NOT NULL,
+            definition TEXT NOT NULL
+        )""",
+        """CREATE TABLE choice_sets (
+            id BLOB PRIMARY KEY,
+            game TEXT NOT NULL,
+            content TEXT NOT NULL
+        )""",
+        """CREATE TABLE variants (
+            id BLOB PRIMARY KEY,
+            model TEXT NOT NULL,
+            version TEXT NOT NULL,
+            number INTEGER NOT NULL,
+            parameters TEXT NOT NULL
+        )""",
+        # One narrow row per result, to sort and filter many of them. For the indicator at
+        # place n: value v, half width of its margin m, and partial score p.
+        f"""CREATE TABLE results (
+            id BLOB PRIMARY KEY,
+            test BLOB NOT NULL,
+            game TEXT NOT NULL,
+            setting BLOB NOT NULL,
+            choices BLOB NOT NULL,
+            variant BLOB NOT NULL,
+            stake INTEGER NOT NULL,
+            real_stake REAL,
+            highest_stake INTEGER NOT NULL,
+            draws INTEGER NOT NULL,
+            passes INTEGER NOT NULL,
+            trials INTEGER NOT NULL,
+            state TEXT NOT NULL,
+            weakness TEXT,
+            cause TEXT,
+            created TEXT NOT NULL,
+            {", ".join(f"v{n} REAL, m{n} REAL, p{n} REAL" for n in range(MOST_INDICATORS))}
+        )""",
+        "CREATE INDEX results_by_test ON results (test, stake, setting)",
+        "CREATE INDEX results_by_setting ON results (game, setting, stake)",
+        # What only matters for one result at a time, or to work out the margin of a score.
+        """CREATE TABLE result_details (
+            id BLOB PRIMARY KEY,
+            play TEXT NOT NULL,
+            yardstick TEXT,
+            tally BLOB,
+            exact TEXT,
+            samples BLOB
+        )""",
+        # Parts of unfinished results, and checks of the models, with the exact grains.
+        """CREATE TABLE work_units (
+            id BLOB PRIMARY KEY,
+            test BLOB,
+            kind TEXT NOT NULL,
+            key TEXT NOT NULL,
+            grains TEXT NOT NULL,
+            content BLOB NOT NULL
+        )""",
+        "CREATE INDEX work_units_by_key ON work_units (kind, key)",
+        "CREATE INDEX work_units_by_test ON work_units (test)",
+        # Answers of the models, kept for the other stakes, options and tests. `moments`
+        # tells, for each draw, what was known then.
+        """CREATE TABLE model_tickets (
+            id BLOB PRIMARY KEY,
+            key TEXT NOT NULL,
+            moments BLOB NOT NULL,
+            content BLOB NOT NULL
+        )""",
+        "CREATE INDEX model_tickets_by_key ON model_tickets (key)",
+        """CREATE TABLE timings (
+            id BLOB PRIMARY KEY,
+            key TEXT NOT NULL UNIQUE,
+            seconds REAL NOT NULL,
+            grains REAL NOT NULL
+        )""",
         "CREATE TABLE preferences (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
     ):
         connection.execute(statement)

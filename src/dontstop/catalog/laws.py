@@ -1,8 +1,11 @@
 """Probability laws exchanged between models, games and the engine."""
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
+
+from dontstop.catalog.choices import Form
 
 
 @dataclass(frozen=True)
@@ -15,6 +18,11 @@ class TicketLaw:
 
     allowed: tuple[tuple[int, ...], ...]
     """For each pool of the form, the numbers the model can pick."""
+
+    def possible(self, form: Form) -> int:
+        """Count the different tickets that the model can pick."""
+        pairs = zip(self.allowed, form.counts, strict=True)
+        return math.prod(math.comb(len(numbers), wanted) for numbers, wanted in pairs)
 
 
 @dataclass(frozen=True)

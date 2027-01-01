@@ -95,11 +95,13 @@ def _only_class(module: types.ModuleType, base: type) -> type:
         if isinstance(item, type) and issubclass(item, base) and item.__module__ == module.__name__
     ]
     kind = "jeu" if base is Game else "modèle"
-    if len(own) != 1:
-        raise ContractError(f"{'aucun' if not own else 'plus d’un'} {kind} dans ce fichier")
-    if inspect.isabstract(own[0]):
-        raise ContractError(f"éléments absents : {', '.join(sorted(own[0].__abstractmethods__))}")
-    return own[0]
+    # A file can also hold an abstract class, that its game or model derives from.
+    complete = [item for item in own if not inspect.isabstract(item)]
+    if len(complete) == 1:
+        return complete[0]
+    if complete or not own:
+        raise ContractError(f"{'plus d’un' if complete else 'aucun'} {kind} dans ce fichier")
+    raise ContractError(f"éléments absents : {', '.join(sorted(own[-1].__abstractmethods__))}")
 
 
 def _load(folder: Folder, name: str, file: str, source: str) -> Game | Model:

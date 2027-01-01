@@ -45,7 +45,7 @@ def test_two_files_with_the_same_model_are_both_left_out(folders):
 def test_a_slow_twin_is_still_noticed(folders):
     _, models = folders
     write_module(models.path, "a", MODEL.format(key="twin"))
-    write_module(models.path, "b", "import time\ntime.sleep(1.5)\n" + _flat("twin"))
+    write_module(models.path, "b", "import time\ntime.sleep(0.4)\n" + _flat("twin"))
 
     found = discover([models])
 
@@ -72,3 +72,11 @@ def test_line_endings_do_not_change_the_fingerprint(folders):
     path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
 
     assert discover([models]).models[0].fingerprint == unix
+
+
+def test_a_file_can_hold_an_abstract_class_too(folders):
+    games, _ = folders
+    base = "from dontstop.catalog.game import Game\nclass Base(Game):\n    pass\n"
+    write_module(games.path, "one", base + textwrap.dedent(GAME.format(key="one")))
+
+    assert [game.key for game in discover([games]).games] == ["one"]

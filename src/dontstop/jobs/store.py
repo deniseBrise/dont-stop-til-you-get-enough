@@ -1,0 +1,230 @@
+"""Tests and their results in the database."""
+
+import importlib.metadata
+import json
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from functools import lru_cache
+from typing import Literal
+from uuid import UUID
+
+from dontstop.catalog.choices import canonical
+from dontstop.catalog.game import Game
+from dontstop.catalog.model import Model
+from dontstop.evaluation.indicators import IndicatorList
+from dontstop.evaluation.model_data import ModelDataTable
+from dontstop.evaluation.planning import Play
+from dontstop.evaluation.version import ENGINE_VERSION
+from dontstop.jobs.definition import Definition
+from dontstop.jobs.names import describe_test
+from dontstop.storage import ids
+from dontstop.storage.database import Database
+
+type State = Literal["waiting", "running", "paused", "stopped", "finished"]
+IN_QUEUE = ("waiting", "running", "paused")
+
+
+@lru_cache
+def app_version() -> str:
+    return importlib.metadata.version("dontstop")
+
+
+@dataclass(frozen=True)
+class SavedTest:
+    id: UUID
+    number: int
+    game: str
+    game_version: str
+    model: str
+    model_number: int
+    version: str
+    """Fingerprint of the file of the model."""
+    engine: int
+    app: str
+    history: UUID
+    definition: Definition
+    names: dict
+    indicators: IndicatorList
+    passes: int
+    state: State
+    place: int | None
+    begun: bool
+    """Whether a trial has been played: the test then keeps its history and its versions."""
+    lost: bool
+    """Whether it can never be resumed, because a version or a file is gone."""
+    cause: str | None
+    replay_of: UUID | None
+    settings: int
+    results: int
+    computed: int
+    settled: int
+    """Results that will not change any more: with their margins, or failed."""
+    failed: int
+    created: datetime
+    ended: datetime | None
+
+    @property
+    def can_resume(self) -> bool:
+        return self.state in ("paused", "stopped") and not self.lost
+
+
+class TestStore:
+    __test__ = False  # not a test for pytest
+
+    def __init__(self, database: Database):
+        self.database = database
+
+    def create(
+        self,
+        game: Game,
+        model: Model,
+        definition: Definition,
+        passes: int,
+        history: UUID,
+        counts: tuple[int, int],
+        replay_of: UUID | None = None,
+    ) -> UUID:
+        """Add a test at the end of the queue, with the tickets typed for it."""
+        test = ids.new()
+        with self.database.write() as connection:
+            row = {
+                "id": test.bytes,
+                "number": self._next(connection, "number"),
+                "definition": canonical(definition.to_json()),
+                "passes": passes,
+                "state": "waiting",
+                "place": self._next(connection, "place"),
+                "replay_of": None if replay_of is None else replay_of.bytes,
+                "settings": counts[0],
+                "results": counts[1],
+                "created": datetime.now(UTC).isoformat(),
+                "app": app_version(),
+                **self._versions(game, model, history),
+            }
+            names, marks = ", ".join(row), ", ".join("?" * len(row))
+            connection.execute(f"INSERT INTO tests ({names}) VALUES ({marks})", [*row.values()])
+            if definition.typed:
+                ModelDataTable(self.database).keep_typed(
+                    connection, model.key, test, definition.typed
+                )
+        return test
+
+    @staticmethod
+    def _next(connection, column: str) -> int:
+        return connection.execute(f"SELECT COALESCE(MAX({column}), 0) + 1 FROM tests").fetchone()[0]
+
+    @staticmethod
+    def _versions(game: Game, model: Model, history: UUID) -> dict:
+        """What a test that has not played anything yet takes up to date."""
+        return {
+            "game": game.key,
+            "game_version": game.version,
+            "model": model.key,
+            "model_number": model.VERSION,
+            "version": model.fingerprint,
+            "engine": ENGINE_VERSION,
+            "history": history.bytes,
+            "names": json.dumps(describe_test(game, model), ensure_ascii=False),
+            "indicators": json.dumps(IndicatorList.of(game).names),
+        }
+
+    def refresh(
+        self, test: UUID, game: Game, model: Model, history: UUID, counts: tuple[int, int]
+    ) -> None:
+        """Bring a test that has not begun to the current versions."""
+        values = self._versions(game, model, history)
+        self.update(test, **values, settings=counts[0], results=counts[1], app=app_version())
+
+    def update(self, test: UUID, **values) -> None:
+        with self.database.write() as connection:
+            self.update_in(connection, test, **values)
+
+    @staticmethod
+    def update_in(connection, test: UUID, **values) -> None:
+        changes = ", ".join(f"{name} = ?" for name in values)
+        connection.execute(
+            f"UPDATE tests SET {changes} WHERE id = ?", [*values.values(), test.bytes]
+        )
+
+    def enqueue(self, test: UUID) -> None:
+        """Put a stopped test back at the end of the queue."""
+        with self.database.write() as connection:
+            place = self._next(connection, "place")
+            self.update_in(connection, test, state="waiting", place=place, cause=None, ended=None)
+
+    # Reading
+
+    def get(self, test: UUID) -> SavedTest | None:
+        row = self.database.one("SELECT * FROM tests WHERE id = ?", (test.bytes,))
+        return None if row is None else _test(row)
+
+    def queue(self) -> list[SavedTest]:
+        """Tests that are waiting, running or paused, in order."""
+        marks = ", ".join("?" * len(IN_QUEUE))
+        query = f"SELECT * FROM tests WHERE state IN ({marks}) ORDER BY place"
+        return [_test(row) for row in self.database.read(query, IN_QUEUE)]
+
+    def all(self, game: str | None = None) -> list[SavedTest]:
+        """Every test, latest first."""
+        query, values = "SELECT * FROM tests", ()
+        if game is not None:
+            query, values = f"{query} WHERE game = ?", (game,)
+        return [_test(row) for row in self.database.read(f"{query} ORDER BY number DESC", values)]
+
+
+def _test(row) -> SavedTest:
+    return SavedTest(
+        id=UUID(bytes=row["id"]),
+        number=row["number"],
+        game=row["game"],
+        game_version=row["game_version"],
+        model=row["model"],
+        model_number=row["model_number"],
+        version=row["version"],
+        engine=row["engine"],
+        app=row["app"],
+        history=UUID(bytes=row["history"]),
+        definition=Definition.from_json(json.loads(row["definition"])),
+        names=json.loads(row["names"]),
+        indicators=IndicatorList(tuple(json.loads(row["indicators"]))),
+        passes=row["passes"],
+        state=row["state"],
+        place=row["place"],
+        begun=bool(row["begun"]),
+        lost=bool(row["lost"]),
+        cause=row["cause"],
+        replay_of=None if row["replay_of"] is None else UUID(bytes=row["replay_of"]),
+        settings=row["settings"],
+        results=row["results"],
+        computed=row["computed"],
+        settled=row["settled"],
+        failed=row["failed"],
+        created=datetime.fromisoformat(row["created"]),
+        ended=None if row["ended"] is None else datetime.fromisoformat(row["ended"]),
+    )
+
+
+def play_to_json(play: Play) -> str:
+    """Write what is played, to predict with it or to show it later."""
+    return canonical(
+        {
+            "setting": play.setting,
+            "choices": play.choices,
+            "parameters": play.parameters,
+            "form": list(play.form.counts),
+            "count": play.count,
+            "extra": play.extra,
+            "draws": play.draws,
+            "combinations": play.combinations,
+            "typed": None if play.typed is None else [list(ticket) for ticket in play.typed],
+        }
+    )
+
+
+def choices_id(game: str, choices: Sequence[dict]) -> UUID:
+    return ids.named("choices", game, list(choices))
+
+
+def variant_id(model: str, version: str, parameters: dict) -> UUID:
+    return ids.named("variant", model, version, parameters)

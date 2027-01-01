@@ -1,3 +1,8 @@
+import os
+
+# One thread per process, as in the workers of the app: the tests run side by side too.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 from datetime import date
 from pathlib import Path
 

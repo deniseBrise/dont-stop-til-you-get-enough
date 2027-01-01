@@ -8,7 +8,17 @@ import pytest
 import dontstop
 
 PACKAGE = Path(dontstop.__file__).parent
-ENGINE = ["catalog", "games", "models", "history", "evaluation", "ranking", "jobs", "storage"]
+ENGINE = [
+    "accuracy",
+    "catalog",
+    "games",
+    "models",
+    "history",
+    "evaluation",
+    "ranking",
+    "jobs",
+    "storage",
+]
 
 
 def ui_imports(source: str, module: str) -> list[int]:

@@ -19,6 +19,11 @@ def _from(*definition: object) -> UUID:
     return uuid5(NAMESPACE, canonical(definition))
 
 
+def named(kind: str, *definition: object) -> UUID:
+    """UUID of something that is known by its content."""
+    return _from(kind, *definition)
+
+
 def real_draw(game: str, day: Day) -> UUID:
     """UUID of a real draw, known before its date and kept after a correction."""
     return _from("draw", game, str(day))
