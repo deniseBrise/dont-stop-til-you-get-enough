@@ -7,7 +7,7 @@ Le dépôt ne contient que l'outillage (mise, uv, OpenSpec) et la documentation.
 Contraintes qui orientent les choix :
 
 - **Données.** L'historique du Loto depuis novembre 2019 tient dans un CSV de 440 Ko : 1 119 tirages, gains réels par rang, 2nd tirage compris. Les colonnes sont séparées par `;`, les décimales notées avec une virgule, l'encodage est Latin-1.
-- **Vitesse.** Avec NumPy, un passage à 330 € se joue en 5 ms sur un cœur. Un réglage à 100 passages demande environ 1,1 seconde, dont 0,6 pour ses marges d'erreur. Tester tous les réglages jouables à 330 € prendrait environ 1 h 10 sur 2 cœurs (estimation).
+- **Vitesse.** Avec NumPy, un passage à 330 € se joue en 2 à 3 ms sur un cœur. Un réglage à 100 passages demande en moyenne 1,3 seconde, dont environ 1 pour ses marges d'erreur. Tester tous les réglages jouables à 330 € prendrait environ 1 h 25 sur 2 cœurs (estimation de l'appli, d'après les temps d'un vrai test).
 - **Gros lot.** Il tombe une fois sur 19 millions de combinaisons. Une moyenne simulée est donc très instable : pour un même réglage dont la perte exacte est de 46 %, des simulations ont donné entre 57 et 67 % de perte.
 - **Volume.** Le Loto compte 17 280 combinaisons de réglages, dont 7 608 jouables à 330 €, 11 070 à 1 000 € et 15 588 à 10 000 €, sans les doublons.
 
@@ -356,7 +356,7 @@ Le moteur fournit au jeu un client réseau commun, qui gère les délais et les 
 
 La mise à jour lit la page officielle des historiques et y cherche les liens de tous les fichiers couvrant la période retenue, au lieu de figer une adresse. Il n'y en a qu'un aujourd'hui, mais la nouvelle formule du Loto en ouvrira sans doute un autre. Les fichiers sont réunis après contrôle, et la période est vérifiée avant les colonnes, puisque celles d'une autre période peuvent différer. L'adresse connue sert de secours, puis l'import manuel.
 
-Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo. Un refus (code 403) n'est pas réessayé : le 1er janvier 2027, le site a répondu ainsi sur deux pages, avec un contrôle anti-robot, alors que la page et le fichier du Loto passaient.
+La page officielle pèse 760 Ko : elle est demandée compressée, car une connexion lente dépassait sinon le délai. Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 et 4 secondes. L'archive est ouverte en mémoire, avec une taille maximale de 20 Mo. Un refus (code 403) n'est pas réessayé : le 1er janvier 2027, le site a répondu ainsi sur deux pages, avec un contrôle anti-robot, alors que la page et le fichier du Loto passaient.
 
 **Logos.** Ils sont récupérés avec l'historique, car les copier dans le dépôt public reviendrait à redistribuer des marques de la FDJ. Adresses relevées le 1er janvier 2027, sous `https://cdn-media.fdj.fr/static/contrib/images/` : `2025-02/Sous_Menu_Logo_loto.svg` pour le Loto et, pour le jalon 3, `2026-12/LOGO_Cent_pour_Cent_Super_Loto.png`, `2026-12/LOGO_Cent_pour_Cent_Grand_Loto.png` et `2026-12/LOGO_Cent_pour_Cent_Euromillions.png`. Si l'une ne répond plus, le nom du jeu s'affiche.
 

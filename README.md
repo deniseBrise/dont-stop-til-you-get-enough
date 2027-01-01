@@ -87,7 +87,8 @@ mise exec -- uv run pytest -m history
 mise exec -- uv run pytest -m e2e
 ```
 
-Le contrôle de justesse compare les indicateurs à un calcul indépendant du moteur :
+Le contrôle de justesse compare les indicateurs à un calcul indépendant du moteur, sur
+l'historique déjà téléchargé dans l'appli :
 
 ```sh
 mise exec -- uv run python -m dontstop.accuracy

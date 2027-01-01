@@ -79,13 +79,23 @@
 - [x] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier chaque ligne de la table « État d'un réglage » sur un petit jeu fictif, avant et après l'ajout d'un tirage puis un changement de prix, dont un réglage en échec pendant ses marges, et qu'aucun calcul ne part sans confirmation
 - [x] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier les scénarios de `draw-prediction`, « Jeu en échec après le démarrage » de `game-catalog` et la ligne « Chance d'une prédiction » de la table « Changement pendant la pause ou l'attente », avec un tirage fictif publié après coup, une demande faite pendant un très long essai et une autre derrière un test en pause
 - [x] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, les scénarios de « Grilles lisibles », la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
-- [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
+- [x] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 
 ## 10. Vérification d'ensemble
 
-- [ ] 10.1 Dérouler le parcours complet avec le vrai historique, du téléchargement à une prédiction enregistrée ; vérifier chaque spec et consigner les écarts
+- [x] 10.1 Dérouler le parcours complet avec le vrai historique, du téléchargement à une prédiction enregistrée ; vérifier chaque spec et consigner les écarts
 - [x] 10.2 Dérouler ce parcours au clavier seul ; vérifier qu'aucune étape ne demande la souris
-- [ ] 10.3 Lancer ensemble lint, tests, tests `history` et `e2e` et le contrôle de justesse ; vérifier que tout passe
+- [x] 10.3 Lancer ensemble lint, tests, tests `history` et `e2e` et le contrôle de justesse ; vérifier que tout passe
+
+### Écarts consignés
+
+Parcours déroulé le 1er janvier 2027 dans un clone neuf, avec le vrai site : 1 120 tirages, 24 résultats, 3 prédictions enregistrées, 7 608 réglages jouables à 330 €. Trois défauts ont été trouvés et corrigés en chemin :
+
+- la page officielle, lue sans compression, dépassait le délai sur une connexion lente, et l'appli recommençait tout ;
+- la mention « battu » n'apparaissait pas toujours d'elle-même dans le classement ;
+- la perte moyenne manquait à côté du retour dans les tableaux.
+
+Un délai dépend de la machine : classer 35 000 réglages en moins d'une seconde suppose que l'appli ait eu environ une seconde pour les préparer après la fin du test.
 
 ## Workflow follow-up
 
