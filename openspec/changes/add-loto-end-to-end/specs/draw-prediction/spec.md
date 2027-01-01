@@ -122,7 +122,7 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **AND** l'appli le précise, et calcule sur la même base le retour attendu affiché à côté du total
 
 ### Requirement: Une prédiction comptée par réglage et par tirage
-Le total SHALL compter une seule prédiction par tirage et par réglage, complément compris. Toutes les prédictions sont conservées.
+Le total SHALL compter une seule prédiction par tirage et par réglage, complément compris : à options égales, seul compte le nombre total de grilles du tirage. Toutes les prédictions sont conservées.
 
 #### Scenario: Plusieurs prédictions pour un tirage
 - **WHEN** un tirage est prédit plusieurs fois
@@ -134,3 +134,4 @@ Le total SHALL compter une seule prédiction par tirage et par réglage, complé
 | Mêmes choix, avec deux versions du modèle | les deux, car une version modifiée est un autre modèle |
 | 100 grilles simples testées à 330 €, puis à 1 000 € : 50 et 13 grilles de complément par tirage | les deux, qui sont distinctes |
 | 1 grille simple et un jeu Numéro7 à 2 €, testés à 110 €, puis à 330 € : le complément moyen, inférieur à une grille par tirage, est arrondi à 0 | une seule, car c'est la même prédiction |
+| Deux jeux Numéro7 à 2 € avec « +ou–1 », et 1 grille simple testée à 20 € ou 5 testées à 330 € : avec un complément de 4 ou de 0, c'est toujours 5 grilles par tirage | une seule, car c'est la même prédiction |

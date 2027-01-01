@@ -141,7 +141,7 @@ Le système SHALL fournir un modèle qui joue à chaque tirage les grilles saisi
 - **THEN** les grilles jouées sont celles de ce test
 
 #### Scenario: Mêmes grilles dans deux tests
-- **WHEN** deux tests jouent les mêmes grilles saisies, avec les mêmes options et la même mise
+- **WHEN** deux tests jouent les mêmes grilles saisies, même dans un autre ordre, avec les mêmes options et la même mise
 - **THEN** ils portent sur le même réglage
 
 #### Scenario: Grilles simples non classées
