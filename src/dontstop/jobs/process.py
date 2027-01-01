@@ -9,6 +9,7 @@ import signal
 import sys
 import threading
 import time
+import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
 from multiprocessing.connection import Connection, wait
@@ -99,6 +100,16 @@ def follow_the_parent() -> None:
     threading.Thread(target=watch, daemon=True, name="follow the parent").start()
 
 
+def _give_way() -> None:
+    """Let the rest of the computer, and the interface first, go before the computations."""
+    with contextlib.suppress(OSError, AttributeError):
+        if sys.platform == "win32":
+            kernel = ctypes.windll.kernel32
+            kernel.SetPriorityClass(kernel.GetCurrentProcess(), 0x4000)  # below normal
+        else:
+            os.nice(10)
+
+
 def _watch_calls(values) -> None:
     """Note who has control before each call, for the app to see."""
 
@@ -120,6 +131,7 @@ def _main(connection: Connection, values, fingerprint: str | None, start: Callab
     a task: a function that takes a task and yields its results, grain by grain.
     """
     follow_the_parent()
+    _give_way()
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     _watch_calls(values)
     if fingerprint is not None and app_fingerprint() != fingerprint:
@@ -138,6 +150,10 @@ def _main(connection: Connection, values, fingerprint: str | None, start: Callab
                         break
             except CallError as error:
                 connection.send(Failed(number, error))
+            except Exception as error:
+                detail = "".join(traceback.format_exception(error))
+                problem = "a rencontré une erreur imprévue"
+                connection.send(Failed(number, CallError("engine", "", problem, detail)))
             connection.send(Done(number, time.monotonic() - began))
 
 

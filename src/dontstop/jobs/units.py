@@ -2,7 +2,6 @@
 
 import multiprocessing
 import time
-from collections import OrderedDict
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import cached_property
@@ -17,8 +16,9 @@ from dontstop.catalog.game import Game
 from dontstop.catalog.model import Model
 from dontstop.evaluation.answers import Answers, Chain, parameters_key
 from dontstop.evaluation.calls import CallError, ask_law, ask_tickets, call_game
-from dontstop.evaluation.engine import Exact, KnownLaw, RealTickets
+from dontstop.evaluation.engine import Exact, KnownLaw, Laws, RealTickets
 from dontstop.evaluation.indicators import IndicatorList
+from dontstop.evaluation.margins import known_couples, margin_passes, rare_win_chance
 from dontstop.evaluation.model_data import DataView, Kept, ModelDataTable
 from dontstop.evaluation.modelcheck import (
     COMPARED,
@@ -32,7 +32,7 @@ from dontstop.evaluation.passes import Passage, derived_rng
 from dontstop.evaluation.planning import Play
 from dontstop.evaluation.tally import Tally
 from dontstop.evaluation.timeline import Timeline
-from dontstop.history.store import Histories
+from dontstop.history.store import Histories, HistoryVersion
 from dontstop.jobs.process import follow_the_parent
 from dontstop.storage.database import Database
 
@@ -95,6 +95,30 @@ class PlayUnit:
 
 
 @dataclass(frozen=True)
+class MarginUnit:
+    """A setting on made-up histories. Grains: numbers of these histories."""
+
+    play: Play
+    grains: tuple[int, ...]
+    median: float
+    """Median of the test, to count the trials that fall below it."""
+
+
+@dataclass(frozen=True)
+class Facts:
+    """What does not depend on the passes of a setting."""
+
+    exact: Exact | None
+    references: list[float]
+    """Values of the yardstick for its real stake."""
+    real_stake: float
+    rare_chance: float
+    """Average chance that any ticket of this form wins 1,000 € or more."""
+    couples: float | None
+    """Different couples of a ticket and a draw, when the law is known."""
+
+
+@dataclass(frozen=True)
 class CheckUnit:
     """Check of the model for a form of ticket and its parameters."""
 
@@ -129,6 +153,14 @@ class Answered:
     seconds: float
 
 
+def made_up_history(game: Game, version: HistoryVersion, number: int) -> Timeline:
+    """Make up a history, the same for every test on a version of the real one."""
+    seed, history = version.id.int, version.draws
+    rng = derived_rng(seed, "made-up history", number)
+    draws = call_game(game, game.redraw, history, len(history), rng)
+    return Timeline.made_up(game.key, draws, seed, number)
+
+
 def _ask_a_new_process(model: ModelFile, question: Question, connection) -> None:
     follow_the_parent()
     try:
@@ -151,8 +183,9 @@ class Bench:
         self.answers = Answers(self.database)
         self.table = ModelDataTable(self.database)
         self.passes = {passage.number: passage for passage in scene.passes}
-        self._made_up: OrderedDict[int, Timeline] = OrderedDict()
-        self._known: OrderedDict[int | None, dict] = OrderedDict()
+        self._made_up: dict[int, Timeline] = {}
+        self._known: dict = {}
+        """Outcome laws of the real history, to use them again at other stakes."""
         self._recent: list[Kept] = []
 
     # Histories
@@ -162,19 +195,8 @@ class Bench:
         if made_up is None:
             return self.real
         if made_up not in self._made_up:
-            seed = self.version.id.int
-            rng = derived_rng(seed, "made-up history", made_up)
-            history = self.version.draws
-            draws = call_game(self.game, self.game.redraw, history, len(history), rng)
-            self._made_up[made_up] = Timeline.made_up(self.game.key, draws, seed, made_up)
+            self._made_up[made_up] = made_up_history(self.game, self.version, made_up)
         return self._made_up[made_up]
-
-    def known(self, made_up: int | None) -> dict:
-        """Outcome laws already worked out for a history. Only the last ones are kept."""
-        laws = self._known.setdefault(made_up, {})
-        if len(laws) > (64 if made_up is None else 1):
-            laws.clear()
-        return laws
 
     # Chains
 
@@ -211,17 +233,6 @@ class Bench:
         found = self.answers.load(chain)
         return [found[chain.moment(timeline, index)] for index in range(chain.length(timeline))]
 
-    def law_chain(self, play: Play) -> Chain:
-        return Chain(
-            self.game.key,
-            play.model,
-            play.version,
-            play.form,
-            parameters_key(play.parameters),
-            test=self.scene.test if self.model.typed_tickets else None,
-            timeless=not self.model.law_depends_on_history,
-        )
-
     # Plays
 
     def source(self, play: Play, made_up: int | None) -> KnownLaw | RealTickets:
@@ -229,9 +240,13 @@ class Bench:
         timeline = self.timeline(made_up)
         if not self.model.declares_law:
             return RealTickets(self.game, play, timeline.draws)
-        laws = self._answers(self.law_chain(play), timeline)
-        laws = laws[0] if not self.model.law_depends_on_history else laws
-        return KnownLaw(self.game, play, laws, timeline.draws, known=self.known(made_up))
+        laws = self._laws(play, timeline)
+        known = self._known if made_up is None else None
+        return KnownLaw(self.game, play, laws, timeline.draws, known=known)
+
+    def _laws(self, play: Play, timeline: Timeline) -> Laws | list[Laws]:
+        answers = self._answers(law_chain(self.model, play, self.scene.test), timeline)
+        return answers if self.model.law_depends_on_history else answers[0]
 
     def run_pass(
         self, source: KnownLaw | RealTickets, passage: Passage, made_up: int | None
@@ -250,18 +265,47 @@ class Bench:
         more = tickets(play.count + 1) if play.extra else None
         return source.run(tickets(play.count), more, rng)
 
-    def play(self, unit: PlayUnit) -> Iterator[tuple[tuple, tuple[Tally, Exact | None]]]:
+    def play(self, unit: PlayUnit) -> Iterator[tuple[tuple, tuple[Tally, Facts]]]:
         """Play passes on the real history, and add up those that are quick."""
         source = self.source(unit.play, None)
-        exact = source.exact if isinstance(source, KnownLaw) else None
+        facts = self._facts(source)
         waiting: list[tuple[int, Tally]] = []
         sent = time.monotonic()
         for number in unit.grains:
             waiting.append((number, self.run_pass(source, self.passes[number], None)))
             if time.monotonic() - sent > SEND_EVERY or number == unit.grains[-1]:
                 numbers, tallies = zip(*waiting, strict=True)
-                yield numbers, (Tally.total(tallies), exact)
+                yield numbers, (Tally.total(tallies), facts)
                 waiting, sent = [], time.monotonic()
+
+    def _facts(self, source: KnownLaw | RealTickets) -> Facts:
+        play, history = source.play, self.real.draws
+        known = isinstance(source, KnownLaw)
+        real_stake = float(source.costs.mean())
+        return Facts(
+            exact=source.exact if known else None,
+            references=self.scene.indicators.references(self.game, round(real_stake)).tolist(),
+            real_stake=real_stake,
+            rare_chance=rare_win_chance(self.game, play, history),
+            couples=known_couples(play, self._laws(play, self.real), len(history))
+            if known
+            else None,
+        )
+
+    def margins(self, unit: MarginUnit) -> Iterator[tuple[tuple, np.ndarray]]:
+        """Play a setting on made-up histories. Shape of each result: (passes, indicators)."""
+        names = self.scene.indicators
+        for number in unit.grains:
+            source = self.source(unit.play, number)
+            exact = source.exact if isinstance(source, KnownLaw) else None
+            tallies = [
+                self.run_pass(source, self.passes[each], number)
+                for each in range(1, margin_passes(self.model.declares_law) + 1)
+            ]
+            yield (
+                (number,),
+                np.array([names.sample(exact, tally, unit.median) for tally in tallies]),
+            )
 
     # Check of the model
 
@@ -313,8 +357,26 @@ class Bench:
 
     def run(self, unit) -> Iterator[tuple[tuple, object]]:
         """Run a unit, whatever its kind."""
-        kinds = {ChainUnit: self.chain, PlayUnit: self.play, CheckUnit: self.check}
+        kinds = {
+            ChainUnit: self.chain,
+            PlayUnit: self.play,
+            MarginUnit: self.margins,
+            CheckUnit: self.check,
+        }
         yield from kinds[type(unit)](unit)
+
+
+def law_chain(model: Model, play: Play, test: UUID) -> Chain:
+    """Chain of the laws of the tickets, or of a single one if it ignores the history."""
+    return Chain(
+        play.game,
+        play.model,
+        play.version,
+        play.form,
+        parameters_key(play.parameters),
+        test=test if model.typed_tickets else None,
+        timeless=not model.law_depends_on_history,
+    )
 
 
 def ticket_chain(play: Play, count: int, passage: Passage) -> Chain:
@@ -328,3 +390,19 @@ def ticket_chain(play: Play, count: int, passage: Passage) -> Chain:
         count,
         passage.id,
     )
+
+
+def start_bench(send: Callable[[object], None]) -> Callable[[object], Iterator]:
+    """Prepare a worker: it first receives a scene, then the units to play in it."""
+    bench: Bench | None = None
+
+    def run(task) -> Iterator[tuple[tuple, object]]:
+        nonlocal bench
+        if isinstance(task, Scene):
+            if bench is not None:
+                bench.database.close()
+            bench = Bench(task, send)
+            return
+        yield from bench.run(task)
+
+    return run

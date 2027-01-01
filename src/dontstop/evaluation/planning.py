@@ -241,6 +241,18 @@ class Planner:
     def _playable(self, stakes: Sequence[int]) -> np.ndarray:
         return np.stack([self._stage(stake).playable[self._ticked] for stake in stakes], axis=1)
 
+    def loads(self, stake: int) -> tuple[list[int], np.ndarray, np.ndarray, np.ndarray]:
+        """Describe the work at a stake: one different setting per place of the answers.
+
+        Returns a row of the table for each, its tickets per draw, how many draws get one
+        more, and its tickets per trial. The parameters of the model are not counted.
+        """
+        stage = self._stage(stake)
+        rows = np.flatnonzero(self._ticked & stage.playable)
+        rows = rows[np.unique(stage.group[rows], return_index=True)[1]]
+        count, extra = stage.count[rows], stage.extra[rows]
+        return rows.tolist(), count, extra, count * stage.draws[rows] + extra
+
     def needed_tickets(self, stakes: Sequence[int]) -> dict[str, tuple[Form, int]]:
         """For each form, the most tickets that a playable setting plays at a draw."""
         needed: dict[str, tuple[Form, int]] = {}

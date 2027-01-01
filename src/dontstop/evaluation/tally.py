@@ -67,8 +67,17 @@ class Tally:
     @property
     def median(self) -> float:
         """Share of its stake that the middle trial gets back, to 0.1 % of the stake."""
-        middle = (self.trials + 1) // 2
-        return int(np.searchsorted(np.cumsum(self.brackets), middle)) / 1000
+        return self.quantile(0.5)
+
+    def quantile(self, share: float) -> float:
+        """Share of its stake that a trial gets back, for its place from worst to best."""
+        place = min(max(int(np.ceil(share * self.trials)), 1), self.trials)
+        return int(np.searchsorted(np.cumsum(self.brackets), place)) / 1000
+
+    def share_around(self, bracket: int) -> float:
+        """Share of the trials below a bracket, half of those of this bracket included."""
+        below = int(self.brackets[:bracket].sum())
+        return (below + int(self.brackets[bracket]) / 2) / self.trials
 
     @property
     def win_share(self) -> float:

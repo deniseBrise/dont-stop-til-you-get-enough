@@ -67,18 +67,17 @@ def made_up(source, *key):
 
 
 def results(case, draws, known, *key, passes):
-    """Play passes, and return the indicators of each one and of all of them."""
+    """Play passes on a history."""
     play, laws = plays[case]
     source = KnownLaw(loto, play, laws, draws, known=known)
-    tallies = [source.run(derived_rng(1, *key, number)) for number in range(passes)]
-    return [names.values(source.exact, tally) for tally in tallies], (source, tallies)
+    return source, [source.run(derived_rng(1, *key, number)) for number in range(passes)]
 
 
 def truth(number):
     draws, known = made_up(history, "truth", number), {}
     found = []
     for case in CASES:
-        _, (source, tallies) = results(case, draws, known, "truth", number, passes=TRUTH_PASSES)
+        source, tallies = results(case, draws, known, "truth", number, passes=TRUTH_PASSES)
         found.append((source.exact, Tally.total(tallies)))
     return found
 
@@ -89,26 +88,29 @@ def one_round(number):
     known, others_known = {}, [{} for _ in others]
     found = {}
     for case in CASES:
-        samples = np.array(
-            [
-                results(case, other, others_known[each], "margin", number, each, passes=max(tried))[
-                    0
-                ]
-                for each, other in enumerate(others)
-            ]
-        )
-        _, (source, tallies) = results(case, draws, known, "round", number, passes=max(TEST_PASSES))
+        played = [
+            results(case, other, others_known[each], "margin", number, each, passes=max(tried))
+            for each, other in enumerate(others)
+        ]
+        source, tallies = results(case, draws, known, "round", number, passes=max(TEST_PASSES))
         for passes in TEST_PASSES:
-            values = names.values(source.exact, Tally.total(tallies[:passes]))
-            for played in tried:
-                halves = half_width(np.moveaxis(samples[:, :played], 2, 0), passes)
-                found[case, passes, played] = values, halves
+            tally = Tally.total(tallies[:passes])
+            samples = np.array(
+                [
+                    [names.sample(each.exact, one, tally.median) for one in many]
+                    for each, many in played
+                ]
+            )
+            for count in tried:
+                medians = names.with_medians(samples[:, :count], tally, passes)
+                halves = half_width(np.moveaxis(medians, 2, 0), passes)
+                found[case, passes, count] = names.values(source.exact, tally), halves
     return found
 
 
 def main():
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 40
-    margin_passes = [int(each) for each in sys.argv[2].split(",")] if len(sys.argv) > 2 else [2]
+    margin_passes = [int(each) for each in sys.argv[2].split(",")] if len(sys.argv) > 2 else [10]
     start = time.time()
     with ProcessPoolExecutor(
         os.cpu_count(), initializer=prepare, initargs=(margin_passes,)

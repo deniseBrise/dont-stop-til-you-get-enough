@@ -6,13 +6,17 @@ import pytest
 from dontstop.catalog.laws import TicketLaw
 from dontstop.evaluation.engine import KnownLaw
 from dontstop.evaluation.margins import (
+    as_medians,
     big_win_floor,
     half_width,
     interval,
-    reliability,
+    known_couples,
+    margin_passes,
+    rare_win_chance,
+    weakness_of,
 )
 from dontstop.evaluation.passes import derived_rng
-from dontstop.evaluation.tally import Tally
+from dontstop.evaluation.tally import BRACKETS, Tally
 from tests.evaluation.plays import laws_of, loto, loto_history, loto_play, real_passes
 from tests.games.loto_fakes import fake_draws
 
@@ -76,6 +80,65 @@ def test_a_big_win_never_seen_still_has_a_margin(seen, draws, trials, expected):
     assert big_win_floor(seen, draws, trials) == pytest.approx(expected)
 
 
+# Median: gains go up by steps, so its margin comes from the share of trials below it
+
+
+def steps(*shares):
+    """Trials that get back 0 %, 10 %, 20 %… of their stake, in the given shares."""
+    brackets = np.zeros(BRACKETS, dtype=np.int64)
+    brackets[np.arange(len(shares)) * 100] = [round(share * 10_000) for share in shares]
+    return Tally(trials=int(brackets.sum()), brackets=brackets)
+
+
+def test_the_share_below_the_median_counts_half_of_its_own_step():
+    tally = steps(0.3, 0.4, 0.3)
+
+    assert tally.median == 0.1
+    assert tally.share_around(100) == pytest.approx(0.3 + 0.4 / 2)
+    assert tally.share_around(0) == pytest.approx(0.15)
+
+
+@pytest.mark.parametrize(
+    ("spread", "half"),
+    [
+        (0.08, 0.0),  # the middle trial stays on its step
+        (0.17, 0.1),  # it can reach the step above, or the one below
+        (0.22, 0.2),
+    ],
+)
+def test_the_margin_of_the_median_is_how_far_the_middle_trial_can_move(spread, half):
+    tally = steps(0.05, 0.15, 0.1, 0.05, 0.3, 0.05, 0.1, 0.15, 0.05)
+    assert tally.median == 0.4
+    shares = 0.5 + np.linspace(-spread, spread, 60)[:, None] * np.ones((1, 2))
+
+    values = as_medians(shares, tally, 100)
+
+    assert half_width(values, 100) == pytest.approx(half)
+
+
+def test_a_median_that_never_moves_has_no_margin():
+    tally = steps(0.9, 0.1)
+
+    values = as_medians(np.full((60, 2), 0.45), tally, 100)
+
+    assert (values == 0).all()
+
+
+def test_medians_follow_the_histories_where_trials_win_more():
+    tally = steps(0.1, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.1)
+    shares = np.tile(np.array([[0.3], [0.5], [0.7]]), (20, 2))
+
+    values = as_medians(shares, tally, 100)
+
+    # Fewer trials below the median: a better history.
+    assert values[0, 0] > values[1, 0] > values[2, 0]
+
+
+def test_known_laws_are_played_more_often_on_the_made_up_histories():
+    assert margin_passes(True) == 10
+    assert margin_passes(False) == 2
+
+
 # Reliability: are there enough different tickets to measure wins of 1,000 €?
 
 
@@ -84,7 +147,8 @@ def full_history():
 
 
 def known(play, history):
-    return reliability(loto, play, laws_of(play), None, history)
+    couples = known_couples(play, laws_of(play), len(history))
+    return weakness_of(rare_win_chance(loto, play, history), couples)
 
 
 @pytest.mark.parametrize("picked", ["all", "low", "high"])
@@ -113,7 +177,12 @@ def test_a_single_lucky_win_does_not_make_a_typed_ticket_reliable():
 
 def real(play, history, passes, same=False):
     numbers = [1] * passes if same else range(passes)
-    return reliability(loto, play, None, real_passes(loto, play, history, numbers), history)
+    return weakness(play, real_passes(loto, play, history, numbers), history)
+
+
+def weakness(play, tally, history):
+    chance = rare_win_chance(loto, play, history)
+    return weakness_of(chance, tally.distinct_tickets, tally.couples)
 
 
 def test_too_few_passes_are_told_apart_from_tickets_all_alike():
@@ -132,7 +201,7 @@ def test_the_same_ticket_played_more_than_600000_times_is_still_not_enough():
     repeated = Tally.total([one] * 540)
 
     assert repeated.couples == 540 * 1_119 > 600_000
-    assert reliability(loto, play, None, repeated, history) == "variety"
+    assert weakness(play, repeated, history) == "variety"
 
 
 def test_many_passes_are_enough():

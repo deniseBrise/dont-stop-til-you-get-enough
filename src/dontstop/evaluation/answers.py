@@ -6,6 +6,7 @@ known before the draw has not changed.
 """
 
 import hashlib
+import json
 import pickle
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from uuid import UUID
 import numpy as np
 
 from dontstop.catalog.choices import Form, Setting, canonical
+from dontstop.evaluation.model_data import ModelDataTable
 from dontstop.evaluation.timeline import Timeline
 from dontstop.evaluation.version import ENGINE_VERSION
 from dontstop.storage import ids
@@ -85,6 +87,7 @@ class Answers:
 
     def __init__(self, database: Database):
         self.database = database
+        self.table = ModelDataTable(database)
 
     def load(self, chain: Chain) -> dict[bytes, object]:
         """Return the answers already known, by moment."""
@@ -97,12 +100,34 @@ class Answers:
         return found
 
     @staticmethod
-    def save(connection, chain: Chain, moments: Sequence[bytes], answers: Sequence) -> None:
+    def save(
+        connection, chain: Chain, made_up: bool, moments: Sequence[bytes], answers: Sequence
+    ) -> None:
         """Keep answers for several draws in a row, in a transaction of the caller."""
         connection.execute(
-            "INSERT INTO model_tickets VALUES (?, ?, ?, ?)",
-            (ids.new().bytes, chain.key, b"".join(moments), pack_answers(answers)),
+            "INSERT INTO model_tickets VALUES (?, ?, ?, ?, ?)",
+            (
+                ids.new().bytes,
+                chain.key,
+                int(made_up),
+                b"".join(moments),
+                pack_answers(answers),
+            ),
         )
+
+    def kept(self, version: str) -> dict[tuple[tuple[str, str, int], bool], int]:
+        """Count the answers of a version of a model, by question and kind of history."""
+        found: dict = {}
+        rows = self.database.read(
+            "SELECT key, made_up, SUM(LENGTH(moments)) AS size FROM model_tickets"
+            " WHERE instr(key, ?) > 0 GROUP BY key, made_up",
+            (f'"{version}"',),
+        )
+        for row in rows:
+            _, _, _, _, _, form, parameters, count, *_ = json.loads(row["key"])
+            place = (form, parameters, count), bool(row["made_up"])
+            found[place] = found.get(place, 0) + row["size"] // MOMENT
+        return found
 
 
 def pack_answers(answers: Sequence) -> bytes:

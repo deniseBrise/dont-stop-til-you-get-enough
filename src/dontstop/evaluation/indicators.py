@@ -6,6 +6,7 @@ import numpy as np
 
 from dontstop.catalog.game import Game
 from dontstop.evaluation.engine import Exact
+from dontstop.evaluation.margins import as_medians
 from dontstop.evaluation.tally import Tally
 from dontstop.evaluation.yardstick import yardstick
 
@@ -41,6 +42,22 @@ class IndicatorList:
             }
         found |= {"median": tally.median, "win": tally.win_share}
         return np.array([found[name] for name in self.names])
+
+    def sample(self, exact: Exact | None, tally: Tally, median: float) -> np.ndarray:
+        """Indicators of one pass on a made-up history, to measure the margins of a test.
+
+        In place of its median, the share of its trials below the median of the test.
+        """
+        values = self.values(exact, tally)
+        values[self.names.index("median")] = tally.share_around(round(median * 1000))
+        return values
+
+    def with_medians(self, samples: np.ndarray, tally: Tally, passes: int) -> np.ndarray:
+        """Turn these shares into medians. Shape: (histories, passes, indicators)."""
+        place = self.names.index("median")
+        samples = samples.copy()
+        samples[:, :, place] = as_medians(samples[:, :, place], tally, passes)
+        return samples
 
     def references(self, game: Game, stake: int) -> np.ndarray:
         """Values of the yardstick for a real stake in cents."""

@@ -17,11 +17,11 @@ from dontstop.evaluation.model_data import DataView
 from dontstop.evaluation.passes import Passage, model_rng
 from dontstop.evaluation.timeline import Timeline
 
-type Culprit = Literal["model", "game"]
+type Culprit = Literal["model", "game", "engine"]
 
 
 class CallError(Exception):
-    """A model or a game failed. The message is a sentence for the user."""
+    """A model, a game or the engine failed. The message is a sentence for the user."""
 
     def __init__(self, culprit: Culprit, name: str, problem: str, detail: str = ""):
         self.culprit = culprit
@@ -32,6 +32,8 @@ class CallError(Exception):
         super().__init__(culprit, name, problem, detail)
 
     def __str__(self) -> str:
+        if self.culprit == "engine":
+            return f"Le moteur de calcul {self.problem}."
         who = "Le modèle" if self.culprit == "model" else "Le jeu"
         return f"{who} « {self.name} » {self.problem}."
 

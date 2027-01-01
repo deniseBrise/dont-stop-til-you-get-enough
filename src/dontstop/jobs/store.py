@@ -9,6 +9,7 @@ from functools import lru_cache
 from typing import Literal
 from uuid import UUID
 
+from dontstop import french
 from dontstop.catalog.choices import canonical
 from dontstop.catalog.game import Game
 from dontstop.catalog.model import Model
@@ -54,6 +55,9 @@ class SavedTest:
     lost: bool
     """Whether it can never be resumed, because a version or a file is gone."""
     cause: str | None
+    """Why it is paused or stopped, when it is not the choice of the user."""
+    note: str | None
+    """What differs from what was asked for."""
     replay_of: UUID | None
     settings: int
     results: int
@@ -130,11 +134,34 @@ class TestStore:
         }
 
     def refresh(
-        self, test: UUID, game: Game, model: Model, history: UUID, counts: tuple[int, int]
+        self,
+        test: UUID,
+        game: Game,
+        model: Model,
+        history: UUID,
+        counts: tuple[int, int],
+        lost: int,
     ) -> None:
-        """Bring a test that has not begun to the current versions."""
-        values = self._versions(game, model, history)
-        self.update(test, **values, settings=counts[0], results=counts[1], app=app_version())
+        """Bring a test that has not begun to the current versions.
+
+        `lost` counts the results that were planned but cannot be played any more: they
+        fail without being tried.
+        """
+        note = None
+        if lost:
+            count = french.count(lost, "résultat prévu", "résultats prévus")
+            verb = "ne sont plus acceptés ou plus jouables" if lost > 1 else "n'est plus jouable"
+            note = f"{count} {verb} avec l'historique et les règles actuels."
+        self.update(
+            test,
+            **self._versions(game, model, history),
+            settings=counts[0],
+            results=counts[1] + lost,
+            settled=lost,
+            failed=lost,
+            note=note,
+            app=app_version(),
+        )
 
     def update(self, test: UUID, **values) -> None:
         with self.database.write() as connection:
@@ -194,6 +221,7 @@ def _test(row) -> SavedTest:
         begun=bool(row["begun"]),
         lost=bool(row["lost"]),
         cause=row["cause"],
+        note=row["note"],
         replay_of=None if row["replay_of"] is None else UUID(bytes=row["replay_of"]),
         settings=row["settings"],
         results=row["results"],

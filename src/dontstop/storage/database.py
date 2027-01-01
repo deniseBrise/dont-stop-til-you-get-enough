@@ -101,6 +101,7 @@ def _create(connection: sqlite3.Connection) -> None:
             begun INTEGER NOT NULL DEFAULT 0,
             lost INTEGER NOT NULL DEFAULT 0,
             cause TEXT,
+            note TEXT,
             replay_of BLOB,
             settings INTEGER NOT NULL DEFAULT 0,
             results INTEGER NOT NULL DEFAULT 0,
@@ -172,10 +173,11 @@ def _create(connection: sqlite3.Connection) -> None:
         "CREATE INDEX work_units_by_key ON work_units (kind, key)",
         "CREATE INDEX work_units_by_test ON work_units (test)",
         # Answers of the models, kept for the other stakes, options and tests. `moments`
-        # tells, for each draw, what was known then.
+        # tells, for each draw, what was known then, and `made_up` if the history was.
         """CREATE TABLE model_tickets (
             id BLOB PRIMARY KEY,
             key TEXT NOT NULL,
+            made_up INTEGER NOT NULL,
             moments BLOB NOT NULL,
             content BLOB NOT NULL
         )""",

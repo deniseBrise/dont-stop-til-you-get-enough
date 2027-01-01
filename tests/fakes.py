@@ -29,6 +29,7 @@ class FakeGame(Game):
     source_hosts = ("example.invalid",)
     source_size = 1000
     prices = Schedule((date(2020, 1, 1), 300))
+    BALLS = BALLS
 
     def parameters(self):
         return (
@@ -45,7 +46,7 @@ class FakeGame(Game):
 
     @property
     def largest_form(self):
-        return Form((BALLS,), (2,))
+        return Form((self.BALLS,), (2,))
 
     @property
     def price_dates(self):
@@ -62,7 +63,7 @@ class FakeGame(Game):
         return self.well_formed(tickets, form)
 
     def form(self, setting):
-        return Plan(Form((BALLS,), (2,)), setting["tickets"], 1)
+        return Plan(Form((self.BALLS,), (2,)), setting["tickets"], 1)
 
     def cost(self, setting, day):
         return Cost(self.prices.at(day) * setting["tickets"], 0)
@@ -95,7 +96,8 @@ class FakeGame(Game):
         return (Match("Tirage", {"balls": drawn}, {"balls": good}),)
 
     def redraw(self, history, count, rng):
-        balls = np.array([rng.permutation(6)[:2] + 1 for _ in range(count)], dtype=np.uint8)
+        picked = [rng.permutation(self.BALLS.numbers)[:2] for _ in range(count)]
+        balls = np.array(picked, dtype=np.uint8)
         source = rng.integers(0, len(history), count)
         days = np.datetime64("2020-01-01") + np.arange(count).astype("timedelta64[D]")
         return Draws(days, {"balls": balls, "payout": history["payout"][source]})

@@ -4,13 +4,16 @@ import numpy as np
 import pytest
 
 from dontstop.evaluation.indicators import COMMON
+from dontstop.evaluation.margins import half_width
 from dontstop.ranking.score import (
     OBJECTIVES,
+    Spread,
     change_weight,
     default_weights,
     partial_scores,
     score_margins,
     scores,
+    summarize,
 )
 
 LEAST_LOSS = default_weights("least_loss", COMMON)
@@ -108,7 +111,34 @@ def made_up(shared, seed=2, passes=2, settings=1):
 
 def margin(partials, weights, passes=100, big=(0.0, 0.0, 1.0)):
     value, half, reference = (np.array([each]) for each in big)
-    return score_margins(partials, weights, passes, value, half, reference)[0]
+    spread = Spread.stack([summarize(each) for each in partials])
+    return score_margins(spread, weights, passes, value, half, reference)[0]
+
+
+@pytest.mark.parametrize("passes", [1, 100])
+def test_a_summary_of_the_passes_is_enough_for_any_weights(passes):
+    rng = np.random.default_rng(4)
+    partials = 50 + rng.normal(0, 2, (3, 60, 1, 5)) + rng.normal(0, 3, (3, 60, 10, 5))
+    partials[..., 1] += 0.7 * partials[..., 0]
+    spread = Spread.stack([summarize(each) for each in partials])
+    nothing = np.zeros(3)
+
+    for objective in OBJECTIVES:
+        weights = default_weights(objective, COMMON)
+        every_pass = half_width(partials @ np.array(list(weights.values())), passes)
+        found = score_margins(spread, weights, passes, nothing, nothing, nothing + 1)
+        assert found == pytest.approx(every_pass, rel=1e-4)
+
+
+def test_a_summary_can_be_kept_as_bytes():
+    spread = summarize(made_up(False, passes=10)[0][:60])
+
+    again = Spread.from_bytes(spread.to_bytes())
+
+    assert len(spread.to_bytes()) < 1_500
+    assert (again.means == spread.means).all()
+    assert (again.within == spread.within).all()
+    assert again.played == 10
 
 
 def test_indicators_that_rise_together_widen_the_margin():

@@ -75,21 +75,23 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `parameters()` | Options, valeurs, valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
 | `settings(choices)` | Réglages que donnent des valeurs cochées. Par défaut, leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » avec 5 numéros et 1 numéro Chance. |
 | `is_allowed(setting)`, `is_valid(ticket, form)` | Ce que le règlement permet pour un réglage, et si une grille rendue par un modèle le respecte et a bien la forme demandée. Le moteur contrôle leur nombre. |
-| `form(setting)` | Forme des grilles du réglage, la même pour toutes, et leur nombre par tirage, sans le complément. Le moteur l'y ajoute avant de demander les grilles au modèle. |
-| `cost(setting, date)` | Prix d'un tirage à cette date, séparé entre les grilles et les jeux à part, comme Numéro7. |
+| `form(setting)` | Forme des grilles du réglage, la même pour toutes, leur nombre par tirage, sans le complément, ce que vaut une grille en combinaisons simples, et les options jouées en plus des grilles. Le moteur y ajoute le complément avant de demander les grilles au modèle. |
+| `largest_form` | Groupes de numéros du jeu, avec le plus de numéros qu'une grille puisse cocher dans chacun. Un modèle en déduit ses paramètres. |
+| `cost(setting, date)`, `price_dates` | Prix d'un tirage à cette date, séparé entre les grilles et les jeux à part, comme Numéro7, et premier jour de chaque période sans changement de prix : le moteur ne demande ainsi un prix qu'une fois par période. |
 | `filler(setting)` | Prix à chaque date d'une grille de complément, de la même forme que les autres, ou rien si le réglage n'en a pas, comme « Oui » au Loto. |
 | `outcome_law(setting, ticket_law, draw)` | Probabilité et montant de chaque issue possible des grilles pour un tirage, avec la part du premier rang de gain, que le jalon 3 devra retirer. |
 | `payout(setting, tickets, draw)` | Gain de chacune de ces grilles, 2nd tirage compris, avec la même part à part. |
-| `win_probability(setting, ticket_law, draw, amount)` | Probabilité qu'une grille rapporte au moins un montant, une grille multiple comptant pour la somme de ses combinaisons. |
+| `win_probability(setting, ticket_law, draw, amount)` | Probabilité qu'une grille rapporte au moins un montant, une grille multiple comptant pour la somme de ses combinaisons. Par défaut, elle se déduit de `outcome_law`. |
 | `jackpot_probability(setting, tickets, draw)` | Probabilité, avant de connaître les numéros sortis, qu'une combinaison simple de ces grilles rapporte au moins 1 000 000 €, 2nd tirage compris. `tickets` est une liste de grilles, ou leur loi et leur nombre ; une combinaison jouée deux fois ne compte qu'une fois. |
 | `side_law(setting, combinations, draw)` | Lois des gains qui ne dépendent pas des numéros choisis : probabilité et montant de chaque gain, à part pour chaque jeu Numéro7 et pour un code, avec le nombre de codes, un par combinaison simple achetée, complément compris. Ces gains s'ajoutent, car ils sont indépendants. Les deux chemins de calcul l'utilisent, avec la graine du passage. |
-| `matches(ticket, draw)` | Bons numéros d'une grille, à part pour chaque tirage du jour, pour les mettre en évidence. |
+| `matches(setting, ticket, draw)` | Numéros sortis et bons numéros d'une grille, à part pour chaque tirage du jour, pour les mettre en évidence. |
+| `unpredictable(setting)` | Ce qu'il faut dire d'une option dont les numéros sont attribués au moment de jouer, comme Numéro7. |
 | `entry_limits` | Limites que le règlement fixe à un bulletin : 6 grilles et 4 000 € au Loto. |
 | `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, promotions passées et façons de jouer non proposées. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, count, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu, de la longueur demandée. |
 | `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre et l'ordre : leur rang tient lieu de date. La graine est enregistrée avec la version de l'historique. |
-| `first_date`, `source_page`, `source_size` | Historique réel seulement : première date retenue, adresse de la page officielle et taille approximative du téléchargement. |
+| `first_date`, `source_page`, `source_hosts`, `source_size` | Historique réel seulement : première date retenue, adresse de la page officielle, sites où les fichiers et le logo peuvent être lus, et taille approximative du téléchargement. Le client réseau refuse tout autre site, même après une redirection. |
 | `fetch_history(client)`, `read_history(file)` | Historique réel seulement : la première cherche et télécharge les fichiers, la seconde lit et contrôle un fichier, téléchargé ou importé. |
 | `next_draws(after, count)`, `rules_end` | Historique réel seulement : date et heure limite de prise de jeu des prochains tirages, à l'heure de Paris, et fin des dernières règles connues, s'il y en a une. Au-delà, `next_draws` ne donne plus de date. |
 
@@ -104,7 +106,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `parameters(game)` | Ses paramètres, dont les valeurs s'adaptent aux numéros du jeu. |
 | `tickets(form, parameters, context, count, rng)` | Ses grilles. `form` est la forme d'une grille pour ce jeu : combien de numéros choisir, et parmi lesquels. |
 | `cost_hint()` | Ordre de grandeur de son temps de réponse (point 12). |
-| `ticket_law(form, parameters, context)` | Facultatif : la loi de ses grilles, et si elle dépend de l'historique. C'est une seule loi pour toutes, par exemple « uniforme sur les numéros 32 à 49 », ou une par grille saisie, qui ne laisse alors qu'une grille possible. |
+| `ticket_law(form, parameters, context)`, `law_depends_on_history` | Facultatif : la loi de ses grilles, et si elle dépend de l'historique. C'est une seule loi pour toutes, par exemple « uniforme sur les numéros 32 à 49 », ou une par grille saisie, qui ne laisse alors qu'une grille possible. |
 | `typed_tickets` | Facultatif : il joue des grilles saisies, comme la grille fixe. |
 
 Les deux modèles du MVP déclarent leur loi et partagent donc le même calcul exact. Ni `tickets` ni `ticket_law` ne reçoit les options du jeu : deux réglages de même forme et de mêmes paramètres ont donc forcément la même loi, et un seul contrôle vaut pour les deux.
@@ -201,7 +203,7 @@ Vérifié sur l'historique réel à 330 € : 1 chance sur 127 354 pour une gril
 La marge répond à la question : de combien ce résultat aurait-il varié si d'autres numéros étaient sortis ?
 
 1. Le jeu refait des historiques fictifs : numéros tirés au hasard selon sa loi, gains repris de tirages réels. Il y en a toujours 60, communs à tous les réglages.
-2. Le réglage est rejoué sur chacun avec 2 passages. Le modèle y voit les tirages fictifs antérieurs, comme il verrait les vrais.
+2. Le réglage est rejoué sur chacun avec 10 passages si la loi des grilles est connue, ce qui est rapide, et 2 sinon. Le modèle y voit les tirages fictifs antérieurs, comme il verrait les vrais.
 3. La demi-largeur est le plus grand des deux écarts entre la moyenne de ces résultats et leurs quantiles à 2,5 % et 97,5 %. Elle s'applique de part et d'autre du résultat observé, borné aux valeurs possibles.
 
 Essai de faisabilité avec 60 historiques refaits de 1 119 tirages, pour l'indicateur « finir gagnant », dont l'intervalle devrait contenir la vraie valeur dans 95 % des cas :
@@ -211,7 +213,7 @@ Essai de faisabilité avec 60 historiques refaits de 1 119 tirages, pour l'indic
 | Grille toujours identique | 93 % | 96 % |
 | Numéros limités à une plage | 90 % | 94 % |
 
-**Indicateurs simulés.** Les historiques refaits n'utilisent que 2 passages, et leur dispersion contient donc un hasard d'essais qui n'est pas celui du test. La demi-largeur est corrigée en la multipliant par `√((max(0, s² − e²/p) + e²/P) / s²)`, où `s` est l'écart type entre les historiques refaits, `e` l'écart type entre les passages d'un même historique, `p` et `P` les nombres de passages des historiques refaits et du test. `e` est donc connu même quand le test n'a qu'un passage. Si `s` est nul, le facteur vaut 1 : tous les historiques donnent la même valeur, comme une médiane nulle sur 3 tirages. Pour un indicateur exact, `e` est nul et la marge ne dépend pas du nombre de passages.
+**Indicateurs simulés.** Les historiques refaits n'utilisent que 2 ou 10 passages, et leur dispersion contient donc un hasard d'essais qui n'est pas celui du test. La demi-largeur est corrigée en la multipliant par `√((max(0, s² − e²/p) + e²/P) / s²)`, où `s` est l'écart type entre les historiques refaits, `e` l'écart type entre les passages d'un même historique, `p` et `P` les nombres de passages des historiques refaits et du test. `e` est donc connu même quand le test n'a qu'un passage. Si `s` est nul, le facteur vaut 1 : tous les historiques donnent la même valeur, comme une médiane nulle sur 3 tirages. Pour un indicateur exact, `e` est nul et la marge ne dépend pas du nombre de passages.
 
 Essai avec des essais de 10 tirages :
 
@@ -222,16 +224,25 @@ Essai avec des essais de 10 tirages :
 
 Sans cette correction, la marge ne diminuait pas quand on multipliait les essais, et elle était trop étroite avec un seul passage (83 et 87 %).
 
+**Médiane.** Les gains montent par marches : la médiane saute de l'une à l'autre, et la dispersion de quelques médianes ne dit rien de sa marge. Celle-ci se mesure donc sur la part des essais situés sous la médiane du test, qui est une moyenne, et se lit ensuite sur la répartition des gains du test (méthode de Woodruff) : jusqu'où l'essai du milieu peut-il se déplacer ?
+
+Ces deux choix ont été faits avec le propriétaire du projet, après une mesure sur le vrai moteur (`tools/margin_coverage.py`, 100 historiques fictifs). Part des intervalles qui contiennent la vraie valeur, pour un test de 100 passages, selon les cas :
+
+| | « Finir gagnant » | Médiane |
+|---|------------------:|--------:|
+| 2 passages par historique refait, marge calculée sur les médianes | 82 à 97 % | 80 à 96 % |
+| 10 passages par historique refait, marge calculée sur la part des essais | 88 à 98 % | 96 à 100 % |
+
 **Modèles sans loi connue.** Leur gros gain est simulé, et les historiques refaits peuvent n'en contenir aucun. Sa demi-largeur vaut donc au moins `n (2√(k + 1) + 1) / E`, où `k` est le nombre de gros gains obtenus par les passages, `E` le nombre d'essais et `n` le nombre de tirages de chacun, car un même gain fait réussir les `n` essais qui jouent ce tirage.
 
-Pour les autres indicateurs, la méthode reste juste malgré ces grilles partagées. Essayée avec 1, 10 et 100 passages, et des essais de 10 et 110 tirages, elle contient la vraie valeur de « finir gagnant » et de la part récupérée dans 91 à 98 % des cas. À 100 passages, la marge est plus de deux fois trop large, car 2 passages par historique refait la mesurent mal : un modèle rapide pourra en jouer davantage.
+Pour les autres indicateurs, la méthode reste juste malgré ces grilles partagées. Essayée avec 1, 10 et 100 passages, et des essais de 10 et 110 tirages, elle contient la vraie valeur de « finir gagnant » et de la part récupérée dans 91 à 98 % des cas. À 100 passages, la marge est plus de deux fois trop large, car 2 passages par historique refait la mesurent mal.
 
 **Grilles trop peu variées.** Il faut environ 600 000 couples différents d'une grille et d'un tirage pour espérer 5 gains de 1 000 €. Une grille toujours identique n'en donne que 1 119, et 100 grilles simples saisies 111 900 : leur retour et leur gros gain dépendent d'un coup de chance que l'historique ne permet pas de mesurer. Les gains des codes et de Numéro7 ne comptent pas, car ils ne dépendent pas des grilles. Le nombre de couples se trouve ainsi :
 
 - **Loi connue** : le nombre de tirages, multiplié par celui des grilles possibles. Ce dernier est l'inverse de la probabilité de la grille la plus jouée ou, pour des grilles saisies, leur nombre.
 - **Sinon** : une estimation des couples différents joués. S'ils le sont presque tous, ce sont les passages qui manquent, car il en faut environ 540 avec une grille simple par tirage.
 
-**Modèles lents.** Les marges demandent 120 passages, bien plus qu'un test court. Elles sont donc calculées après les passages du test, et leur absence ne bloque rien.
+**Modèles lents.** Les marges leur demandent 120 passages, bien plus qu'un test court. Elles sont donc calculées après les passages du test, et leur absence ne bloque rien.
 
 *Écartés :* un intervalle binomial simple, qui ignore le hasard de l'historique. Le rééchantillonnage par blocs des tirages réels : au même essai, il ne contenait la vraie valeur que dans 14 % des cas pour une grille fixe sur 110 tirages, car il ne peut pas imaginer les gros gains absents de l'historique.
 
@@ -239,7 +250,7 @@ Pour les autres indicateurs, la méthode reste juste malgré ces grilles partag�
 
 Les notes sont calculées à l'affichage à partir des indicateurs enregistrés. La forme `v / (v + repère)` a été retenue parce qu'elle reste sous 100, ne dépend pas des réglages comparés et donne 50 au repère.
 
-**Marge de la note.** Les résultats de tous les indicateurs, y compris ceux propres au jeu, sont enregistrés ensemble pour chaque passage des historiques refaits. Ces passages sont notés avec les poids choisis, ce qui conserve leurs variations communes, puis la correction du point 7 s'applique à ces notes. Le repère y reste fixe. La marge de la note vaut au moins le poids du gros gain multiplié par la hausse de sa note partielle quand il augmente de sa marge, pour qu'un gros gain jamais observé ne passe pas pour une certitude.
+**Marge de la note.** Les notes partielles de tous les indicateurs, y compris ceux propres au jeu, sont résumées ensemble : leur moyenne sur chaque historique refait, et la façon dont elles varient ensemble d'un passage à l'autre d'un même historique (covariances). Ce résumé de 1,3 Ko suffit pour calculer la marge de la note avec n'importe quels poids, comme si chaque passage était noté, puis la correction du point 7 s'applique. Le repère y reste fixe. La marge de la note vaut au moins le poids du gros gain multiplié par la hausse de sa note partielle quand il augmente de sa marge, pour qu'un gros gain jamais observé ne passe pas pour une certitude.
 
 **Marge combinée de deux réglages.** Elle dépend de leur modèle :
 
@@ -249,7 +260,7 @@ Les notes sont calculées à l'affichage à partir des indicateurs enregistrés.
 Ces formules peuvent déclarer ex æquo deux réglages qu'une comparaison directe départagerait. Elles permettent en revanche de reclasser tous les réglages aussitôt qu'un poids change : ils sont réunis par marges voisines, et seules les paires que ce regroupement ne départage pas sont comparées une à une. Mesuré sur un cœur, avec 34 020 réglages fictifs dont les marges vont de 0,1 à 6 points :
 
 - 0,3 seconde pour des rangs identiques à ceux d'une comparaison de toutes les paires, qui en demande 19 ;
-- 0,1 seconde pour les notes et leurs marges, avec 82 Mo de notes partielles gardées en mémoire.
+- 0,1 seconde pour les notes et leurs marges, avec les résumés gardés en mémoire.
 
 **Réglages battus.** Toute option coûte des chances de gros lot. S'il comptait toujours, presque aucun réglage ne serait battu : essayé sur 13 réglages du Loto à 330 €, 6 le sont sur les quatre indicateurs mesurés, et aucun si l'on ajoute le gros lot. Il n'entre donc dans ce constat que si son poids dépasse 5 %, comme avec « Viser le gros lot », où la meilleure grille pourrait sinon être dite battue. C'est aussi pourquoi un poids au minimum y reste quand un autre change : un simple ajustement en proportion ferait passer le gros lot de 5 à 5,3 %, et toutes les mentions « battu » disparaîtraient.
 
@@ -331,7 +342,7 @@ Une base SQLite en mode WAL et un dossier de fichiers officiels, rangés par emp
 
 **Clés.** Chaque ligne a pour clé un UUID. Ceux des tests, des résultats, des passages et des prédictions sont tirés au hasard. Ceux des réglages, des tirages et des essais se calculent à partir de ce qui les définit (UUID version 5), en commençant par leur nature, pour que deux éléments différents n'aient jamais le même. Un tirage réel a pour définition le jeu et la date. Un tirage fait au hasard, dans un historique généré, refait ou fictif, a le jeu, la graine de cet historique, son numéro s'il est refait, et son propre rang : deux tirages sans date, ou de même date dans deux historiques, restent ainsi distincts. Le second historique fictif du contrôle d'un modèle est une version corrigée du premier : ses tirages gardent donc leurs UUID. Un essai n'a pas de ligne en base : tous les réglages du Loto en représentent 850 millions à 330 €. Mesuré sur 760 000 résultats fictifs, des UUID au lieu de nombres entiers ajoutent 75 octets par résultat, soit 1 % de sa taille, et laissent les tris dans leurs délais.
 
-Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `passes` (numéro et graine de chaque passage), `tests`, `settings`, `work_units`, `model_tickets` (grilles gardées), `model_data` (données des modèles, dont les grilles saisies), `results`, `timings`, `predictions` et `preferences` (jeu choisi, colonnes, objectif et poids). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
+Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `passes` (numéro et graine de chaque passage), `tests`, `settings`, `work_units`, `model_tickets` (grilles gardées), `model_data` (données des modèles, dont les grilles saisies), `results` (une ligne courte par résultat, pour trier vite), `result_details` (répartitions et résumé des marges), `choice_sets` et `variants` (choix et paramètres qui donnent un réglage, pour filtrer), `timings`, `predictions` et `preferences` (jeu choisi, colonnes, objectif et poids). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
 
 ### 11. Récupération des fichiers FDJ
 
