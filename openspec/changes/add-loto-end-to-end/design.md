@@ -49,6 +49,8 @@ Dash reste en Python, sert localement, gère les mises à jour partielles et acc
 
 Les mises se choisissent avec `dcc.RangeSlider`, à deux poignées, et `dcc.Slider`, sans leur zone de saisie (`allow_direct_input`, présent dans Dash 4.5.2). Leur valeur est le rang d'un cran, car les crans ne sont pas réguliers. Les tableaux utilisent AG Grid Community, qui n'affiche que les lignes visibles et tient donc 35 000 réglages.
 
+Les espaces insécables du français (« : », « ? », guillemets) sont posées en un seul endroit, sur tous les textes affichés.
+
 **Requêtes acceptées.** Dash répond à une requête adressée à n'importe quel nom d'hôte (vérifié) : une page piégée pourrait piloter l'appli depuis le navigateur de l'utilisateur. Le serveur exige donc :
 
 - un en-tête `Host` égal à `127.0.0.1` ou `localhost`, avec son port ;
@@ -72,7 +74,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | Élément | Rôle |
 |---------|------|
 | Identité, `logo`, `version` | Nom du jeu, place dans la liste, adresse de son logo officiel s'il en a un, et numéro de sa version. Celle d'un jeu dérivé comprend celle de son jeu parent, pour qu'une correction du parent périme aussi ses résultats. |
-| `parameters()` | Options, valeurs, valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
+| `parameters()` | Options, valeurs, ce que chacune ajoute au nom court d'un réglage (« 2nd tirage », ou rien pour « sans »), valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
 | `settings(choices)` | Réglages que donnent des valeurs cochées. Par défaut, leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » avec 5 numéros et 1 numéro Chance. |
 | `is_allowed(setting)`, `is_valid(ticket, form)` | Ce que le règlement permet pour un réglage, et si une grille rendue par un modèle le respecte et a bien la forme demandée. Le moteur contrôle leur nombre. |
 | `form(setting)` | Forme des grilles du réglage, la même pour toutes, leur nombre par tirage, sans le complément, ce que vaut une grille en combinaisons simples, et les options jouées en plus des grilles. Le moteur y ajoute le complément avant de demander les grilles au modèle. |
@@ -262,6 +264,8 @@ Ces formules peuvent déclarer ex æquo deux réglages qu'une comparaison direct
 - 0,3 seconde pour des rangs identiques à ceux d'une comparaison de toutes les paires, qui en demande 19 ;
 - 0,1 seconde pour les notes et leurs marges, avec les résumés gardés en mémoire.
 
+La marge de la note est aussi enregistrée avec chaque résultat pour les quatre objectifs : les résumés ne sont lus que si l'utilisateur change un poids. Lire et classer 35 000 réglages demande ainsi 0,6 à 1,2 seconde selon la charge de la machine. L'appli le fait en arrière-plan dès qu'un test se termine, pour que l'écran Comparer s'ouvre en moins d'une seconde.
+
 **Réglages battus.** Toute option coûte des chances de gros lot. S'il comptait toujours, presque aucun réglage ne serait battu : essayé sur 13 réglages du Loto à 330 €, 6 le sont sur les quatre indicateurs mesurés, et aucun si l'on ajoute le gros lot. Il n'entre donc dans ce constat que si son poids dépasse 5 %, comme avec « Viser le gros lot », où la meilleure grille pourrait sinon être dite battue. C'est aussi pourquoi un poids au minimum y reste quand un autre change : un simple ajustement en proportion ferait passer le gros lot de 5 à 5,3 %, et toutes les mentions « battu » disparaîtraient.
 
 Les poids ne changent ces mentions que par là : elles sont donc calculées une seule fois, juste après l'affichage de l'écran, avec et sans le gros lot, en 1,5 seconde pour 34 020 réglages fictifs.
@@ -342,7 +346,7 @@ Une base SQLite en mode WAL et un dossier de fichiers officiels, rangés par emp
 
 **Clés.** Chaque ligne a pour clé un UUID. Ceux des tests, des résultats, des passages et des prédictions sont tirés au hasard. Ceux des réglages, des tirages et des essais se calculent à partir de ce qui les définit (UUID version 5), en commençant par leur nature, pour que deux éléments différents n'aient jamais le même. Un tirage réel a pour définition le jeu et la date. Un tirage fait au hasard, dans un historique généré, refait ou fictif, a le jeu, la graine de cet historique, son numéro s'il est refait, et son propre rang : deux tirages sans date, ou de même date dans deux historiques, restent ainsi distincts. Le second historique fictif du contrôle d'un modèle est une version corrigée du premier : ses tirages gardent donc leurs UUID. Un essai n'a pas de ligne en base : tous les réglages du Loto en représentent 850 millions à 330 €. Mesuré sur 760 000 résultats fictifs, des UUID au lieu de nombres entiers ajoutent 75 octets par résultat, soit 1 % de sa taille, et laissent les tris dans leurs délais.
 
-Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `passes` (numéro et graine de chaque passage), `tests`, `settings`, `work_units`, `model_tickets` (grilles gardées), `model_data` (données des modèles, dont les grilles saisies), `results` (une ligne courte par résultat, pour trier vite), `result_details` (répartitions et résumé des marges), `choice_sets` et `variants` (choix et paramètres qui donnent un réglage, pour filtrer), `timings`, `predictions` et `preferences` (jeu choisi, colonnes, objectif et poids). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
+Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `passes` (numéro et graine de chaque passage), `tests`, `settings`, `work_units`, `model_tickets` (grilles gardées), `model_data` (données des modèles, dont les grilles saisies), `results` (une ligne courte par résultat, pour trier vite), `result_details` (répartitions et résumé des marges), `choice_sets` et `variants` (choix et paramètres qui donnent un réglage, pour filtrer), `timings`, `predictions`, `prediction_checks` (gain de la dernière vérification) et `preferences` (jeu choisi, colonnes, objectif et poids). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
 
 ### 11. Récupération des fichiers FDJ
 
@@ -381,6 +385,10 @@ Les deux vues lisent les résultats enregistrés, sans calcul.
 Les grilles sont produites en arrière-plan, par le même mécanisme que les tests, dans un processus réservé en plus de ceux des tests. Sans lui, la demande attendrait la réponse en cours d'un modèle lent, jusqu'à 5 minutes.
 
 L'heure limite de prise de jeu se lit à l'heure de Paris, quel que soit le réglage de la machine. Le paquet `tzdata` fournit les fuseaux horaires là où le système n'en a pas, comme sous Windows.
+
+**Demande.** Seul le bouton « Prédire » produit et enregistre des grilles. Ouvrir l'écran ou y choisir un réglage n'enregistre rien : une prédiction ne s'efface pas, et une page d'un autre site pourrait sinon en créer en ouvrant cette adresse.
+
+**Identité.** Une prédiction est repérée par ce qui se joue à un tirage : options, forme et nombre de grilles, modèle, version et paramètres. Deux mises qui donnent les mêmes grilles ont donc la même prédiction. La base refuse elle-même toute modification et tout effacement. Le gain de la dernière vérification est gardé à part, pour signaler une correction.
 
 **Graine.** C'est celle du passage n° 1, employée comme dans un test : quand le tirage sera connu, le modèle redonnera donc à ce passage les grilles prédites. La même demande redonne la même grille, sans doublon. Après une mise à jour, elle n'en change que si le modèle se sert de l'historique : la nouvelle prédiction s'ajoute alors à la première. Le modèle aléatoire tire ses grilles une à une, pour qu'en demander plus ne change pas les premières. Le complément est arrondi par tirage, pour qu'une grille ne dépende que de la date, pas du nombre de tirages demandés.
 

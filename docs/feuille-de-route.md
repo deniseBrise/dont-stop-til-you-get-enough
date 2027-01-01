@@ -8,7 +8,7 @@ le précédent aura appris.
 | Jalon | Contenu | État |
 |-------|---------|------|
 | 1. Cadrage | Cadrage, feuille de route, spec détaillée du jalon 2 | Terminé |
-| 2. Loto de bout en bout | Un jeu et deux modèles, des données à la prédiction | Spécifié |
+| 2. Loto de bout en bout | Un jeu et deux modèles, des données à la prédiction | Développé, en relecture |
 | 3. Plusieurs jeux | Super Loto, Grand Loto, Euromillions, comparaison entre jeux | À spécifier |
 | 4. Accueil et installation | Accueil, visite de départ, installation simple, guide | À spécifier |
 
