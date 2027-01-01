@@ -53,6 +53,10 @@ Chaque test, réglage, résultat, passage, essai, tirage et prédiction SHALL av
 - **WHEN** deux tirages ont la même date ou les mêmes numéros, l'un dans le vrai historique et l'autre dans un historique refait, ou chacun dans un historique refait, même à partir de deux versions du vrai, ou tous deux parmi des données générées
 - **THEN** chacun a son propre UUID
 
+#### Scenario: Mêmes choix dans deux jeux
+- **WHEN** un jeu dérivé du Loto est testé avec les mêmes options, les mêmes grilles et le même modèle que le Loto
+- **THEN** les deux réglages ont des UUID différents
+
 ### Requirement: Mise égale
 Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. Pour des grilles simples choisies par le modèle, l'argent qui reste SHALL en acheter d'autres, autant que possible, réparties également entre les tirages de l'essai. Il MUST NOT être joué avec des grilles multiples, ni avec des grilles saisies. Le système SHALL afficher la mise réelle à côté de la mise demandée.
 
