@@ -89,7 +89,7 @@ Un test SHALL pouvoir être mis en pause ou arrêté en moins de 5 secondes, que
 - **AND** si un processus de calcul doit être remplacé alors que les fichiers de l'appli, hors modèles, ont été modifiés, le calcul se met en pause et l'appli demande à être relancée
 
 ### Requirement: Échec isolé
-Si un modèle échoue, le système SHALL marquer « en échec » les seuls réglages qui en dépendent, avec la cause en une phrase, et poursuivre les autres. Il MUST NOT les relancer de lui-même.
+Si un modèle ou un jeu échoue, le système SHALL marquer « en échec » les seuls réglages qui en dépendent, avec la cause en une phrase qui nomme le fautif, et poursuivre les autres. Il MUST NOT les relancer de lui-même.
 
 #### Scenario: Étendue d'un échec
 - **WHEN** l'un de ces problèmes survient pendant un test
@@ -97,10 +97,11 @@ Si un modèle échoue, le système SHALL marquer « en échec » les seuls régl
 
 | Problème | Réglages « en échec » |
 |----------|-----------------------|
-| Le modèle provoque une erreur ou rend une réponse invalide | tous ceux qui dépendent de cette réponse |
+| Le modèle ou le jeu provoque une erreur ou rend une réponse invalide | tous ceux qui dépendent de cette réponse |
 | Le modèle met plus de 5 minutes à répondre pour un seul tirage, ou par centaine de grilles s'il doit en donner plus de 100 | les mêmes, aussitôt, avec la mention « modèle trop lent ou bloqué » |
-| Le modèle fait planter son processus | tous ceux qui dépendent de ce calcul ; les autres cœurs continuent |
-| Le même modèle s'est bloqué 3 fois dans le test, sans compter les étapes sautées de son contrôle | tous ses réglages restants, sans être essayés, ce que l'appli indique |
+| Le jeu met plus de 5 minutes à répondre à un appel | les mêmes, aussitôt, avec la mention « jeu trop lent ou bloqué » |
+| Le modèle ou le jeu fait planter son processus | tous ceux qui dépendent de ce calcul ; les autres cœurs continuent |
+| Le même modèle, ou le jeu, s'est bloqué 3 fois dans le test, sans compter les étapes sautées du contrôle du modèle | tous ses réglages restants, sans être essayés, ce que l'appli indique |
 | Le jeu ou le modèle n'est plus proposé, ou un réglage n'est plus accepté ou plus jouable, dans un test qui n'avait joué aucun essai | ceux qui en dépendent, sans être essayés |
 
 #### Scenario: Étape commune à plusieurs réglages
@@ -117,4 +118,4 @@ Le système SHALL utiliser par défaut tous les cœurs sauf un, au minimum un, e
 #### Scenario: Résultat indépendant du nombre de cœurs
 - **WHEN** le même test est exécuté avec 1 puis 2 cœurs
 - **THEN** les résultats calculés sont identiques
-- **AND** seuls les réglages abandonnés sans être essayés, après 3 blocages d'un modèle, peuvent différer
+- **AND** seuls les réglages abandonnés sans être essayés, après 3 blocages d'un modèle ou du jeu, peuvent différer

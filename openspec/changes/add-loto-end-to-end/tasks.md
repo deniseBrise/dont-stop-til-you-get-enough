@@ -11,7 +11,7 @@
 
 ## 2. Jeux et règles du Loto
 
-- [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier les scénarios de `game-catalog` sur la découverte et le contrat, avec des jeux fictifs
+- [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier les scénarios de `game-catalog` sur la découverte et le contrat, avec des jeux fictifs, sauf « Jeu en échec après le démarrage », vérifié en 9.6
 - [ ] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif dont le prix monte, un autre dont il baisse et un dont les règles prennent fin
 - [ ] 2.3 Comparer les prix du Loto, du 2nd tirage et de Joker+/Numéro7 aux règlements publiés depuis 2019 ; consigner les sources dans `docs/sources-loto.md` et dater les règles en conséquence
 - [ ] 2.4 Implémenter combinaisons autorisées, coûts du Loto, option « Grilles multiples » et complément des grilles simples ; vérifier les scénarios de `loto-game` sur les grilles et les prix
@@ -25,7 +25,7 @@
 - [ ] 3.1 Créer la base SQLite, avec un UUID pour clé de chaque élément, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
 - [ ] 3.2 Lire, contrôler et rapprocher le fichier officiel, téléchargé ou importé en ZIP et en CSV ; vérifier les scénarios de `draw-history` avec des fichiers fictifs, plus une date en double
 - [ ] 3.3 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture, logo ; vérifier avec un serveur de test (succès, échecs répétés, requête refusée, logo introuvable, page modifiée, deux fichiers dont un refusé), l'absence de toute requête sans action de l'utilisateur et la réutilisation telle quelle par un jeu fictif dérivé
-- [ ] 3.4 Implémenter les versions d'historique, y compris celui qu'un jeu à données générées crée lui-même, et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un jeu fictif à données générées retrouve ses tirages à partir de la graine enregistrée
+- [ ] 3.4 Implémenter les versions d'historique, y compris celui qu'un jeu à données générées crée lui-même, et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un jeu fictif à données générées retrouve ses tirages à partir de la graine enregistrée, avec les mêmes UUID, tous différents
 - [ ] 3.5 Télécharger le vrai fichier et lancer les tests `history` ; vérifier au moins 1 119 tirages depuis le 6 novembre 2019
 
 ## 4. Modèles
@@ -57,7 +57,7 @@
 - [ ] 7.2 Implémenter pause, reprise et arrêt ; vérifier avec un modèle fictif lent un arrêt en moins de 5 secondes et la perte d'une réponse du modèle au plus par cœur
 - [ ] 7.3 Implémenter le contrôle du modèle, au premier test et séparé de la découverte ; vérifier les scénarios « Modèles contrôlés » et « Contrôle refusé ou interrompu », avec une mémoire utilisée dans les grilles ou seulement dans leur loi, des données relues pour un autre cas que le leur, un modèle utilisé par deux jeux fictifs aux bornes différentes, et le scénario « Modèle modifié », y compris pour le modèle aléatoire
 - [ ] 7.4 Implémenter la reprise après plantage et le rejeu d'un test enregistré ; vérifier les scénarios de `evaluation-jobs` sur la reprise, chaque ligne des tables « Changement pendant la pause ou l'attente », sauf la chance d'une prédiction, et « Ce qui périme un résultat », dont la correction du parent d'un jeu fictif dérivé, avec une coupure au milieu d'une unité, pendant le contrôle d'un modèle, le test ou les marges, le rejeu identique sur une ancienne version de l'historique, un fichier de modèle modifié pendant un test alors qu'un processus de calcul est remplacé, et l'arrêt des processus de calcul quand l'appli est tuée, même pendant un appel bloqué
-- [ ] 7.5 Isoler les échecs et les modèles trop lents ; vérifier la table « Étendue d'un échec » avec des modèles fictifs, y compris pendant les marges, un arrêt avant les marges, un modèle à 0,5 seconde par tirage à grosse mise, un disque plein et une mise en veille simulés
+- [ ] 7.5 Isoler les échecs et les blocages d'un modèle ou d'un jeu ; vérifier la table « Étendue d'un échec » avec des modèles et un jeu fictifs, y compris pendant les marges et le contrôle d'un modèle, un arrêt avant les marges, un modèle à 0,5 seconde par tirage à grosse mise, un disque plein et une mise en veille simulés
 - [ ] 7.6 Estimer la durée d'un test à partir des temps enregistrés ou déclarés ; vérifier qu'aucun essai n'est joué avant le lancement et que l'écart reste inférieur à un facteur 2 après un premier test
 - [ ] 7.7 Mesurer le test de référence décrit dans la spec `settings-evaluation`, marges comprises ; vérifier qu'il dure moins de 60 secondes sur un ordinateur à 2 cœurs, avec le nombre de cœurs par défaut
 
@@ -77,7 +77,7 @@
 - [ ] 9.3 Vérifier l'écran Comparer avec 35 000 réglages fictifs ; l'ouverture et un changement de poids doivent prendre moins d'une seconde, les mentions « battu » moins de 3 et le tri moins de 2
 - [ ] 9.4 Créer la vue « Toutes les données », avec des filtres par cases pour les paramètres et la répartition des essais par tranche de gain ; vérifier dans un navigateur les scénarios de `results-explorer` correspondants, et l'affichage de la fin du tableau dans les mêmes délais que le tri
 - [ ] 9.5 Créer la vue de couverture, « Calculer les manquants », le nouvel essai séparé des réglages en échec et la liste de réglages préparée dans l'écran Tester ; vérifier chaque ligne de la table « État d'un réglage » sur un petit jeu fictif, avant et après l'ajout d'un tirage puis un changement de prix, dont un réglage en échec pendant ses marges, et qu'aucun calcul ne part sans confirmation
-- [ ] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier les scénarios de `draw-prediction` et la ligne « Chance d'une prédiction » de la table « Changement pendant la pause ou l'attente », avec un tirage fictif publié après coup, une demande faite pendant un très long essai et une autre derrière un test en pause
+- [ ] 9.6 Implémenter les prédictions, leur enregistrement, leur vérification et la chance de finir gagnant sur N tirages ; vérifier les scénarios de `draw-prediction`, « Jeu en échec après le démarrage » de `game-catalog` et la ligne « Chance d'une prédiction » de la table « Changement pendant la pause ou l'attente », avec un tirage fictif publié après coup, une demande faite pendant un très long essai et une autre derrière un test en pause
 - [ ] 9.7 Créer l'écran Prédire ; vérifier dans un navigateur les dates, dont moins de tirages que demandé à la fin des règles connues, les coûts, les scénarios de « Grilles lisibles », la légende des bons numéros, la mention de Numéro7 et le total des prédictions vérifiées
 - [ ] 9.8 Mettre à jour le README avec l'installation et l'utilisation ; vérifier les commandes dans un clone neuf
 

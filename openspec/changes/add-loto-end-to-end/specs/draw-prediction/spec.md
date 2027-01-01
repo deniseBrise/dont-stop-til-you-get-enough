@@ -26,7 +26,7 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 #### Scenario: Modèle lent, bloqué ou en échec
 - **WHEN** le modèle met du temps à produire les grilles
 - **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne dans le même délai qu'un test (table « Étendue d'un échec » de `evaluation-jobs`)
-- **AND** s'il échoue, rend une grille invalide ou répond après l'heure limite, la demande s'arrête et l'appli en donne la cause : rien n'est enregistré pour ce tirage, et les chiffres affichés portent sur les tirages déjà produits, qui sont gardés
+- **AND** si le modèle ou le jeu échoue, ou si une grille est invalide ou arrive après l'heure limite, la demande s'arrête et l'appli en donne la cause : rien n'est enregistré pour ce tirage, et les chiffres affichés portent sur les tirages déjà produits, qui sont gardés
 
 ### Requirement: Grilles lisibles
 L'écran Prédire SHALL montrer les grilles d'un seul tirage à la fois, après un résumé en une phrase de ce qu'il faut jouer et de son prix. Avant le tirage, les grilles SHALL être numérotées dans l'ordre où le modèle les donne. Au-delà de 100 grilles, la liste SHALL être découpée en pages, avec le nombre total de grilles toujours visible.
@@ -70,6 +70,7 @@ L'écran SHALL afficher le coût total, le retour moyen attendu et la chance de 
 - **AND** les grilles s'affichent sans attendre ce calcul
 - **AND** si l'historique compte moins de N tirages, elle n'est pas affichée, et l'appli dit pourquoi
 - **AND** si l'appli se ferme avant la fin du calcul, la prédiction le signale et propose de le reprendre
+- **AND** si le modèle ou le jeu échoue pendant ce calcul, l'appli en donne la cause à la place des chiffres qui manquent, ou la mention « marge impossible à calculer » s'il ne manque que la marge
 
 #### Scenario: Calcul long
 - **WHEN** le calcul de cette chance est estimé à plus de 10 secondes

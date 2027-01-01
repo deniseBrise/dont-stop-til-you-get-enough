@@ -19,6 +19,11 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **THEN** l'appli démarre avec les autres jeux
 - **AND** un message nomme le ou les fichiers et l'élément manquant, faux ou en double
 
+#### Scenario: Jeu en échec après le démarrage
+- **WHEN** un jeu provoque une erreur hors d'un calcul, par exemple en lisant un fichier ou en vérifiant une prédiction
+- **THEN** l'appli nomme ce jeu et la cause, garde ce qui est déjà enregistré et laisse utiliser les autres jeux
+- **AND** pendant un test ou une prédiction, il est traité comme un modèle, selon la table « Étendue d'un échec » de `evaluation-jobs`
+
 ### Requirement: Contrat d'un jeu
 Chaque jeu SHALL déclarer tous les éléments qui le concernent dans la table ci-dessous. Le système MUST NOT avoir besoin de code propre à un jeu hors de son fichier.
 
@@ -73,7 +78,7 @@ Un jeu SHALL associer ses prix et ses gains fixes à une période de validité, 
 - **AND** la mise à jour de l'historique n'est plus proposée pour ces tirages, et aucun n'est prédit
 
 ### Requirement: Source de données réelle ou générée
-Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés. Un jeu à données générées SHALL créer lui-même ses tirages, à partir d'une graine enregistrée avec l'historique.
+Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés. Un jeu à données générées SHALL créer lui-même ses tirages, à partir d'une graine enregistrée avec l'historique. Leur rang y tient lieu de date.
 
 #### Scenario: Jeu à données générées
 - **WHEN** un jeu déclare des données générées

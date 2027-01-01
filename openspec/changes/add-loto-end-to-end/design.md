@@ -88,10 +88,12 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `notes()` | Mentions propres au jeu, avec leur explication : gains estimés, comme ceux des codes, promotions passées et façons de jouer non proposées. |
 | Indicateurs propres | Pour chacun : ce qu'il faut compter, sous une forme qui s'additionne, et sa valeur de référence à une mise donnée. |
 | `data_source`, `redraw(history, count, rng)` | Origine des données, et historique refait au hasard selon la loi du jeu, de la longueur demandée. |
-| `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre. La graine est enregistrée avec la version de l'historique. |
+| `generate(rng)` | Données générées seulement : crée les tirages de l'historique, dont le jeu fixe le nombre et l'ordre : leur rang tient lieu de date. La graine est enregistrée avec la version de l'historique. |
 | `first_date`, `source_page`, `source_size` | Historique réel seulement : première date retenue, adresse de la page officielle et taille approximative du téléchargement. |
 | `fetch_history(client)`, `read_history(file)` | Historique réel seulement : la première cherche et télécharge les fichiers, la seconde lit et contrôle un fichier, téléchargé ou importé. |
 | `next_draws(after, count)`, `rules_end` | Historique réel seulement : date et heure limite de prise de jeu des prochains tirages, à l'heure de Paris, et fin des dernières règles connues, s'il y en a une. Au-delà, `next_draws` ne donne plus de date. |
+
+**Réponses du jeu.** Le moteur les contrôle comme les grilles d'un modèle : une probabilité est comprise entre 0 et 1, celles d'une loi ne dépassent pas 1 au total, à l'arrondi près, et un montant est un nombre entier de centimes, jamais négatif. Sinon, la réponse est invalide.
 
 **Contrat d'un modèle.**
 
@@ -129,7 +131,7 @@ Deux données ne peuvent pas se refaire. La graine du passage est donc fournie a
 
 *Ses grilles ne dépendent pas de ses appels précédents.* Un essai repart au premier tirage après le dernier, et un même processus joue plusieurs essais : un modèle qui retiendrait l'historique reçu plus tôt connaîtrait le tirage qu'il joue. De même, une valeur rangée pour un cas et relue pour un autre fausserait ses grilles. Pour chacun de 10 tirages répartis sur tout l'historique, dont le premier :
 
-1. un premier processus appelle le modèle en changeant une seule chose à la fois, quand une autre valeur existe : le tirage (le dernier, puis le précédent), l'historique (un autre, de même longueur), la forme de grille, les paramètres, le nombre de grilles, puis le passage ;
+1. un premier processus appelle le modèle en changeant une seule chose à la fois, quand une autre valeur existe : le tirage (le dernier, puis le précédent), l'historique (un autre, de même longueur, dont les tirages gardent leurs UUID, comme après une correction), la forme de grille, les paramètres, le nombre de grilles, puis le passage ;
 2. ce même processus joue enfin le tirage choisi ;
 3. un processus neuf ne joue que ce tirage, sans aucune valeur rangée et pour un autre test. Les deux doivent donner les mêmes grilles et la même loi.
 
@@ -308,14 +310,15 @@ Les tranches sont enregistrées dans un seul bloc compressé par unité, puis pa
 **Interruptions.**
 
 - **Pause et arrêt** : plus aucune unité n'est distribuée, et celles en cours s'arrêtent après leur grain. Un processus encore occupé après 3 secondes est tué et remplacé, pour tenir les 5 secondes de la spec. Seul son grain en cours est perdu, et les autres processus ne sont pas touchés.
-- **Modèle bloqué** : un appel au modèle qui dépasse 5 minutes, ou 5 minutes par centaine de grilles au-delà de 100, fait tuer son processus. Le temps de veille de l'ordinateur ne compte pas. La limite porte sur un appel, donc sur un seul tirage. Un appel bloqué touche tous les réglages qui partagent ces grilles ou cette loi.
+- **Modèle ou jeu bloqué** : un appel au modèle qui dépasse 5 minutes, ou 5 minutes par centaine de grilles au-delà de 100, fait tuer son processus. Un appel au jeu aussi, au-delà de 5 minutes. Le temps de veille de l'ordinateur ne compte pas. La limite porte sur un appel, donc sur un seul tirage. Un appel bloqué touche tous les réglages qui partagent ces grilles, cette loi ou cette réponse du jeu.
+- **Fautif** : avant chaque appel, le processus note en mémoire partagée s'il passe la main au modèle ou au jeu, pour que l'appli sache lequel nommer. Un échec du jeu pendant le contrôle d'un modèle ne fait donc pas refuser ce modèle. Essayé avec un jeu et un modèle fictifs qui se bloquent, et un jeu qui plante : le fautif est désigné, les autres processus continuent, et ce suivi coûte 0,4 microseconde par appel.
 - **Version changée** : un test dont un réglage a une autre version de calcul n'est pas repris, car ses résultats mélangeraient deux calculs.
 
 **Graines.** Chaque passage a un UUID et une graine de 128 bits, les mêmes pour tous les jeux et tous les modèles. Ils sont tirés au hasard et enregistrés la première fois qu'il sert, et propres à chaque installation : deux utilisateurs ne reçoivent donc pas les mêmes prédictions, et n'auraient pas à partager un même gros lot. `numpy.random.SeedSequence` en tire une graine pour chaque usage :
 
 | Usage | Ce qui s'ajoute à la graine du passage |
 |-------|----------------------------------------|
-| Appel au modèle | le jeu, la date du tirage et la forme des grilles, et rien d'autre |
+| Appel au modèle | le jeu, la date du tirage, ou son rang s'il est généré, et la forme des grilles, et rien d'autre |
 | Calcul du moteur | le jeu, la nature du calcul, le réglage, la mise ou le nombre N de tirages, et le numéro de l'historique refait s'il y en a un |
 
 Les essais suivent l'ordre des dates : un nouveau tirage ne change pas le hasard des essais précédents. Les historiques refaits partent d'une graine tirée de la version de l'historique, pour être communs à tous les tests. Le résultat ne dépend ni de l'ordre ni du nombre de cœurs.
@@ -326,7 +329,7 @@ Les essais suivent l'ordre des dates : un nouveau tirage ne change pas le hasard
 
 Une base SQLite en mode WAL et un dossier de fichiers officiels, rangés par empreinte SHA-256. L'emplacement suit les usages du système (`platformdirs`) et peut être changé par la variable `DONTSTOP_DATA_DIR`.
 
-**Clés.** Chaque ligne a pour clé un UUID. Ceux des tests, des résultats, des passages et des prédictions sont tirés au hasard. Ceux des réglages, des tirages et des essais se calculent à partir de ce qui les définit (UUID version 5) : un tirage, du jeu et de la date, sauf dans un historique refait, dont le numéro s'ajoute. Un essai n'a pas de ligne en base : tous les réglages du Loto en représentent 850 millions à 330 €. Mesuré sur 760 000 résultats fictifs, des UUID au lieu de nombres entiers ajoutent 75 octets par résultat, soit 1 % de sa taille, et laissent les tris dans leurs délais.
+**Clés.** Chaque ligne a pour clé un UUID. Ceux des tests, des résultats, des passages et des prédictions sont tirés au hasard. Ceux des réglages, des tirages et des essais se calculent à partir de ce qui les définit (UUID version 5), en commençant par leur nature, pour que deux éléments différents n'aient jamais le même. Un tirage réel a pour définition le jeu et la date. Un tirage fait au hasard, dans un historique généré, refait ou fictif, a le jeu, la graine de cet historique, son numéro s'il est refait, et son propre rang : deux tirages sans date, ou de même date dans deux historiques, restent ainsi distincts. Un essai n'a pas de ligne en base : tous les réglages du Loto en représentent 850 millions à 330 €. Mesuré sur 760 000 résultats fictifs, des UUID au lieu de nombres entiers ajoutent 75 octets par résultat, soit 1 % de sa taille, et laissent les tris dans leurs délais.
 
 Tables : `history_versions`, `draws`, `draw_answers` (réponses sur les tirages modifiés ou disparus), `passes` (numéro et graine de chaque passage), `tests`, `settings`, `work_units`, `model_tickets` (grilles gardées), `model_data` (données des modèles, dont les grilles saisies), `results`, `timings`, `predictions` et `preferences` (jeu choisi, colonnes, objectif et poids). Le schéma porte un numéro de version, avec migrations appliquées au démarrage après copie de sauvegarde, dont seule la dernière est gardée. Si la copie ou la conversion échoue, la base d'origine reste intacte et l'appli l'explique.
 
@@ -397,6 +400,7 @@ Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoi
 - [L'estimation des codes est biaisée par les numéros populaires] → la part des codes est petite et signalée comme estimée.
 - [Un réglage paraît bon parce qu'on en compare des milliers] → marges, rangs ex æquo et vérification des prédictions sur les tirages futurs. Le guide du jalon 4 l'expliquera.
 - [L'auteur d'un jeu, ou d'un module importé par un modèle, le modifie sans augmenter de numéro de version] → anciens et nouveaux résultats se mélangent sans avertissement, car seul le fichier du modèle a une empreinte. Le guide du jalon 4 le rappellera.
+- [Un jeu ou un modèle se bloque hors d'un calcul, par exemple en donnant ses prix ou ses paramètres] → ces appels ont lieu dans l'appli elle-même, et aucun délai ne les arrête : l'écran qui attend la réponse reste bloqué. Il faut fermer l'appli, puis corriger ou retirer le fichier.
 
 ## Migration Plan
 

@@ -39,7 +39,7 @@ Chaque passage SHALL avoir sa graine, tirée au hasard la première fois qu'il s
 - **THEN** les 10 premiers passages sont les mêmes
 
 ### Requirement: Un UUID pour chaque élément
-Chaque test, réglage, résultat, passage, essai, tirage et prédiction SHALL avoir un UUID qui ne change jamais. Celui d'un tirage SHALL être le même dans toutes les versions de l'historique, et connu avant sa date. Celui d'un essai SHALL se calculer à partir de son passage, de son réglage, de sa mise, de son premier et de son dernier tirage, sans être enregistré.
+Chaque test, réglage, résultat, passage, essai, tirage et prédiction SHALL avoir un UUID qui ne change jamais et qu'aucun autre élément ne porte. Celui d'un tirage réel SHALL être le même dans toutes les versions de l'historique, et connu avant sa date. Celui d'un essai SHALL se calculer à partir de son passage, de son réglage, de sa mise, ou du nombre N de tirages pour la chance d'une prédiction, de son premier et de son dernier tirage, sans être enregistré.
 
 #### Scenario: Tirage prédit puis publié
 - **WHEN** un tirage est prédit, puis publié, puis corrigé par la FDJ
@@ -48,6 +48,10 @@ Chaque test, réglage, résultat, passage, essai, tirage et prédiction SHALL av
 #### Scenario: Essai retrouvé
 - **WHEN** le même essai est calculé deux fois, avant et après un redémarrage
 - **THEN** il a le même UUID, différent de celui de tous les autres essais
+
+#### Scenario: Tirages qui se ressemblent
+- **WHEN** deux tirages ont la même date ou les mêmes numéros, l'un dans le vrai historique et l'autre dans un historique refait, ou chacun dans un historique refait, même à partir de deux versions du vrai, ou tous deux parmi des données générées
+- **THEN** chacun a son propre UUID
 
 ### Requirement: Mise égale
 Un essai SHALL jouer autant de tirages que la mise demandée le permet sans la dépasser, avec au moins 1 tirage. Pour des grilles simples choisies par le modèle, l'argent qui reste SHALL en acheter d'autres, autant que possible, réparties également entre les tirages de l'essai. Il MUST NOT être joué avec des grilles multiples, ni avec des grilles saisies. Le système SHALL afficher la mise réelle à côté de la mise demandée.

@@ -112,7 +112,7 @@ Le système SHALL rendre les indicateurs d'un réglage consultables avant que le
 - **AND** l'utilisateur peut arrêter le test sans perdre ces résultats
 
 #### Scenario: Échec pendant les marges
-- **WHEN** un modèle échoue ou se bloque pendant le calcul des marges d'un réglage déjà calculé
+- **WHEN** un modèle ou un jeu échoue ou se bloque pendant le calcul des marges d'un réglage déjà calculé
 - **THEN** ses indicateurs et sa note restent affichés, avec la mention « marge impossible à calculer »
 
 ### Requirement: Indicateurs propres à un jeu
