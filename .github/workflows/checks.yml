@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Each job only installs the tools it uses.
+  MISE_EXEC_AUTO_INSTALL: "false"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

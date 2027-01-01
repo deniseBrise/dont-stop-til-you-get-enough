@@ -31,6 +31,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers"
+filterwarnings = ["error"]
 markers = [
     "history: needs the real FDJ history, downloaded by the user",
     "e2e: drives the app in a browser",

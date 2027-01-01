@@ -6,19 +6,19 @@
 
 - [x] 1.1 Créer le paquet `dontstop` avec `pyproject.toml`, `uv.lock`, licence MIT et la structure du design ; vérifier que `uv sync` puis `uv run python -c "import dontstop"` réussissent
 - [x] 1.2 Configurer ruff et pytest avec les marqueurs `history` et `e2e`, et un premier test d'import ; vérifier que `uv run ruff check .` et `uv run pytest` passent
-- [ ] 1.3 Ajouter une vérification automatique sur GitHub (lint, tests, `openspec validate --all --strict`) ; vérifier qu'elle passe sur la branche
+- [x] 1.3 Ajouter une vérification automatique sur GitHub (lint, tests, `openspec validate --all --strict`) ; vérifier qu'elle passe sur la branche
 - [x] 1.4 Ajouter le test qui interdit au moteur d'importer `ui` ; vérifier qu'il échoue sur un import ajouté exprès
 
 ## 2. Jeux et règles du Loto
 
-- [ ] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier les scénarios de `game-catalog` sur la découverte et le contrat, avec des jeux fictifs, sauf « Jeu en échec après le démarrage », vérifié en 9.6
-- [ ] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif dont le prix monte, un autre dont il baisse et un dont les règles prennent fin
-- [ ] 2.3 Comparer les prix du Loto, du 2nd tirage et de Joker+/Numéro7 aux règlements publiés depuis 2019 ; consigner les sources dans `docs/sources-loto.md` et dater les règles en conséquence
-- [ ] 2.4 Implémenter combinaisons autorisées, coûts du Loto, option « Grilles multiples » et complément des grilles simples ; vérifier les scénarios de `loto-game` sur les grilles et les prix
-- [ ] 2.5 Implémenter les gains du tirage principal, des grilles multiples et du 2nd tirage ; vérifier par énumération complète sur un petit jeu fictif et par les scénarios de `loto-game` sur les gains
-- [ ] 2.6 Enregistrer la table de Numéro7 et ses gains ; vérifier la table « Prix et retour théorique »
-- [ ] 2.7 Implémenter l'estimation des codes Loto ; vérifier sur un tirage fictif dont le nombre de combinaisons est connu
-- [ ] 2.8 Implémenter le calendrier du Loto et la loi de ses tirages ; vérifier ses scénarios, l'absence de date à partir du 4 octobre 2027 et l'équité des historiques refaits
+- [x] 2.1 Écrire le contrat de jeu, la découverte et ses erreurs isolées ; vérifier les scénarios de `game-catalog` sur la découverte et le contrat, avec des jeux fictifs, sauf « Jeu en échec après le démarrage », vérifié en 9.6
+- [x] 2.2 Écrire les règles datées ; vérifier avec un jeu fictif dont le prix monte, un autre dont il baisse et un dont les règles prennent fin
+- [x] 2.3 Comparer les prix du Loto, du 2nd tirage et de Joker+/Numéro7 aux règlements publiés depuis 2019 ; consigner les sources dans `docs/sources-loto.md` et dater les règles en conséquence
+- [x] 2.4 Implémenter combinaisons autorisées, coûts du Loto, option « Grilles multiples » et complément des grilles simples ; vérifier les scénarios de `loto-game` sur les grilles et les prix
+- [x] 2.5 Implémenter les gains du tirage principal, des grilles multiples et du 2nd tirage ; vérifier par énumération complète sur un petit jeu fictif et par les scénarios de `loto-game` sur les gains
+- [x] 2.6 Enregistrer la table de Numéro7 et ses gains ; vérifier la table « Prix et retour théorique »
+- [x] 2.7 Implémenter l'estimation des codes Loto ; vérifier sur un tirage fictif dont le nombre de combinaisons est connu
+- [x] 2.8 Implémenter le calendrier du Loto et la loi de ses tirages ; vérifier ses scénarios, l'absence de date à partir du 4 octobre 2027 et l'équité des historiques refaits
 
 ## 3. Historique et stockage
 
