@@ -39,7 +39,7 @@ Chaque passage SHALL avoir sa graine, tirée au hasard la première fois qu'il s
 - **THEN** les 10 premiers passages sont les mêmes
 
 ### Requirement: Un UUID pour chaque élément
-Chaque test, réglage, résultat, passage, essai, tirage et prédiction SHALL avoir un UUID qui ne change jamais. Celui d'un tirage SHALL être le même dans toutes les versions de l'historique, et connu avant sa date. Celui d'un essai SHALL se calculer à partir de son passage, de son réglage, de sa mise et de son premier tirage, sans être enregistré.
+Chaque test, réglage, résultat, passage, essai, tirage et prédiction SHALL avoir un UUID qui ne change jamais. Celui d'un tirage SHALL être le même dans toutes les versions de l'historique, et connu avant sa date. Celui d'un essai SHALL se calculer à partir de son passage, de son réglage, de sa mise, de son premier et de son dernier tirage, sans être enregistré.
 
 #### Scenario: Tirage prédit puis publié
 - **WHEN** un tirage est prédit, puis publié, puis corrigé par la FDJ
