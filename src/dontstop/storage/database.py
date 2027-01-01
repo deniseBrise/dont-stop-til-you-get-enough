@@ -1,0 +1,203 @@
+"""The SQLite database: connections, transactions and conversions between versions."""
+
+import json
+import os
+import sqlite3
+import threading
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+type Migration = Callable[[sqlite3.Connection], None]
+
+WAIT = 30.0
+"""Seconds to wait for another thread that is writing."""
+
+
+class DatabaseError(Exception):
+    """The data cannot be opened. The message says what to do, in French."""
+
+
+def _create(connection: sqlite3.Connection) -> None:
+    for statement in (
+        # One state of a draw. A correction adds a row, and the old versions keep theirs.
+        """CREATE TABLE draws (
+            id BLOB PRIMARY KEY,
+            draw BLOB NOT NULL,
+            game TEXT NOT NULL,
+            day TEXT NOT NULL,
+            content TEXT NOT NULL,
+            digest TEXT NOT NULL
+        )""",
+        # `draws` joins the 16-byte keys of the rows above, in date order.
+        """CREATE TABLE history_versions (
+            id BLOB PRIMARY KEY,
+            game TEXT NOT NULL,
+            number INTEGER NOT NULL,
+            created TEXT NOT NULL,
+            digest TEXT NOT NULL,
+            layout TEXT NOT NULL,
+            draws BLOB NOT NULL,
+            count INTEGER NOT NULL,
+            first_day TEXT NOT NULL,
+            last_day TEXT NOT NULL,
+            seed TEXT,
+            UNIQUE (game, number)
+        )""",
+        # What the user said about a known draw that a file changes or leaves out.
+        """CREATE TABLE draw_answers (
+            id BLOB PRIMARY KEY,
+            game TEXT NOT NULL,
+            draw BLOB NOT NULL,
+            known TEXT NOT NULL,
+            offered TEXT,
+            content TEXT,
+            follow INTEGER,
+            asked TEXT NOT NULL,
+            UNIQUE (draw, known, offered)
+        )""",
+        """CREATE TABLE passes (
+            id BLOB PRIMARY KEY,
+            number INTEGER NOT NULL UNIQUE,
+            seed BLOB NOT NULL
+        )""",
+        "CREATE TABLE preferences (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    ):
+        connection.execute(statement)
+
+
+MIGRATIONS: list[Migration] = [_create]
+"""Each one brings the database from the previous version to the next. Never edit a
+migration that has been released: add another one."""
+
+
+class _Handle:
+    """Closes the connection of a thread when the thread ends."""
+
+    def __init__(self, connection: sqlite3.Connection):
+        self.connection = connection
+
+    def __del__(self):
+        self.connection.close()
+
+
+class Database:
+    """One connection per thread. Reads never wait, and writes wait for each other."""
+
+    def __init__(
+        self,
+        path: Path,
+        migrations: Sequence[Migration] = MIGRATIONS,
+        progress: Callable[[int, int], None] | None = None,
+    ):
+        self.path = Path(path)
+        self._local = threading.local()
+        self._generation = 0
+        try:
+            self._migrate(migrations, progress)
+        except BaseException:
+            self.close()
+            raise
+
+    # Access
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        handle = getattr(self._local, "handle", None)
+        if handle is None or self._local.generation != self._generation:
+            connection = sqlite3.connect(
+                self.path, timeout=WAIT, isolation_level=None, check_same_thread=False
+            )
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA journal_mode = WAL")
+            connection.execute("PRAGMA synchronous = FULL")
+            self._local.handle = handle = _Handle(connection)
+            self._local.generation = self._generation
+        return handle.connection
+
+    def read(self, query: str, parameters: Sequence | dict = ()) -> list[sqlite3.Row]:
+        return self.connection.execute(query, parameters).fetchall()
+
+    def one(self, query: str, parameters: Sequence | dict = ()) -> sqlite3.Row | None:
+        return self.connection.execute(query, parameters).fetchone()
+
+    @contextmanager
+    def write(self) -> Iterator[sqlite3.Connection]:
+        """Save everything done inside, or nothing at all if an error occurs."""
+        connection = self.connection
+        connection.execute("BEGIN IMMEDIATE")
+        try:
+            yield connection
+            connection.execute("COMMIT")
+        except BaseException:
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
+            raise
+
+    def close(self) -> None:
+        """Close the connection of this thread. The others close with their thread."""
+        self._generation += 1
+        self._local.__dict__.clear()
+
+    # Preferences
+
+    def preference(self, name: str, default: Any = None) -> Any:
+        row = self.one("SELECT value FROM preferences WHERE name = ?", (name,))
+        return default if row is None else json.loads(row["value"])
+
+    def set_preference(self, name: str, value: Any) -> None:
+        with self.write() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO preferences VALUES (?, ?)", (name, json.dumps(value))
+            )
+
+    # Conversions
+
+    @property
+    def backup_path(self) -> Path:
+        return self.path.with_name(f"{self.path.stem}.backup{self.path.suffix}")
+
+    def _migrate(self, migrations: Sequence[Migration], progress) -> None:
+        version = self.one("PRAGMA user_version")[0]
+        if version > len(migrations):
+            raise DatabaseError(
+                "Vos données viennent d'une version plus récente de l'appli. Installez cette "
+                "version pour les ouvrir."
+            )
+        if version == len(migrations):
+            return
+        if version > 0:
+            self._back_up()
+        todo = migrations[version:]
+        try:
+            with self.write() as connection:
+                for done, migration in enumerate(todo, start=1):
+                    migration(connection)
+                    if progress is not None:
+                        progress(done, len(todo))
+                connection.execute(f"PRAGMA user_version = {len(migrations)}")
+        except Exception as error:
+            raise DatabaseError(
+                "L'appli n'a pas pu convertir vos données à sa nouvelle version. Elles sont "
+                f"intactes dans {self.path}. Relancez l'appli, ou revenez à la version précédente."
+            ) from error
+
+    def _back_up(self) -> None:
+        """Copy the database. The previous copy is replaced only once this one is complete."""
+        temporary = self.backup_path.with_name(self.backup_path.name + ".tmp")
+        try:
+            if temporary.is_file():
+                temporary.unlink()
+            copy = sqlite3.connect(temporary)
+            try:
+                self.connection.backup(copy)
+            finally:
+                copy.close()
+            os.replace(temporary, self.backup_path)
+        except (OSError, sqlite3.Error) as error:
+            raise DatabaseError(
+                "L'appli n'a pas pu faire une copie de vos données avant de les convertir. "
+                f"Elles sont intactes dans {self.path}. Libérez de la place sur le disque, puis "
+                "relancez l'appli."
+            ) from error

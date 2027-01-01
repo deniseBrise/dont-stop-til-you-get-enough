@@ -25,7 +25,7 @@ def fake_draws(
     second=(1, 2, 3, 4, 5),
     ranks=RANKS,
     second_ranks=SECOND,
-    winners=(0, 1, 30, 300, 1900, 12_000, 30_000, 190_000, 400_000),
+    winners=(12_000, 190_000, 400_000),
     codes=10,
     code_payout=2_000_000,
     day="2026-12-28",

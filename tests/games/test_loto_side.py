@@ -77,11 +77,8 @@ def test_the_fifteen_formulas_of_numero7():
 def test_each_simple_combination_takes_part_in_the_codes_raffle():
     # A fictional draw with 5,000,000 combinations: what the odds of ranks 6, 8 and 9 give.
     played, odds = 5_000_000, (9460 / 2_118_760, 132_440 / 2_118_760)
-    winners = [0] * 9
-    winners[5] = round(played * odds[0])
-    winners[7] = round(played * odds[1])
     nothing = (1_086_008 + 5 * 135_751) / 1_906_884
-    winners[8] = round(played * nothing / 10)
+    winners = [round(played * chance) for chance in (*odds, nothing / 10)]
 
     (side,) = loto.side_law(setting(), 42, fake_draws(winners=winners))
 
@@ -133,7 +130,7 @@ def test_no_date_is_given_from_the_new_formula_on():
 def varied_history():
     """Two fictional kinds of draws, whose payouts tell them apart."""
     poor = fake_draws(count=50, day="2020-01-01")
-    rich = fake_draws(ranks=[9] * 9, winners=[7] * 9, second_ranks=[5] * 4, day="2020-03-01")
+    rich = fake_draws(ranks=[9] * 9, winners=[7] * 3, second_ranks=[5] * 4, day="2020-03-01")
     return Draws.join([poor, rich])
 
 

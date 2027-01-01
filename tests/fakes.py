@@ -25,6 +25,7 @@ class FakeGame(Game):
     data_source = "real"
     first_date = date(2020, 1, 1)
     source_page = "https://example.invalid/fake"
+    source_hosts = ("example.invalid",)
     source_size = 1000
     prices = Schedule((date(2020, 1, 1), 300))
 
@@ -102,6 +103,19 @@ class FakeGame(Game):
 
     def read_history(self, file):
         raise NotImplementedError
+
+
+class FakeGeneratedGame(FakeGame):
+    """A game that makes up its own draws, as a video poker would."""
+
+    key = "fake-generated"
+    name = "Jeu généré fictif"
+    data_source = "generated"
+    prices = Schedule((0, 300))
+
+    def generate(self, rng):
+        balls = np.array([rng.permutation(6)[:2] + 1 for _ in range(50)], dtype=np.uint8)
+        return Draws(np.arange(50), {"balls": balls, "payout": np.full(50, 2000, dtype=np.int64)})
 
 
 def fake_history(count=30, payout=2000, seed=1):

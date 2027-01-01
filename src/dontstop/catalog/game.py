@@ -99,8 +99,14 @@ class Match:
 
 
 class HistoryFile(NamedTuple):
+    """An official file, or the reason why it could not be downloaded."""
+
     name: str
-    content: bytes
+    content: bytes = b""
+    first: date | None = None
+    """First and last dates of the period it covers, when the site tells them."""
+    last: date | None = None
+    error: Exception | None = None
 
 
 class Game(ABC):
@@ -120,6 +126,8 @@ class Game(ABC):
     entry_limits: EntryLimits | None = None
     first_date: date | None = None
     source_page: str | None = None
+    source_hosts: tuple[str, ...] = ()
+    """Sites, with their subdomains, where the history and the logo can be read."""
     source_size: int | None = None
     """Rough size of the download, in bytes."""
 
@@ -252,11 +260,14 @@ class Game(ABC):
         raise NotImplementedError
 
     def fetch_history(self, client) -> list[HistoryFile]:
-        """Find and download the official files."""
+        """Find and download the official files with a `dontstop.history.client.Client`."""
         raise NotImplementedError
 
     def read_history(self, file: HistoryFile):
-        """Read and check an official file, downloaded or imported."""
+        """Read and check an official file, downloaded or imported.
+
+        Returns a `dontstop.history.reading.ReadHistory`, or raises a `HistoryError`.
+        """
         raise NotImplementedError
 
 
@@ -293,7 +304,7 @@ def check_game(game: Game) -> None:
     if not isinstance(getattr(game, "VERSION", None), int):
         raise ContractError("VERSION: absent")
     if game.data_source == "real":
-        for name in ("first_date", "source_page", "source_size"):
+        for name in ("first_date", "source_page", "source_hosts", "source_size"):
             if not getattr(game, name):
                 raise ContractError(f"{name}: absent")
         methods = ("next_draws", "fetch_history", "read_history")

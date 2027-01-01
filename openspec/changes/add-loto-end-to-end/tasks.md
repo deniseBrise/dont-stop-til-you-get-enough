@@ -22,11 +22,11 @@
 
 ## 3. Historique et stockage
 
-- [ ] 3.1 Créer la base SQLite, avec un UUID pour clé de chaque élément, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
-- [ ] 3.2 Lire, contrôler et rapprocher le fichier officiel, téléchargé ou importé en ZIP et en CSV ; vérifier les scénarios de `draw-history` avec des fichiers fictifs, plus une date en double
-- [ ] 3.3 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture, logo ; vérifier avec un serveur de test (succès, échecs répétés, requête refusée, logo introuvable, page modifiée, deux fichiers dont un refusé), l'absence de toute requête sans action de l'utilisateur et la réutilisation telle quelle par un jeu fictif dérivé
-- [ ] 3.4 Implémenter les versions d'historique, y compris celui qu'un jeu à données générées crée lui-même, et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un jeu fictif à données générées retrouve ses tirages à partir de la graine enregistrée, avec les mêmes UUID, tous différents
-- [ ] 3.5 Télécharger le vrai fichier et lancer les tests `history` ; vérifier au moins 1 119 tirages depuis le 6 novembre 2019
+- [x] 3.1 Créer la base SQLite, avec un UUID pour clé de chaque élément, les migrations et le dossier de données ; vérifier la création, la montée de version et la lecture après une coupure simulée pendant une écriture
+- [x] 3.2 Lire, contrôler et rapprocher le fichier officiel, téléchargé ou importé en ZIP et en CSV ; vérifier les scénarios de `draw-history` avec des fichiers fictifs, plus une date en double
+- [x] 3.3 Écrire le client réseau commun, valable pour une seule action de l'utilisateur, puis la mise à jour dans le code du Loto : recherche du lien, téléchargement, lecture, logo ; vérifier avec un serveur de test (succès, échecs répétés, requête refusée, logo introuvable, page modifiée, deux fichiers dont un refusé), l'absence de toute requête sans action de l'utilisateur et la réutilisation telle quelle par un jeu fictif dérivé
+- [x] 3.4 Implémenter les versions d'historique, y compris celui qu'un jeu à données générées crée lui-même, et la proposition de mise à jour d'après le calendrier ; vérifier qu'elle ne concerne que le jeu sélectionné, n'envoie aucune requête, et qu'un jeu fictif à données générées retrouve ses tirages à partir de la graine enregistrée, avec les mêmes UUID, tous différents
+- [x] 3.5 Télécharger le vrai fichier et lancer les tests `history` ; vérifier au moins 1 119 tirages depuis le 6 novembre 2019
 
 ## 4. Modèles
 

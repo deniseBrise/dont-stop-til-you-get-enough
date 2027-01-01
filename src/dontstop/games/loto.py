@@ -2,9 +2,11 @@
 
 import itertools
 import math
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from functools import cache
+from html.parser import HTMLParser
 from typing import ClassVar
 from zoneinfo import ZoneInfo
 
@@ -16,6 +18,7 @@ from dontstop.catalog.game import (
     Cost,
     EntryLimits,
     Game,
+    HistoryFile,
     Match,
     NextDraw,
     Note,
@@ -24,6 +27,15 @@ from dontstop.catalog.game import (
 )
 from dontstop.catalog.laws import OutcomeLaw, SideLaw, TicketLaw
 from dontstop.catalog.rules import Schedule
+from dontstop.history.client import Client, DownloadError, RefusedError
+from dontstop.history.reading import (
+    ReadHistory,
+    RowReader,
+    need_columns,
+    no_draws,
+    official_rows,
+    parse_day,
+)
 
 PARIS = ZoneInfo("Europe/Paris")
 JACKPOT = 100_000_000
@@ -133,6 +145,19 @@ def _binomials() -> np.ndarray:
     return np.array([[float(math.comb(n, k)) for k in range(size)] for n in range(size)])
 
 
+class _LinkReader(HTMLParser):
+    """Collects the download links of a page: name of the file and address."""
+
+    def __init__(self):
+        super().__init__()
+        self.links: list[tuple[str, str]] = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "a" and values.get("download") and values.get("href"):
+            self.links.append((values["download"], values["href"]))
+
+
 class Loto(Game):
     key = "loto"
     name = "Loto"
@@ -141,12 +166,20 @@ class Loto(Game):
     logo = "https://cdn-media.fdj.fr/static/contrib/images/2025-02/Sous_Menu_Logo_loto.svg"
     first_date = date(2019, 11, 6)
     source_page = "https://www.fdj.fr/jeux-de-tirage/loto/historique"
+    source_hosts = ("fdj.fr",)
     source_size = 190_000
     entry_limits = EntryLimits(tickets=6, cents=400_000)
 
     # What a game derived from the Loto can redefine.
     NUMBERS: ClassVar = Pool("numbers", "Numéros", 1, 49)
     CHANCES: ClassVar = Pool("chance", "Numéro Chance", 1, 10)
+    HISTORY_NAME: ClassVar = "loto_"
+    """Start of the names of its files on the official page, followed by a year and a month."""
+    HISTORY_URL: ClassVar = (
+        "https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/"
+        "1a2b3c4d-9876-4562-b3fc-2c963f66afp6"
+    )
+    """Last known address of the current file, if the page cannot be read."""
     HAS_SECOND_DRAW: ClassVar = True
     RULES: ClassVar = Schedule((date(2019, 11, 6), Prices(220, 80)), end=date(2027, 10, 3))
     DRAW_WEEKDAYS: ClassVar = (0, 2, 5)
@@ -466,7 +499,7 @@ class Loto(Game):
         ]
         without = (ways[3] + ways[2]) * (chances - 1) / chances
         odds = (without + (ways[0] + ways[1]) / chances) / math.comb(size, PICKED)
-        return draws["winners"][:, [5, 7, 8]].sum(axis=1) / odds
+        return draws["winners"].sum(axis=1) / odds
 
     def matches(self, setting: Setting, ticket: np.ndarray, draws: Draws, index: int):
         numbers, _ = self._counts(setting)
@@ -531,6 +564,94 @@ class Loto(Game):
         return tuple(notes)
 
     # Draws
+
+    def fetch_history(self, client: Client) -> list[HistoryFile]:
+        try:
+            files = self._files_on(client.get(self.source_page).decode("utf-8", "replace"))
+        except RefusedError:
+            raise
+        except DownloadError:
+            files = []
+        if not files:
+            return [HistoryFile(self.HISTORY_NAME, client.get(self.HISTORY_URL))]
+        found = []
+        for name, url, first, last in files:
+            try:
+                found.append(HistoryFile(name, client.get(url), first, last))
+            except DownloadError as error:
+                found.append(HistoryFile(name, b"", first, last, error))
+        return found
+
+    def _files_on(self, page: str) -> list[tuple[str, str, date, date | None]]:
+        """List the files of the official page that cover the kept period, oldest first."""
+        reader = _LinkReader()
+        reader.feed(page)
+        pattern = re.compile(re.escape(self.HISTORY_NAME) + r"(\d{4})(0[1-9]|1[0-2])")
+        found = {}
+        for name, url in reader.links:
+            if match := pattern.fullmatch(name):
+                found[date(int(match[1]), int(match[2]), 1)] = name, url
+        starts = sorted(found)
+        files = []
+        for start, following in itertools.zip_longest(starts, starts[1:]):
+            end = following - timedelta(days=1) if following else None
+            if end is None or end >= self.first_date:
+                files.append((*found[start], start, end))
+        return files
+
+    def read_history(self, file: HistoryFile) -> ReadHistory:
+        rows = official_rows(file)
+        need_columns(rows[0], ["date_de_tirage"])
+        dated = sorted(
+            ((parse_day(row["date_de_tirage"]), row) for row in rows), key=lambda pair: pair[0]
+        )
+        # The columns of another period can be different: the dates are checked first.
+        end = self.rules_end or date.max
+        kept = [(day, row) for day, row in dated if self.first_date <= day <= end]
+        before = sum(day < self.first_date for day, _ in dated)
+        after = len(dated) - len(kept) - before
+        if not kept:
+            return ReadHistory(no_draws(), before, after)
+        numbers = [f"boule_{n}" for n in range(1, PICKED + 1)]
+        ranks = [f"rapport_du_rang{n}" for n in range(1, 10)]
+        winners = [f"nombre_de_gagnant_au_rang{n}" for n in (6, 8, 9)]
+        codes = ["nombre_de_codes_gagnants", "rapport_codes_gagnants"]
+        second = [f"boule_{n}_second_tirage" for n in range(1, PICKED + 1)]
+        second_ranks = [f"rapport_du_rang{n}_second_tirage" for n in range(1, 5)]
+        needed = [*numbers, "numero_chance", *ranks, *winners, *codes]
+        if self.HAS_SECOND_DRAW:
+            needed += [*second, *second_ranks]
+        need_columns(rows[0], needed)
+        columns: dict[str, list] = {}
+
+        def add(name: str, value) -> None:
+            columns.setdefault(name, []).append(value)
+
+        for day, row in kept:
+            cells = RowReader(day, row)
+            add("numbers", cells.numbers(numbers, self.NUMBERS.low, self.NUMBERS.high))
+            add("chance", cells.numbers(["numero_chance"], self.CHANCES.low, self.CHANCES.high))
+            add("ranks", [cells.cents(name) for name in ranks])
+            add("winners", [cells.whole(name) for name in winners])
+            if not sum(columns["winners"][-1]):
+                raise cells.refuse("aucun gagnant aux rangs 6, 8 et 9")
+            add("codes", cells.whole(codes[0]))
+            add("code_payout", cells.cents(codes[1]))
+            if self.HAS_SECOND_DRAW:
+                add("second", cells.numbers(second, self.NUMBERS.low, self.NUMBERS.high))
+                add("second_ranks", [cells.cents(name) for name in second_ranks])
+        small = {"numbers", "chance", "second"}
+        return ReadHistory(
+            Draws(
+                np.array([day for day, _ in kept], dtype="datetime64[D]"),
+                {
+                    name: np.array(values, dtype=np.uint8 if name in small else np.int64)
+                    for name, values in columns.items()
+                },
+            ),
+            before,
+            after,
+        )
 
     def redraw(self, history: Draws, count: int, rng: np.random.Generator) -> Draws:
         def pick(pool: Pool, size: int) -> np.ndarray:
