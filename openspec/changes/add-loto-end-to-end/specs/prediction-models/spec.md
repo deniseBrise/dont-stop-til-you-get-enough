@@ -37,14 +37,14 @@ Un modèle SHALL rendre le nombre de grilles demandé, chacune de la forme deman
 - **AND** les autres réglages du test continuent
 
 ### Requirement: Grilles gardées
-Quand un modèle ne déclare pas sa loi, le système SHALL garder les grilles qu'il donne à chaque passage pour chaque tirage, et les réutiliser pour les autres mises, les autres options et les tests suivants, tant que les tirages antérieurs n'ont pas changé.
+Quand un modèle ne déclare pas sa loi, le système SHALL garder les grilles qu'il donne à chaque passage pour chaque tirage, et les réutiliser pour les autres mises, les autres options et les tests suivants qui en demandent le même nombre, tant que les tirages antérieurs n'ont pas changé.
 
 #### Scenario: Modèle lent, plusieurs mises et options
 - **WHEN** un modèle répond en 0,5 seconde, et que 1 grille simple par tirage est testée avec 1 passage, à 110 et 330 €, sans et avec 2nd tirage
 - **THEN** il donne ses grilles une seule fois pour ces quatre résultats, soit 1 119 réponses et environ 9 minutes sur un cœur, marges à part
 
 #### Scenario: Historique complété ou corrigé
-- **WHEN** 3 tirages s'ajoutent à l'historique et que le même test est refait
+- **WHEN** 3 tirages plus récents s'ajoutent à l'historique et que le même test est refait
 - **THEN** seuls ces 3 tirages demandent de nouvelles grilles, marges à part
 - **AND** si un ancien tirage est corrigé, tous ceux qui le suivent en demandent aussi
 
@@ -90,7 +90,7 @@ Le système SHALL identifier chaque version d'un modèle par son numéro et par 
 - **AND** la nouvelle version n'est proposée qu'au redémarrage suivant
 
 ### Requirement: Contrôle du modèle
-Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent du test, ou de ce qu'il a reçu ou rangé lors d'appels précédents, ou si ses grilles contredisent nettement la loi qu'il déclare. Seuls les modèles fournis avec l'appli, non modifiés, en sont dispensés, car les tests du projet les contrôlent.
+Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un modèle, test ou chance de finir gagnant, le système SHALL refuser ce modèle si ses grilles ou leur loi dépendent du test, grilles saisies à part, ou de ce qu'il a reçu ou rangé lors d'appels précédents, ou si ses grilles contredisent nettement la loi qu'il déclare. Seuls les modèles fournis avec l'appli, non modifiés, en sont dispensés, car les tests du projet les contrôlent.
 
 #### Scenario: Modèles contrôlés
 - **WHEN** le premier test d'un modèle est lancé
@@ -102,6 +102,7 @@ Avant le premier calcul qui rejoue l'historique d'un jeu avec une version d'un m
 | Il réutilise un calcul fait pour un autre tirage, un autre historique, une autre forme de grille, d'autres paramètres, un autre nombre de grilles ou une autre graine, qu'il l'ait gardé en mémoire ou rangé dans ses données | refusé |
 | Il range une graine tirée au hasard, au lieu de partir de celle du passage | refusé |
 | Il range un calcul avec tout ce dont il dépend, et le refait s'il ne le retrouve pas | accepté |
+| Il joue les grilles saisies, comme une grille fixe dont seul un commentaire a changé, même avec une seule grille | accepté |
 | Il déclare une loi uniforme mais garde la même grille pendant tout un essai, même si le test ne joue qu'un tirage par essai | refusé |
 | Il déclare une loi uniforme mais ne joue que des grilles toutes paires ou toutes impaires, où chaque numéro sort aussi souvent que prévu | refusé |
 | Il déclare une loi uniforme mais répartit les numéros entre les grilles d'un même tirage, pour qu'elles en aient le moins possible en commun | refusé |

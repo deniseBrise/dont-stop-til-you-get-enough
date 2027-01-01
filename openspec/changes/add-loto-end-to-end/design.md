@@ -75,7 +75,7 @@ Une classe peut dériver d'un jeu existant. `SuperLoto` et `GrandLoto` dérivero
 | `parameters()` | Options, valeurs, valeurs cochées au départ, raison si une valeur n'est pas évaluable, et valeurs des autres options avec lesquelles un paramètre s'applique. L'écran Tester masque une ligne qui ne s'applique à aucune valeur cochée. |
 | `settings(choices)` | Réglages que donnent des valeurs cochées. Par défaut, leur croisement, sans les paramètres qui ne s'appliquent pas. Le jeu peut en retirer, avec une raison : le Loto retire « Oui » avec 5 numéros et 1 numéro Chance. |
 | `is_allowed(setting)`, `is_valid(ticket, form)` | Ce que le règlement permet pour un réglage, et si une grille rendue par un modèle le respecte et a bien la forme demandée. Le moteur contrôle leur nombre. |
-| `form(setting)` | Forme des grilles du réglage, la même pour toutes, et leur nombre par tirage, sans le complément : c'est ce que le moteur demande au modèle. |
+| `form(setting)` | Forme des grilles du réglage, la même pour toutes, et leur nombre par tirage, sans le complément. Le moteur l'y ajoute avant de demander les grilles au modèle. |
 | `cost(setting, date)` | Prix d'un tirage à cette date, séparé entre les grilles et les jeux à part, comme Numéro7. |
 | `filler(setting)` | Prix à chaque date d'une grille de complément, de la même forme que les autres, ou rien si le réglage n'en a pas, comme « Oui » au Loto. |
 | `outcome_law(setting, ticket_law, draw)` | Probabilité et montant de chaque issue possible des grilles pour un tirage, avec la part du premier rang de gain, que le jalon 3 devra retirer. |
@@ -115,7 +115,7 @@ L'appli lit ce texte une seule fois, au démarrage, et les processus de calcul c
 
 **Ce que voit un modèle.** Le contexte donne les UUID du test, du passage et des tirages, l'accès aux données du modèle, et une copie de l'historique, coupée avant le tirage joué. C'est le même pour `ticket_law`, sans le passage, car une loi vaut pour tous. C'est le jeu qui déduit du tirage joué la probabilité des issues.
 
-Une simple vue NumPy ne suffirait pas : elle donne accès au tableau complet par son attribut `base`, et un modèle qui la trierait modifierait l'historique des essais suivants. Mesuré : de 5 à 9 microsecondes par copie, donc jusqu'à 1 seconde par passage quand un essai compte 110 tirages. Un modèle dont la loi ne dépend pas de l'historique, comme le modèle aléatoire, n'en demande aucune.
+Une simple vue NumPy ne suffirait pas : elle donne accès au tableau complet par son attribut `base`, et un modèle qui la trierait modifierait l'historique des essais suivants. Mesuré : de 5 à 9 microsecondes par copie, donc environ 0,01 seconde par passage, où chaque tirage n'en demande qu'une. Un modèle dont la loi ne dépend pas de l'historique, comme le modèle aléatoire, n'en demande aucune.
 
 **Données d'un modèle.** La table `model_data` est réservée aux modèles. `put(element, name, value)` y range n'importe quelle valeur sous l'UUID d'un élément, et `get(element, name)` rend la plus récente. Le même historique étant rejoué à chaque passage, un modèle pourrait y retrouver un tirage qu'il ne doit pas encore connaître. L'appli ajoute donc elle-même à chaque valeur le tirage joué au moment du rangement et l'empreinte des tirages connus alors. Elle ne la rend qu'au même modèle, dans la même version, pour ce tirage ou un tirage suivant du même historique.
 
@@ -133,21 +133,23 @@ Deux données ne peuvent pas se refaire. La graine du passage est donc fournie a
 2. ce même processus joue enfin le tirage choisi ;
 3. un processus neuf ne joue que ce tirage, sans aucune valeur rangée et pour un autre test. Les deux doivent donner les mêmes grilles et la même loi.
 
+Les grilles saisies, qui sont un paramètre du réglage contrôlé, sont rangées d'avance pour les deux tests, comme à la création d'un vrai test.
+
 Si le modèle échoue ou se bloque avec une autre forme ou d'autres paramètres, cette étape est sautée pour tout le contrôle, sans compter contre la forme contrôlée ni dans la limite de 3 blocages, et ces valeurs ne servent plus à contrôler les autres. Les bornes des numéros, elles, ne changent que d'un jeu à l'autre : un processus de calcul ne sert donc jamais à deux jeux.
 
 Essayé sur 21 modèles fictifs, qui gardent leurs calculs en mémoire ou dans la table. Les 15 fautifs sont refusés : ils oublient l'une de ces informations, tirent leur propre graine, utilisent l'UUID du test ou ne savent pas refaire une valeur. Les 6 autres sont acceptés, dont un espion qui range tous les tirages qu'il voit, car la table ne lui en rend aucun à temps.
 
-*Sa loi est juste*, s'il en déclare une. Le moteur demande 20 grilles pour chacun de 50 tirages, quelle que soit la mise du test, et compare à la loi déclarée la fréquence des numéros, des paires de numéros, des numéros communs à deux grilles d'un même tirage et des grilles répétées. Un écart compte dans les deux sens : des grilles qui se ressemblent trop, ou qui s'évitent, sont liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
+*Sa loi est juste*, s'il en déclare une. Le moteur demande 20 grilles, ou toutes les grilles saisies s'il y en a moins, pour chacun de 50 tirages, quelle que soit la mise du test, et compare à la loi déclarée la fréquence des numéros, des paires de numéros, des numéros communs à deux grilles d'un même tirage et des grilles répétées. Un écart compte dans les deux sens : des grilles qui se ressemblent trop, ou qui s'évitent, sont liées entre elles. Il ne refuse que si l'écart avait moins d'une chance sur un million de venir du hasard : un modèle juste passe ainsi des centaines de contrôles sans être refusé par malchance. Le contrôle détecte les écarts nets, pas une loi presque juste.
 
 ### 4. Essais et passages
 
-Pour un coût `c`, calculé avec le prix le plus élevé de l'historique, et une mise `m`, un essai joue `n = m // c` tirages consécutifs, l'historique étant refermé en boucle : `n` reste constant même si le prix change en cours d'historique. L'argent qui reste, `r = m − n × c`, achète `k = r // s` grilles simples, `s` étant lui aussi le prix le plus élevé d'une grille : c'est le **complément**. Quand le partage entre les `n` tirages ne tombe pas juste, les premiers reçoivent une grille de plus. Le modèle les choisit comme les autres, avec les mêmes paramètres.
+Pour un coût `c`, calculé avec le prix le plus élevé de l'historique, et une mise `m`, un essai joue `n = m // c` tirages consécutifs, l'historique étant refermé en boucle : `n` reste constant même si le prix change en cours d'historique. Sauf pour des grilles saisies, l'argent qui reste, `r = m − n × c`, achète `k = r // s` grilles simples, `s` étant lui aussi le prix le plus élevé d'une grille : c'est le **complément**. Quand le partage entre les `n` tirages ne tombe pas juste, les premiers reçoivent une grille de plus. Le modèle les choisit comme les autres, avec les mêmes paramètres.
 
 Tous les montants sont des **entiers en centimes**, et la division est entière. Avec des nombres à virgule, 110 / 2,20 donnerait 49 tirages au lieu de 50, une erreur qui toucherait 511 des mises entières de 10 à 10 000 €.
 
 Un passage lance un essai depuis chacun des `D` tirages. Chaque tirage est donc joué exactement `n` fois par passage et y reçoit au total `k` grilles de complément. À grosse mise, il faut jouer plusieurs grilles par tirage, car un essai ne peut pas dépasser `D` tirages.
 
-Pour le Loto, l'option « Grilles multiples » décide du complément. À 330 €, 540 réglages « Non » et 7 068 réglages « Oui » sont jouables. Grâce au complément, aucun « Non » ne s'écarte de plus de 5 % de cette mise. C'est en revanche le cas de 4 830 « Oui », soit deux sur trois : leur mise réelle, toujours affichée, dit ce qu'ils jouent vraiment.
+Pour le Loto, l'option « Grilles multiples » décide du complément. À 330 €, 540 réglages « Non » et 7 068 réglages « Oui » sont jouables. Grâce au complément, aucun « Non » à grilles choisies par le modèle ne s'écarte de plus de 5 % de cette mise. C'est en revanche le cas de 4 830 « Oui », soit deux sur trois : leur mise réelle, toujours affichée, dit ce qu'ils jouent vraiment.
 
 **Identité d'un réglage.** Deux choix de valeurs peuvent jouer exactement la même chose : sous 100 €, le complément amène des réglages « Non » au même nombre de grilles (à 10 €, 153 n'en font que 114). Un réglage est donc identifié par ce qu'il joue : options, forme et nombre des grilles à chaque tirage de l'essai, modèle, version et paramètres, grilles saisies comprises. Cette identité sert aux résultats enregistrés et, pour un seul tirage, aux prédictions. Compter ainsi tous les réglages du Loto pour 50 mises prend 0,2 seconde (mesuré) : les prix sont demandés au jeu une seule fois, puis chaque mise se traite en une opération NumPy.
 
@@ -158,7 +160,7 @@ Elle change avec la mise dès que le complément change, et avec le prix. Chaque
 ### 5. Deux chemins de calcul, un seul résultat
 
 - **Issues tirées selon leur loi.** Si le modèle fournit `ticket_law`, le moteur tire directement l'issue de chaque grille (nombre de bons numéros, Chance) au lieu de générer la grille, avec un nouveau tirage au sort à chaque essai. Le retour est la somme exacte des probabilités multipliées par les gains.
-- **Grilles réelles.** Sinon, le moteur demande les grilles au modèle, une seule fois par passage, par tirage et par nombre de grilles, les contrôle et appelle `payout`. Tous les essais du passage, à toutes les mises et avec toutes les options, partagent ces grilles : leurs gains sont des sommes glissantes.
+- **Grilles réelles.** Sinon, le moteur demande les grilles au modèle, une seule fois par passage, par tirage et par nombre de grilles, les contrôle et appelle `payout`. Tous les essais du passage qui en jouent autant, à toutes les mises et avec toutes les options, partagent ces grilles : leurs gains sont des sommes glissantes.
 
 Les deux modèles du MVP suivent le premier chemin. Un test les oblige aussi à suivre le second, et vérifie que les deux concordent.
 
@@ -344,7 +346,7 @@ Délai maximal de 30 secondes par requête, 3 nouvelles tentatives après 1, 2 e
 
 L'estimation compte séparément :
 
-- les appels au modèle qui restent à faire, au temps unitaire du modèle, sans les multiplier par les mises ni par les options, et ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 90 sans loi, 210 avec une loi, 260 si cette loi dépend de l'historique ;
+- les appels au modèle qui restent à faire, au temps unitaire du modèle, un par passage, par tirage et par nombre de grilles différent, sans les multiplier par les mises ni par les options, et ceux de son contrôle s'il n'a pas encore eu lieu : par forme de grille et jeu de paramètres, 90 sans loi, 210 avec une loi, 260 si cette loi dépend de l'historique ;
 - les passages calculés par le moteur, au temps unitaire du moteur ;
 - le démarrage des processus neufs du contrôle, un par tirage comparé, au temps mesuré sur la machine.
 
@@ -388,7 +390,7 @@ Un calcul estimé à moins de 10 secondes, ce qui est le cas du modèle aléatoi
 - [Avec une fourchette de mises, le nombre de résultats se multiplie vite] → nombre de résultats et durée affichés en continu, calcul des seuls manquants.
 - [Un très grand test occupe de la place sur le disque] → taille des données et espace libre affichés en bas de chaque page, en rouge quand ils se rejoignent, et test en pause si le disque est plein. Compter environ 7 Ko par résultat (mesuré), soit 50 Mo pour tous les réglages à 330 €. Il faut 50 mises de 10 à 500 €, donc environ 2 jours de calcul sur 2 cœurs, pour atteindre 2 Go. Le plus grand test possible, 5 Go, durerait deux mois et demi. Ce que les modèles rangent s'y ajoute, sans limite fixée.
 - [Un modèle qui joue peu de grilles différentes dépend de gros gains trop rares pour être mesurés] → « marge non fiable » et pas de rang. Pour le retour, le modèle aléatoire n'est pas concerné : même limité à 18 numéros, il répartit ses choix sur 85 680 grilles, soit 95,9 millions de couples.
-- [La méthode des marges n'a été essayée que sur un indicateur et des gains fictifs] → contrôle sur les quatre indicateurs mesurés dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
+- [La méthode des marges n'a été essayée que sur deux indicateurs, avec des gains fictifs] → contrôle sur les quatre indicateurs mesurés dès le groupe 5, avant de bâtir le classement. Sous 90 %, la méthode est revue avec le propriétaire avant de continuer.
 - [Refaire des historiques multiplie le temps de calcul, surtout pour les modèles lents] → 60 historiques seulement, résultats consultables avant leurs marges, durée des deux étapes estimée avant le lancement, pause et reprise.
 - [Les gains repris au hasard perdent le lien entre numéros populaires et petits gains] → effet limité à la marge, le résultat affiché vient toujours du vrai historique.
 - [Les prix ou les gains fixes ont changé depuis 2019] → règles datées dans le contrat. Les gains du Loto viennent de l'historique, seuls les prix et la table de Numéro7 sont supposés constants. À vérifier sur les anciens règlements à la tâche 2.3.

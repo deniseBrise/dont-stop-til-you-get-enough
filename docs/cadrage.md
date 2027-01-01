@@ -129,8 +129,9 @@ un tirage, sans jamais pouvoir y lire l'avenir.
 
 ### Hors MVP
 
-- Tout ce que la feuille de route prévoit « Ensuite » : autres modèles, video poker,
-  anglais, section Paramètres, etc.
+- Autres modèles, jeux à données générées comme le video poker, suppression d'un test,
+  choix du passage qui fait les prédictions, section Paramètres, carte de chaleur en 3D
+  et anglais : voir « Ensuite » dans la feuille de route.
 - Site public hébergé, comptes, partage en ligne.
 - Achat de grilles ou connexion à un compte FDJ.
 - « Jeu en groupe » et « Packs MultiChances » : ce sont des façons de partager

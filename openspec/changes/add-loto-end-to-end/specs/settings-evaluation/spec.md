@@ -30,7 +30,7 @@ Chaque passage SHALL avoir sa graine, tirée au hasard la première fois qu'il s
 - **THEN** à un tirage donné, le passage n° 17 joue la même grille dans les quatre réglages et dans tous leurs essais
 
 #### Scenario: Historique complété
-- **WHEN** des tirages s'ajoutent à l'historique et que le test est refait
+- **WHEN** des tirages plus récents s'ajoutent à l'historique et que le test est refait
 - **THEN** le modèle donne à chaque passage les mêmes grilles aux tirages déjà connus
 - **AND** s'il ne se sert pas de l'historique, il lui donne aux nouveaux tirages les grilles qu'il avait prédites
 
