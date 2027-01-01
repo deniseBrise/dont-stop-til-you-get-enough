@@ -1,0 +1,44 @@
+[project]
+name = "dontstop"
+version = "0.2.0"
+description = "Compare the settings of a game of chance on its real draws, then predict the next ones with the best."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+    "dash>=4.5.2",
+    "dash-ag-grid>=35.3.0",
+    "numpy>=2.6.0",
+    "platformdirs>=4.16.0",
+    "tzdata>=2026.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+# French texts use typographic characters on purpose.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "history: needs the real FDJ history, downloaded by the user",
+    "e2e: drives the app in a browser",
+]
+
+[dependency-groups]
+dev = [
+    "playwright>=1.66.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

@@ -4,10 +4,10 @@
 
 ## 1. Socle du projet
 
-- [ ] 1.1 Créer le paquet `dontstop` avec `pyproject.toml`, `uv.lock`, licence MIT et la structure du design ; vérifier que `uv sync` puis `uv run python -c "import dontstop"` réussissent
-- [ ] 1.2 Configurer ruff et pytest avec les marqueurs `history` et `e2e`, et un premier test d'import ; vérifier que `uv run ruff check .` et `uv run pytest` passent
+- [x] 1.1 Créer le paquet `dontstop` avec `pyproject.toml`, `uv.lock`, licence MIT et la structure du design ; vérifier que `uv sync` puis `uv run python -c "import dontstop"` réussissent
+- [x] 1.2 Configurer ruff et pytest avec les marqueurs `history` et `e2e`, et un premier test d'import ; vérifier que `uv run ruff check .` et `uv run pytest` passent
 - [ ] 1.3 Ajouter une vérification automatique sur GitHub (lint, tests, `openspec validate --all --strict`) ; vérifier qu'elle passe sur la branche
-- [ ] 1.4 Ajouter le test qui interdit au moteur d'importer `ui` ; vérifier qu'il échoue sur un import ajouté exprès
+- [x] 1.4 Ajouter le test qui interdit au moteur d'importer `ui` ; vérifier qu'il échoue sur un import ajouté exprès
 
 ## 2. Jeux et règles du Loto
 
