@@ -19,7 +19,14 @@ from dontstop.evaluation.version import ENGINE_VERSION
 from dontstop.jobs.flow import Partial, Write
 from dontstop.jobs.store import SavedTest, TestStore, choices_id, play_to_json, variant_id
 from dontstop.jobs.units import CheckUnit, Facts
-from dontstop.ranking.score import partial_scores, summarize
+from dontstop.ranking.score import (
+    OBJECTIVES,
+    Spread,
+    default_weights,
+    partial_scores,
+    score_margins,
+    summarize,
+)
 from dontstop.storage import ids
 from dontstop.storage.database import Database
 
@@ -226,6 +233,10 @@ class TestLedger:
             for place, name in enumerate(names)
         }
 
+        if not row["weakness"]:
+            values = np.array([row[f"v{place}"] for place in range(len(names))])
+            measured |= objective_margins(names, spread, test.passes, values, halves, references)
+
         def write(connection) -> None:
             self._change(connection, row["id"], state="done", **measured)
             connection.execute(
@@ -277,10 +288,33 @@ class TestLedger:
         return write
 
 
+def objective_margins(
+    names: Sequence[str],
+    spread: Spread,
+    passes: int,
+    values: np.ndarray,
+    halves: np.ndarray,
+    references: np.ndarray,
+) -> dict[str, float]:
+    """Margin of the score for each objective, as its columns in the results."""
+    place = list(names).index("big_win")
+    big = [each[place : place + 1] for each in (values, halves, references)]
+    return {
+        f"o{number}": float(
+            score_margins(Spread.stack([spread]), default_weights(name, names), passes, *big)[0]
+        )
+        for number, name in enumerate(OBJECTIVES)
+    }
+
+
 def check_key(test: SavedTest, unit: CheckUnit) -> str:
     """Name a check: it holds for a version of the engine, of the game and of the model."""
-    versions = ENGINE_VERSION, test.game, test.game_version, test.model, test.version
-    return canonical([*versions, unit.form.key, unit.parameters])
+    versions = test.game, test.game_version, test.model, test.version
+    return check_name(versions, unit.form.key, unit.parameters)
+
+
+def check_name(versions: tuple[str, str, str, str], form: str, parameters: dict) -> str:
+    return canonical([ENGINE_VERSION, *versions, form, parameters])
 
 
 def checked_grains(database: Database, key: str) -> tuple[set[int], str | None]:

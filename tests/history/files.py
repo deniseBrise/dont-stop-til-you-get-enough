@@ -63,3 +63,11 @@ def zip_bytes(content, name="fake_loto.csv"):
 
 def fake_file(rows, name="fake_loto.csv"):
     return HistoryFile(name, csv_bytes(rows))
+
+
+def loto_rows(count):
+    """Return fictional lines up to 28 December 2026."""
+    last = date(2026, 12, 28)
+    days = loto_days(last - timedelta(days=(count // 3 + 2) * 7), count + 9)
+    days = [day for day in days if day <= last][-count:]
+    return [fake_row(day, shift) for shift, day in enumerate(days)]

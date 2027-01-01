@@ -197,6 +197,7 @@ def discover(folders: list[Folder], delay: float = LOADING_DELAY) -> Found:
         else:
             (found.games if base is Game else found.models).append(twins[0].loaded)
     found.games.sort(key=lambda game: (game.order, game.name))
+    found.models.sort(key=lambda model: model.name)
     _check_pairs(found)
     return found
 

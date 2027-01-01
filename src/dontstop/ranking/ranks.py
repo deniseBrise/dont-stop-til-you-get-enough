@@ -9,6 +9,8 @@ UNCERTAIN_PLACES = 5
 EQUAL_STAKE = 0.05
 BINS = 48
 """Groups of close margins, to compare most of the pairs at once."""
+CELLS = 8192
+"""Small ranges of scores: two scores of different ranges are compared at once."""
 MARKS = 256
 """Steps at which the sets of stronger settings are kept."""
 
@@ -22,13 +24,33 @@ def combined_margin(one, other, same):
     return np.where(same, np.hypot(one, other), np.add(one, other))[()]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Ranking:
     ranks: np.ndarray
     tied: np.ndarray
     """Settings that share their rank."""
-    uncertain: np.ndarray
-    """Settings that could be almost anywhere."""
+    _scores: np.ndarray
+    _margins: np.ndarray
+    _groups: np.ndarray
+
+    def uncertain_at(self, rows: np.ndarray) -> np.ndarray:
+        """Tell which of these settings could be almost anywhere.
+
+        It is only needed for the settings that are shown: each is compared with them all.
+        """
+        size = len(self.ranks)
+        found = np.zeros(len(rows), dtype=bool)
+        highest, squares = self._scores + self._margins, self._margins**2
+        for place, row in enumerate(np.asarray(rows).tolist()):
+            score, margin = self._scores[row], self._margins[row]
+            # Both conditions of `combined_margin`, without a root. The second one holds for
+            # every setting that the first one finds.
+            gap = score - self._scores
+            close = (gap > 0) & (gap * gap > squares + margin * margin)
+            worse = np.where(self._groups == self._groups[row], close, highest < score - margin)
+            places = size - int(np.count_nonzero(worse)) - int(self.ranks[row]) + 1
+            found[place] = places > UNCERTAIN_SHARE * size and places >= UNCERTAIN_PLACES
+        return found
 
 
 def rank(scores: np.ndarray, margins: np.ndarray, groups: np.ndarray) -> Ranking:
@@ -36,25 +58,20 @@ def rank(scores: np.ndarray, margins: np.ndarray, groups: np.ndarray) -> Ranking
 
     `groups` is the same number for settings of the same model and parameters.
     """
-    size = len(scores)
-    if size == 0:
-        nothing = np.zeros(0, dtype=bool)
-        return Ranking(np.zeros(0, dtype=np.int64), nothing, nothing)
+    if len(scores) == 0:
+        ranks = np.zeros(0, dtype=np.int64)
+        return Ranking(ranks, ranks.astype(bool), scores, margins, groups)
     groups = np.unique(groups, return_inverse=True)[1]
     better = _count_better(scores, margins, groups)
-    worse = _count_better(-scores, margins, groups)
     # A setting never ranks before another with a better score.
     order = np.argsort(-scores, kind="stable")
     ordered = np.maximum.accumulate(better[order])
     # Settings with exactly the same score come after the same ones.
     _, first, which = np.unique(-scores[order], return_index=True, return_inverse=True)
     above = np.concatenate([[0], ordered])[first]
-    ranks = np.empty(size, dtype=np.int64)
+    ranks = np.empty(len(scores), dtype=np.int64)
     ranks[order] = np.maximum(above[which], better[order]) + 1
-    places = size - worse - ranks + 1
-    uncertain = (places > UNCERTAIN_SHARE * size) & (places >= UNCERTAIN_PLACES)
-    tied = np.bincount(ranks)[ranks] > 1
-    return Ranking(ranks, tied, uncertain)
+    return Ranking(ranks, np.bincount(ranks)[ranks] > 1, scores, margins, groups)
 
 
 def _count_better(scores: np.ndarray, margins: np.ndarray, groups: np.ndarray) -> np.ndarray:
@@ -72,21 +89,34 @@ def _count_better(scores: np.ndarray, margins: np.ndarray, groups: np.ndarray) -
         s, m = scores[members], margins[members]
         count[members] -= len(members) - np.searchsorted(np.sort(low[members]), s + m, "right")
         by_margin = np.argsort(m, kind="stable")
+        squares, lowest = m * m, s[0]
+        scale = CELLS / max(s[-1] - lowest, 1e-12)
+
         for part in np.array_split(by_margin, min(BINS, len(members))):
             part = np.sort(part)
             theirs, spread = s[part], m[part]
-            least = np.searchsorted(theirs, s + np.hypot(m, spread.min()), side="right")
-            most = np.searchsorted(theirs, s + np.hypot(m, spread.max()), side="right")
+            # Scores in the ranges before each range, and in the ranges up to it.
+            held = np.bincount(_cells(theirs, lowest, scale), minlength=CELLS + 1)
+            before = np.concatenate([[0], np.cumsum(held)])
+            nearest = s + np.sqrt(squares + spread.min() ** 2)
+            furthest = s + np.sqrt(squares + spread.max() ** 2)
+            least = before[_cells(nearest, lowest, scale)]
+            most = before[_cells(furthest, lowest, scale) + 1]
             count[members] += len(part) - most
             # Between both bounds, the pairs are compared one by one.
             unsure = most - least
-            if unsure.any():
-                one = np.repeat(np.arange(len(members)), unsure)
-                offset = np.arange(len(one)) - np.repeat(np.cumsum(unsure) - unsure, unsure)
-                other = least[one] + offset
-                above = theirs[other] - s[one] > np.hypot(m[one], spread[other])
-                count[members] += np.bincount(one[above], minlength=len(members))
+            one = np.repeat(np.arange(len(members)), unsure)
+            offset = np.arange(len(one)) - np.repeat(np.cumsum(unsure) - unsure, unsure)
+            other = least[one] + offset
+            gap = theirs[other] - s[one]
+            above = gap * gap > squares[one] + (spread * spread)[other]
+            count[members] += np.bincount(one[above], minlength=len(members))
     return count
+
+
+def _cells(values: np.ndarray, lowest: float, scale: float) -> np.ndarray:
+    """Range of each score. The last one also holds everything above."""
+    return np.minimum((values - lowest) * scale, CELLS).astype(np.int32)
 
 
 def beaten(

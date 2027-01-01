@@ -13,6 +13,10 @@ def ranks_of(scores, margins, groups=None):
     return rank(np.array(scores), np.array(margins, dtype=float), np.array(groups))
 
 
+def uncertain(ranking):
+    return ranking.uncertain_at(np.arange(len(ranking.ranks))).tolist()
+
+
 def test_the_combined_margin_depends_on_the_model():
     assert combined_margin(0.6, 0.6, same=True) == pytest.approx(0.85, abs=0.005)
     assert combined_margin(0.6, 0.6, same=False) == pytest.approx(1.2)
@@ -48,13 +52,13 @@ def test_a_setting_with_a_very_wide_margin_is_uncertain():
 
     found = ranks_of(scores, margins)
 
-    assert found.uncertain.tolist() == [False] * 6 + [True] + [False] * 6
-    assert found.ranks[6] == 3 or found.uncertain[6]
+    assert uncertain(found) == [False] * 6 + [True] + [False] * 6
+    assert found.ranks[6] == 3 or uncertain(found)[6]
 
 
 def test_fewer_than_five_places_are_never_uncertain():
-    assert not ranks_of([50, 50, 50, 50], [5] * 4).uncertain.any()
-    assert ranks_of([50, 50, 50, 50, 50], [5] * 5).uncertain.all()
+    assert not any(uncertain(ranks_of([50, 50, 50, 50], [5] * 4)))
+    assert all(uncertain(ranks_of([50, 50, 50, 50, 50], [5] * 5)))
 
 
 def every_pair(margins, groups):
@@ -84,10 +88,10 @@ def test_the_ranks_are_those_of_a_comparison_of_every_pair(seed, groups):
     kinds = rng.integers(0, groups, size)
 
     found = ranks_of(scores, margins, kinds)
-    ranks, uncertain = naive(scores, margins, kinds)
+    ranks, doubtful = naive(scores, margins, kinds)
 
     assert found.ranks.tolist() == ranks.tolist()
-    assert found.uncertain.tolist() == uncertain.tolist()
+    assert uncertain(found) == doubtful.tolist()
 
 
 def test_nothing_to_rank():

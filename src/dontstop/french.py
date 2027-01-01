@@ -59,3 +59,18 @@ def count(value: int, singular: str, plural: str | None = None) -> str:
 def listing(items: list[str]) -> str:
     """Write « a, b et c »."""
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} et {items[-1]}"
+
+
+def ordinal(rank: int) -> str:
+    """Write « 1er » or « 2e »."""
+    return "1er" if rank == 1 else f"{number(rank)}e"
+
+
+def typeset(text: str) -> str:
+    """Keep the marks that French sets apart from starting, or ending, a line."""
+    for mark in "?!;":
+        text = text.replace(f" {mark}", f"{NARROW_SPACE}{mark}")
+    for loose, tight in ((" :", ":"), (" »", "»"), ("« ", "«")):
+        space = f"{NO_BREAK_SPACE}{tight}" if loose[0] == " " else f"{tight}{NO_BREAK_SPACE}"
+        text = text.replace(loose, space)
+    return text

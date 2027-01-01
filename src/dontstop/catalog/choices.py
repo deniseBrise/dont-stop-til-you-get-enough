@@ -16,6 +16,12 @@ class Value:
     label: str
     unavailable: str | None = None
     """Why this value cannot be evaluated for now, when it is the case."""
+    short: str | None = None
+    """What it adds to the short name of a setting. Empty if it plays nothing more."""
+
+    @property
+    def in_a_name(self) -> str:
+        return self.label if self.short is None else self.short
 
 
 @dataclass(frozen=True)

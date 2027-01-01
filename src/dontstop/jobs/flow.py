@@ -474,6 +474,16 @@ class Flow:
                 chain.waiting.clear()
 
     @property
+    def fraction(self) -> float:
+        """Add up what is done of the results in hand, as shares of a result."""
+        works = list(self._works.values())
+        total = 0.0
+        for work in works:
+            done = len(work.whole.grains)
+            total += done / max(1, done + len(work.left))
+        return total
+
+    @property
     def anything_to_save(self) -> bool:
         return bool(
             self._writes

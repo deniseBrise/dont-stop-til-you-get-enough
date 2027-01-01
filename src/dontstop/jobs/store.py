@@ -22,6 +22,9 @@ from dontstop.jobs.names import describe_test
 from dontstop.storage import ids
 from dontstop.storage.database import Database
 
+type Kind = Literal["test", "chance", "brief"]
+"""« chance » is the long calculation of a prediction, which waits in the queue as a test does.
+« brief » is a short one, which runs at once in a process apart."""
 type State = Literal["waiting", "running", "paused", "stopped", "finished"]
 IN_QUEUE = ("waiting", "running", "paused")
 
@@ -35,6 +38,7 @@ def app_version() -> str:
 class SavedTest:
     id: UUID
     number: int
+    kind: Kind
     game: str
     game_version: str
     model: str
@@ -88,17 +92,24 @@ class TestStore:
         history: UUID,
         counts: tuple[int, int],
         replay_of: UUID | None = None,
+        kind: Kind = "test",
     ) -> UUID:
-        """Add a test at the end of the queue, with the tickets typed for it."""
+        """Add a test at the end of the queue, with the tickets typed for it.
+
+        The chance of a prediction has a number below 0: it takes none from the tests.
+        """
         test = ids.new()
         with self.database.write() as connection:
             row = {
                 "id": test.bytes,
-                "number": self._next(connection, "number"),
+                "number": self._next(connection, "number")
+                if kind == "test"
+                else self._below(connection),
+                "kind": kind,
                 "definition": canonical(definition.to_json()),
                 "passes": passes,
                 "state": "waiting",
-                "place": self._next(connection, "place"),
+                "place": None if kind == "brief" else self._next(connection, "place"),
                 "replay_of": None if replay_of is None else replay_of.bytes,
                 "settings": counts[0],
                 "results": counts[1],
@@ -117,6 +128,11 @@ class TestStore:
     @staticmethod
     def _next(connection, column: str) -> int:
         return connection.execute(f"SELECT COALESCE(MAX({column}), 0) + 1 FROM tests").fetchone()[0]
+
+    @staticmethod
+    def _below(connection) -> int:
+        lowest = connection.execute("SELECT MIN(number) FROM tests").fetchone()[0]
+        return min(lowest or 0, 0) - 1
 
     @staticmethod
     def _versions(game: Game, model: Model, history: UUID) -> dict:
@@ -187,9 +203,9 @@ class TestStore:
         return None if row is None else _test(row)
 
     def queue(self) -> list[SavedTest]:
-        """Tests that are waiting, running or paused, in order."""
+        """Tests that are waiting, running or paused, in order. Brief ones have no place."""
         marks = ", ".join("?" * len(IN_QUEUE))
-        query = f"SELECT * FROM tests WHERE state IN ({marks}) ORDER BY place"
+        query = f"SELECT * FROM tests WHERE state IN ({marks}) AND place IS NOT NULL ORDER BY place"
         return [_test(row) for row in self.database.read(query, IN_QUEUE)]
 
     def all(self, game: str | None = None) -> list[SavedTest]:
@@ -199,11 +215,26 @@ class TestStore:
             query, values = f"{query} WHERE game = ?", (game,)
         return [_test(row) for row in self.database.read(f"{query} ORDER BY number DESC", values)]
 
+    def brief(self) -> list[SavedTest]:
+        """Short calculations of the predictions that are not over, oldest first."""
+        query = "SELECT * FROM tests WHERE kind = 'brief' AND state != 'finished' ORDER BY rowid"
+        return [_test(row) for row in self.database.read(query)]
+
+    def chance(self, definition: Definition, history: UUID) -> SavedTest | None:
+        """The calculation of this chance with this history, if it was ever asked for."""
+        query = (
+            "SELECT * FROM tests WHERE kind != 'test' AND definition = ? AND history = ?"
+            " ORDER BY rowid DESC LIMIT 1"
+        )
+        row = self.database.one(query, (canonical(definition.to_json()), history.bytes))
+        return None if row is None else _test(row)
+
 
 def _test(row) -> SavedTest:
     return SavedTest(
         id=UUID(bytes=row["id"]),
         number=row["number"],
+        kind=row["kind"],
         game=row["game"],
         game_version=row["game_version"],
         model=row["model"],

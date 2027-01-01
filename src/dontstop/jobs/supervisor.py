@@ -4,30 +4,33 @@ import atexit
 import contextlib
 import logging
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from functools import cache
 from multiprocessing.connection import wait
 from uuid import UUID
 
 from dontstop.catalog.catalog import Catalog
-from dontstop.catalog.game import Game
+from dontstop.catalog.game import Game, NextDraw
 from dontstop.catalog.model import Model
 from dontstop.evaluation.answers import Answers
 from dontstop.evaluation.calls import CallError, call_game
 from dontstop.evaluation.margins import margin_passes
 from dontstop.evaluation.modelcheck import COMPARED
 from dontstop.evaluation.passes import Passes
-from dontstop.evaluation.planning import Planner
+from dontstop.evaluation.planning import GameTable, Planner
 from dontstop.evaluation.timeline import Timeline
 from dontstop.evaluation.trusted import is_trusted
 from dontstop.evaluation.version import ENGINE_VERSION
 from dontstop.history.store import Histories, HistoryVersion
 from dontstop.jobs.definition import Definition
+from dontstop.jobs.demand import Demand
+from dontstop.jobs.estimate import Estimate, estimate
 from dontstop.jobs.flow import Flow
 from dontstop.jobs.lane import Lane
-from dontstop.jobs.ledger import TestLedger, check_key, checked_grains
+from dontstop.jobs.ledger import TestLedger, check_key, check_name, checked_grains
 from dontstop.jobs.process import CONTEXT
+from dontstop.jobs.reserve import Reserve
 from dontstop.jobs.speeds import Speeds
 from dontstop.jobs.store import SavedTest, TestStore
 from dontstop.jobs.units import (
@@ -38,6 +41,8 @@ from dontstop.jobs.units import (
     Scene,
     made_up_history,
 )
+from dontstop.predictions.store import PredictionStore
+from dontstop.predictions.wish import Wish
 from dontstop.storage.database import Database
 
 log = logging.getLogger(__name__)
@@ -50,6 +55,13 @@ CHANGED = (
     "Le moteur de calcul, le jeu ou le modèle a changé depuis le début de ce test : il ne peut "
     "plus être repris, pour ne pas mélanger deux calculs. Ses résultats restent consultables."
 )
+ABANDONED = (
+    "Le moteur de calcul, le jeu ou le modèle a changé, ou n'est plus proposé : ce calcul est "
+    "abandonné."
+)
+BRIEF = 10.0
+"""Seconds under which the chance of a prediction is worked out without asking."""
+CHANCE_PASSES = 100
 
 
 def game_file(game: Game) -> GameFile:
@@ -80,6 +92,7 @@ class Supervisor:
         cores: int = 1,
         fingerprint: str | None = None,
         trusted: Callable[[str, str], bool] = is_trusted,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ):
         """`trusted` tells which versions of the models need no check, by key and print."""
         self.database = database
@@ -91,7 +104,9 @@ class Supervisor:
         self.held = False
         """Whether the queue waits for the user, after the app was closed or crashed."""
         self._held: set[UUID] = set()
+        self.clock = clock
         self._lane = Lane(database, cores, fingerprint)
+        self._reserve = Reserve(database, fingerprint, clock, self._start, self._scene_of)
         self._current: UUID | None = None
         self._after: str | None = None
         """State that the current test takes once its workers have stopped."""
@@ -109,6 +124,7 @@ class Supervisor:
             for test in self.store.queue():
                 if test.state == "running":
                     self.store.update(test.id, state="paused")
+            self._reserve.begin()
             self._give_up_lost_tests()
             self._held = {test.id for test in self.store.queue()}
             self.held = bool(self._held)
@@ -125,9 +141,11 @@ class Supervisor:
             self._quitting = True
             if self._current is not None:
                 self._halt("paused")
+            self._reserve.close()
         self._poke()
         self._thread.join(10)
         self._lane.dismiss()
+        self._reserve.lane.dismiss()
         self._thread = None
 
     def _poke(self) -> None:
@@ -138,12 +156,16 @@ class Supervisor:
         while True:
             try:
                 with self._lock:
-                    self._lane.tick()
+                    lanes = self._lane, self._reserve.lane
+                    for lane in lanes:
+                        lane.tick()
                     self._move_on()
-                    if self._quitting and self._current is None:
+                    self._reserve.move_on(self._quitting)
+                    busy = any(lane.flow is not None for lane in lanes)
+                    if self._quitting and not busy:
                         return
-                    busy = self._lane.flow is not None
-                    connections = [*self._lane.connections, self._woken]
+                    connections = [each for lane in lanes for each in lane.connections]
+                    connections.append(self._woken)
             except Exception:
                 log.exception("the supervisor failed")
                 with self._lock:
@@ -157,9 +179,24 @@ class Supervisor:
         """Pause the current test after an unexpected error."""
         self._lane.dismiss()
         self._lane.flow = None
+        self._reserve.interrupt(cause)
         if self._current is not None:
             self.store.update(self._current, state="paused", cause=cause)
             self._current = None
+
+    # What the interface shows
+
+    def progress(self, test: SavedTest) -> float:
+        """Share of a test that is done, unfinished results included."""
+        if not test.results:
+            return 1.0
+        done = test.computed + test.settled + (test.failed if not test.computed else 0)
+        flow = self._lane.flow if test.id == self._current else None
+        if test.id == self._reserve.brief:
+            flow = self._reserve.lane.flow
+        if flow is not None:
+            done += flow.fraction
+        return min(1.0, done / (2 * test.results))
 
     # Actions of the user
 
@@ -191,12 +228,13 @@ class Supervisor:
     def stop(self, test: UUID) -> None:
         """Take a test out of the queue. It can be resumed later."""
         with self._lock:
+            saved = self.store.get(test)
             if test == self._current:
                 self._halt("stopped")
-            else:
-                saved = self.store.get(test)
-                if saved is not None and saved.place is not None:
-                    self._leave_queue(test, "stopped")
+            elif saved is not None and saved.kind == "brief" and saved.state != "finished":
+                self._reserve.stop(test)
+            elif saved is not None and saved.place is not None:
+                self._leave_queue(test, "stopped")
         self._poke()
 
     def resume(self, test: UUID) -> None:
@@ -205,7 +243,10 @@ class Supervisor:
             saved = self.store.get(test)
             if saved is None or not saved.can_resume or test == self._current:
                 return
-            if saved.state == "paused":
+            if saved.kind == "brief":
+                self.store.update(test, state="waiting", cause=None)
+                self._reserve.wake()
+            elif saved.state == "paused":
                 self.store.update(test, state="waiting", cause=None)
                 self._release_queue()
             else:
@@ -223,6 +264,79 @@ class Supervisor:
                     break
             self._look = True
         self._poke()
+
+    # Predictions
+
+    @property
+    def demand(self) -> Demand | None:
+        """The latest demand of tickets, whether it is over or not."""
+        return self._reserve.demand
+
+    def predict(self, wish: Wish, count: int) -> Demand:
+        """Ask for the tickets of the next draws, apart from those that are already there.
+
+        Raises a `CallError` if the game cannot tell its next draws.
+        """
+        history = self.histories.current(wish.game.key)
+        draws = next_draws(wish.game, self.clock(), count)
+        known = PredictionStore(self.database).coming(wish, [draw.day for draw in draws])
+        now = history.id, ENGINE_VERSION, wish.game.version
+        missing = tuple(
+            draw
+            for draw in draws
+            if (found := known.get(draw.day)) is None
+            or (found.history, found.engine, found.game_version) != now
+        )
+        demand = Demand(wish, missing, history)
+        with self._lock:
+            if missing:
+                self._reserve.ask(demand)
+            else:
+                demand.state = "done"
+                self._reserve.demand = demand
+        self._poke()
+        return demand
+
+    def cancel_demand(self) -> None:
+        with self._lock:
+            self._reserve.cancel()
+        self._poke()
+
+    def find_chance(self, wish: Wish, draws: int) -> SavedTest | None:
+        """The chance of winning over some draws, if it was worked out or is about to be."""
+        history = self.histories.current(wish.game.key)
+        found = self.store.chance(chance_of(wish, draws), history.id)
+        if found is None or not self._same_versions(found, wish.game, wish.model):
+            return None
+        return None if found.lost else found
+
+    def estimate_chance(self, wish: Wish, draws: int, table: GameTable) -> Estimate | None:
+        """How long this chance would take, or None if the history is too short for it."""
+        history = self.histories.current(wish.game.key)
+        planners = chance_of(wish, draws).planners(wish.game, wish.model, history.draws, table)
+        if not count_plays(planners, (0,))[1]:
+            return None
+        speeds = Speeds(self.database, wish.model, history.count)
+        checks = count_checks(self.database, wish.game, wish.model, planners, (0,))
+        return estimate(planners, (0,), CHANCE_PASSES, speeds, 1, checks)
+
+    def compute_chance(self, wish: Wish, draws: int, brief: bool) -> UUID:
+        """Work out this chance, apart if it is brief, otherwise after the tests."""
+        history = self.histories.current(wish.game.key)
+        with self._lock:
+            test = self.store.create(
+                wish.game,
+                wish.model,
+                chance_of(wish, draws),
+                CHANCE_PASSES,
+                history.id,
+                (1, 1),
+                kind="brief" if brief else "chance",
+            )
+            self._look = True
+            self._reserve.wake()
+        self._poke()
+        return test
 
     def _release_queue(self) -> None:
         self._held.clear()
@@ -275,18 +389,28 @@ class Supervisor:
 
     def _begin(self, test: SavedTest) -> bool:
         """Start a test, and return False if it cannot be: the next one is then looked at."""
+        if not self._start(self._lane, test):
+            return False
+        self._current = test.id
+        return True
+
+    def _start(self, lane: Lane, test: SavedTest) -> bool:
+        """Give a test to a lane, if it can still be played with what is installed."""
         game, model = self.catalog.game(test.game), self.catalog.model(test.model)
         if game is None or model is None:
-            if test.begun:
-                self._leave_queue(test.id, "stopped", lost=1, cause=GONE)
+            if test.begun or test.kind != "test":
+                cause = GONE if test.kind == "test" else ABANDONED
+                self._leave_queue(test.id, "stopped", lost=1, cause=cause)
             else:
                 left = test.results
                 self._leave_queue(
                     test.id, "finished", lost=1, cause=GONE, settled=left, failed=left
                 )
             return False
-        if test.begun and not self._same_versions(test, game, model):
-            self._leave_queue(test.id, "stopped", lost=1, cause=CHANGED)
+        fixed = test.begun or test.kind != "test"
+        if fixed and not self._same_versions(test, game, model):
+            cause = CHANGED if test.kind == "test" else ABANDONED
+            self._leave_queue(test.id, "stopped", lost=1, cause=cause)
             return False
         try:
             test, planners = self._prepare(test, game, model)
@@ -305,10 +429,23 @@ class Supervisor:
             tuple(flow.passes.values()),
             test.indicators,
         )
-        self._lane.start(flow, scene, game.name, model.name)
-        self._current = test.id
+        lane.start(flow, scene, game.name, model.name)
         self.store.update(test.id, state="running", cause=None)
         return True
+
+    def _scene_of(self, demand: Demand) -> Scene:
+        """Set up a worker that knows the draws to come."""
+        wish = demand.wish
+        return Scene(
+            self.database.path,
+            game_file(wish.game),
+            model_file(wish.model),
+            wish.test.id,
+            demand.history.id,
+            (),
+            wish.test.indicators,
+            tuple(draw.day for draw in demand.draws),
+        )
 
     @staticmethod
     def _same_versions(test: SavedTest, game: Game, model: Model) -> bool:
@@ -319,6 +456,9 @@ class Supervisor:
         self, test: SavedTest, game: Game, model: Model
     ) -> tuple[SavedTest, list[Planner]]:
         """Bring a test that has not begun up to date, and list what it plays."""
+        if test.kind != "test":  # the chance of a prediction keeps its history
+            version = self.histories.get(test.history)
+            return test, test.definition.planners(game, model, version.draws)
         latest = self.histories.current(game.key)
         keeps_history = test.begun or test.replay_of is not None or latest is None
         version = self.histories.get(test.history) if keeps_history else latest
@@ -395,14 +535,48 @@ class Supervisor:
     def _give_up_lost_tests(self) -> None:
         """Tell which unfinished tests can never be resumed with what is installed."""
         for test in self.store.all():
-            if test.state == "finished" or test.lost or not test.begun:
+            fixed = test.begun or test.kind != "test"
+            if test.state == "finished" or test.lost or not fixed:
                 continue
             game, model = self.catalog.game(test.game), self.catalog.model(test.model)
             cause = GONE if game is None or model is None else None
             if cause is None and not self._same_versions(test, game, model):
                 cause = CHANGED
             if cause is not None:
+                cause = cause if test.kind == "test" else ABANDONED
                 self.store.update(test.id, state="stopped", place=None, lost=1, cause=cause)
+
+
+def next_draws(game: Game, now: datetime, count: int) -> tuple[NextDraw, ...]:
+    """Ask a game for its next draws."""
+    return tuple(call_game(game, game.next_draws, now, count))
+
+
+def chance_of(wish: Wish, draws: int) -> Definition:
+    """What has to be played to know the chance of winning over some draws."""
+    typed = {} if wish.typed is None else {wish.form.key: [list(each) for each in wish.typed]}
+    return Definition(
+        (0,),
+        pairs=((wish.setting, wish.parameters),),
+        typed=typed,
+        chance=(draws, wish.count),
+    )
+
+
+def count_checks(
+    database: Database, game: Game, model: Model, planners: list[Planner], stakes: Sequence[int]
+) -> int:
+    """Count the checks that a test of this model would have to run first."""
+    if is_trusted(model.key, model.fingerprint):
+        return 0
+    versions = game.key, game.version, model.key, model.fingerprint
+    left = 0
+    for planner in planners:
+        for form in planner.needed_tickets(stakes):
+            for parameters in planner.parameters:
+                done, problem = checked_grains(database, check_name(versions, form, parameters))
+                left += not done and problem is None
+    return left
 
 
 def count_plays(planners: list[Planner], stakes: tuple[int, ...]) -> tuple[int, int]:

@@ -17,6 +17,7 @@ ENGINE = [
     "evaluation",
     "ranking",
     "jobs",
+    "predictions",
     "storage",
 ]
 

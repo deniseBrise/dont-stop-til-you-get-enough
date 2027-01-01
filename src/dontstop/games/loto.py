@@ -193,7 +193,7 @@ class Loto(Game):
         second_draw = Parameter(
             "second_draw",
             "2nd tirage",
-            (Value("no", "sans"), Value("yes", "avec")),
+            (Value("no", "sans", short=""), Value("yes", "avec", short="2nd tirage")),
             ("no", "yes"),
             help="Un second tirage de 5 numéros le même soir, pour 0,80 € de plus par "
             "combinaison de 5 numéros. Le numéro Chance n'y compte pas.",
@@ -213,7 +213,10 @@ class Loto(Game):
             Parameter(
                 "multiple",
                 "Grilles multiples",
-                (Value("no", "non"), Value("yes", "oui")),
+                (
+                    Value("no", "non", short=""),
+                    Value("yes", "oui", short="grilles multiples"),
+                ),
                 ("no",),
                 help="« Non » joue des grilles simples, et l'argent qui reste sur la mise en "
                 "achète d'autres. « Oui » ne joue que des grilles multiples, et l'argent qui "
@@ -255,12 +258,15 @@ class Loto(Game):
 
     @staticmethod
     def _numero7_values() -> tuple[Value, ...]:
-        label = lambda game: f"{game[0]} €" + (" avec +ou–1" if "+" in game else "")  # noqa: E731
-        pairs = itertools.combinations_with_replacement(NUMERO7_GAMES, 2)
+        def label(game: str) -> str:
+            return f"{game[0]}\N{NO-BREAK SPACE}€" + (" avec +ou–1" if "+" in game else "")
+
+        texts = {game: label(game) for game in NUMERO7_GAMES}
+        for pair in itertools.combinations_with_replacement(NUMERO7_GAMES, 2):
+            texts["&".join(pair)] = " et ".join(map(label, pair))
         return (
-            Value("none", "aucun jeu"),
-            *(Value(game, label(game)) for game in NUMERO7_GAMES),
-            *(Value("&".join(pair), " et ".join(map(label, pair))) for pair in pairs),
+            Value("none", "aucun jeu", short=""),
+            *(Value(key, text, short=f"Numéro7 {text}") for key, text in texts.items()),
         )
 
     def settings(self, choices) -> SettingsList:

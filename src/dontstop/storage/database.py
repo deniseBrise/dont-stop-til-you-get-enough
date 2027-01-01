@@ -17,6 +17,7 @@ WAIT = 30.0
 
 MOST_INDICATORS = 10
 """The five common indicators, and up to five of a game."""
+OBJECTIVE_COUNT = 4
 
 
 class DatabaseError(Exception):
@@ -84,6 +85,7 @@ def _create(connection: sqlite3.Connection) -> None:
         """CREATE TABLE tests (
             id BLOB PRIMARY KEY,
             number INTEGER NOT NULL UNIQUE,
+            kind TEXT NOT NULL,
             game TEXT NOT NULL,
             game_version TEXT NOT NULL,
             model TEXT NOT NULL,
@@ -130,7 +132,8 @@ def _create(connection: sqlite3.Connection) -> None:
             parameters TEXT NOT NULL
         )""",
         # One narrow row per result, to sort and filter many of them. For the indicator at
-        # place n: value v, half width of its margin m, and partial score p.
+        # place n: value v, half width of its margin m, and partial score p. For the
+        # objective at place n: margin o of the score, to rank without the details.
         f"""CREATE TABLE results (
             id BLOB PRIMARY KEY,
             test BLOB NOT NULL,
@@ -148,7 +151,8 @@ def _create(connection: sqlite3.Connection) -> None:
             weakness TEXT,
             cause TEXT,
             created TEXT NOT NULL,
-            {", ".join(f"v{n} REAL, m{n} REAL, p{n} REAL" for n in range(MOST_INDICATORS))}
+            {", ".join(f"v{n} REAL, m{n} REAL, p{n} REAL" for n in range(MOST_INDICATORS))},
+            {", ".join(f"o{n} REAL" for n in range(OBJECTIVE_COUNT))}
         )""",
         "CREATE INDEX results_by_test ON results (test, stake, setting)",
         "CREATE INDEX results_by_setting ON results (game, setting, stake)",
@@ -189,6 +193,43 @@ def _create(connection: sqlite3.Connection) -> None:
             grains REAL NOT NULL
         )""",
         "CREATE TABLE preferences (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+        # `setting` is what is played at one draw, whatever the stake it was tested with.
+        # `digest` tells the tickets, so that the same ones are not saved twice.
+        """CREATE TABLE predictions (
+            id BLOB PRIMARY KEY,
+            setting BLOB NOT NULL,
+            day TEXT NOT NULL,
+            digest BLOB NOT NULL,
+            game TEXT NOT NULL,
+            game_version TEXT NOT NULL,
+            model TEXT NOT NULL,
+            version TEXT NOT NULL,
+            engine INTEGER NOT NULL,
+            history BLOB NOT NULL,
+            last_day TEXT NOT NULL,
+            passage BLOB NOT NULL,
+            result BLOB NOT NULL,
+            play TEXT NOT NULL,
+            extra INTEGER NOT NULL,
+            tickets BLOB NOT NULL,
+            deadline TEXT NOT NULL,
+            created TEXT NOT NULL,
+            UNIQUE (setting, day, digest)
+        )""",
+        "CREATE INDEX predictions_by_game ON predictions (game, day)",
+        """CREATE TRIGGER predictions_never_change BEFORE UPDATE ON predictions
+            BEGIN SELECT RAISE(ABORT, 'a prediction never changes'); END""",
+        """CREATE TRIGGER predictions_stay BEFORE DELETE ON predictions
+            BEGIN SELECT RAISE(ABORT, 'a prediction is never deleted'); END""",
+        # What the last check of a prediction found, to tell when a correction changes it.
+        # The key is the one of the prediction.
+        """CREATE TABLE prediction_checks (
+            id BLOB PRIMARY KEY,
+            digest BLOB NOT NULL,
+            game_version TEXT NOT NULL,
+            gain INTEGER NOT NULL,
+            corrected_from INTEGER
+        )""",
     ):
         connection.execute(statement)
 

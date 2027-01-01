@@ -4,6 +4,7 @@ import multiprocessing
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from datetime import date
 from functools import cached_property
 from pathlib import Path
 from uuid import UUID
@@ -72,6 +73,8 @@ class Scene:
     history: UUID
     passes: tuple[Passage, ...]
     indicators: IndicatorList
+    coming: tuple[date, ...] = ()
+    """Draws to predict, after those of the history."""
 
 
 @dataclass(frozen=True)
@@ -180,6 +183,8 @@ class Bench:
         self.model: Model = scene.model.load()
         self.version = Histories(self.database).get(scene.history)
         self.real = Timeline(self.game.key, self.version.draws, self.version.draw_ids)
+        if scene.coming:
+            self.real = self.real.with_next(scene.coming)
         self.answers = Answers(self.database)
         self.table = ModelDataTable(self.database)
         self.passes = {passage.number: passage for passage in scene.passes}

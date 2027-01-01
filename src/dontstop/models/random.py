@@ -22,11 +22,13 @@ class RandomModel(Model):
     def parameters(self, game):
         form = game.largest_form
         pool, needed = form.pools[0], form.counts[0]
-        values = [Value("all", "tous")]
+        low = f"{pool.low} à {LAST_DAY_OF_A_MONTH}"
+        high = f"{LAST_DAY_OF_A_MONTH + 1} à {pool.high}"
+        values = [Value("all", "tous", short="")]
         if pool.low + needed <= LAST_DAY_OF_A_MONTH + 1 < pool.high + 1:
-            values.append(Value("low", f"{pool.low} à {LAST_DAY_OF_A_MONTH}"))
+            values.append(Value("low", low, short=f"numéros {low}"))
             if pool.high - LAST_DAY_OF_A_MONTH >= needed:
-                values.append(Value("high", f"{LAST_DAY_OF_A_MONTH + 1} à {pool.high}"))
+                values.append(Value("high", high, short=f"numéros {high}"))
         return (
             Parameter(
                 "numbers",

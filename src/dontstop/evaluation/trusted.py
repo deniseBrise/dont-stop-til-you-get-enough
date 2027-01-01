@@ -1,7 +1,7 @@
 """Versions of the models that come with the app, which its own tests check."""
 
 TRUSTED = {
-    "random": "4134544bac74e703426cebcf1c171082ef8b365055e7c5eafa56f2ffc8a7c814",
+    "random": "078208c227123b75efe9ea7a6e390aee00714f5514d94e03d32606bc32a65c9b",
     "fixed": "923e116e0790297eb130417ab03bdd98508a09519cca8f86904f19fca5efdd16",
 }
 """Fingerprint of the file of each model. Only these versions skip the check of a model

@@ -21,5 +21,5 @@ def describe_parameter(parameter: Parameter) -> dict:
         "key": parameter.key,
         "label": parameter.label,
         "help": parameter.help,
-        "values": [[value.key, value.label] for value in parameter.values],
+        "values": [[value.key, value.label, value.in_a_name] for value in parameter.values],
     }

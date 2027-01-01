@@ -1,7 +1,7 @@
 """Turn ticked values and a stake into what is really played."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from uuid import UUID
 
@@ -303,6 +303,37 @@ class Planner:
             parameters=parameters,
             typed=typed,
         )
+
+
+class DrawsPlanner(Planner):
+    """A single setting, played for a number of draws and not for a stake.
+
+    It answers as a planner does, for the chance of a prediction. Its stake is always 0.
+    """
+
+    def __init__(self, play: Play, model: Model, history: Draws, table: GameTable):
+        typed = None if play.typed is None else {play.form.key: play.typed}
+        super().__init__(
+            table.game, model, history, [play.setting], [play.parameters], typed, table
+        )
+        self.row = table.rows[canonical(play.setting)]
+        more = play.count - table.plans[self.row].count
+        price = int(table.cost[self.row]) + more * int(table.filler[self.row])
+        self.play = replace(play, highest_stake=play.draws * price)
+
+    def count(self, stakes: Sequence[int]) -> tuple[int, int]:
+        playable = int(self.play.draws <= self.table.length and bool(self.table.allowed[self.row]))
+        return playable, playable
+
+    def plays(self, stake: int) -> list[Play]:
+        return [self.play] * self.count((stake,))[0]
+
+    def loads(self, stake: int) -> tuple[list[int], np.ndarray, np.ndarray, np.ndarray]:
+        count = np.array([self.play.count])
+        return [self.row], count, np.zeros(1, dtype=np.int64), count * self.play.draws
+
+    def needed_tickets(self, stakes: Sequence[int]) -> dict[str, tuple[Form, int]]:
+        return {self.play.form.key: (self.play.form, self.play.count)}
 
 
 @dataclass(frozen=True)
