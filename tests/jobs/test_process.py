@@ -24,6 +24,9 @@ def fake_tasks(send):
             with handed_to("model", "Fictif", 1):
                 while True:
                     pass
+        elif task == "frozen":  # as a computer that stops for a while, then goes on
+            time.sleep(0.4)
+            yield (0,), None
         elif task == "game stuck":
             call_game(game, time.sleep, 60)
         elif task == "fails":
@@ -63,6 +66,17 @@ def test_results_come_grain_by_grain(worker):
 
     assert found[:3] == [Grains(5, (number,), number * 10) for number in range(3)]
     assert isinstance(found[3], Done)
+
+
+def test_the_work_of_the_processor_is_told_from_the_time_that_passes(worker):
+    """A speed learnt while the computer was frozen would spoil every later estimate."""
+    worker.send(1, "frozen")
+    assert isinstance(worker.connection.recv(), Grains)
+
+    done = worker.connection.recv()
+
+    assert done.seconds >= 0.4
+    assert done.work < 0.1
 
 
 @pytest.mark.parametrize(("task", "culprit"), [("model stuck", "model"), ("game stuck", "game")])

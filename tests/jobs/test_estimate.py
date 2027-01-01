@@ -6,7 +6,7 @@ import pytest
 
 from dontstop.jobs.estimate import estimate
 from dontstop.jobs.speeds import Speeds
-from tests.jobs.office import Office, Stopwatch
+from tests.jobs.office import Office
 
 MANY = {"bonus": ["no", "yes"], "level": [1, 2, 3], "tickets": [1, 2]}
 
@@ -40,6 +40,14 @@ def test_the_first_estimate_says_that_it_is_approximate(office):
     assert office.test(test).begun is False
 
 
+def work(office):
+    """Seconds that the workers have spent so far, whatever else the computer was doing.
+
+    A clock would not do: a virtual machine can freeze for seconds while a test runs.
+    """
+    return office.database.one("SELECT SUM(seconds) FROM timings")[0]
+
+
 @pytest.mark.parametrize("model", ["random", "fake-asked"])
 def test_after_a_first_test_the_estimate_is_within_a_factor_of_two(office, model):
     office.finish(office.launch(model, tickets=[1], passes=20))
@@ -49,12 +57,12 @@ def test_after_a_first_test_the_estimate_is_within_a_factor_of_two(office, model
     office.supervisor.held = True
     test = office.launch(model, stakes=(15, 30), passes=passes, **options)
     found = guess(office, test)
-    watch = Stopwatch()
+    before = work(office)
     office.supervisor.relaunch_queue()
 
     office.finish(test, 90)
 
-    spent = watch.stop()
+    spent = work(office) - before
     assert not found.approximate
     assert spent / 2 < found.total < spent * 2
 

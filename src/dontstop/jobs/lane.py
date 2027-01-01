@@ -155,18 +155,18 @@ class Lane:
             elif self.problem is None:
                 self.problem = str(message.error)
         elif isinstance(message, Done):
-            self._end_task(seat, message.seconds)
+            self._end_task(seat, message.work)
 
-    def _end_task(self, seat: _Seat, seconds: float) -> None:
+    def _end_task(self, seat: _Seat, work: float) -> None:
         seat.asked, seat.preparing = None, False
         task, seat.task = seat.task, None
         if task is None:
             return
         unit = task.unit
         done = len(unit.grains) - len(task.left)
-        if isinstance(unit, PlayUnit | MarginUnit) and done and seconds:
+        if isinstance(unit, PlayUnit | MarginUnit) and done and work:
             margins = isinstance(unit, MarginUnit)
-            self.flow.speeds.learn_play(unit.play, margins, done, seconds)
+            self.flow.speeds.learn_play(unit.play, margins, done, work)
         self.flow.release(task)
 
     # Processes that are stuck, or gone

@@ -118,7 +118,20 @@ class Office:
         return found
 
     def finish(self, test, delay=40):
-        return self.until(lambda: self.in_state(test, "finished"), delay)
+        """Wait for a test to end, as long as it goes on: a busy computer can be slow."""
+        seen, end = None, time.monotonic() + delay
+        while not (found := self.in_state(test, "finished")):
+            reached = [
+                (each.state, self.supervisor.progress(each)) for each in self.supervisor.store.all()
+            ]
+            reached.append(self.database.one("SELECT COUNT(*) FROM model_tickets")[0])
+            if reached != seen:
+                seen, end = reached, time.monotonic() + delay
+            if time.monotonic() > end:
+                causes = [each.cause for each in self.supervisor.store.all()]
+                raise AssertionError(f"nothing moves any more: {seen} {causes}")
+            time.sleep(0.05)
+        return found
 
     def in_state(self, test, *states):
         found = self.test(test)

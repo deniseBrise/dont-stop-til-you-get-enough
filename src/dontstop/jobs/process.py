@@ -78,6 +78,8 @@ class Done:
 
     task: int
     seconds: float
+    work: float
+    """Seconds of processor: what the computer spent frozen, or on other programs, is left out."""
 
 
 @dataclass(frozen=True)
@@ -142,7 +144,7 @@ def _main(connection: Connection, values, fingerprint: str | None, start: Callab
     with contextlib.suppress(EOFError, OSError):
         while (message := connection.recv()) is not None:
             number, task = message
-            began = time.monotonic()
+            began, busy = time.monotonic(), time.process_time()
             try:
                 for grains, content in run(task):
                     connection.send(Grains(number, grains, content))
@@ -154,7 +156,8 @@ def _main(connection: Connection, values, fingerprint: str | None, start: Callab
                 detail = "".join(traceback.format_exception(error))
                 problem = "a rencontré une erreur imprévue"
                 connection.send(Failed(number, CallError("engine", "", problem, detail)))
-            connection.send(Done(number, time.monotonic() - began))
+            used = time.process_time() - busy
+            connection.send(Done(number, time.monotonic() - began, used))
 
 
 class Worker:
