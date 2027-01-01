@@ -210,3 +210,22 @@ def test_what_cannot_be_evaluated_and_what_is_made_up_say_so(stage, visit):
     shown.get_by_role("button", name="Tout décocher").click()
     shown.get_by_role("button", name="Tout cocher").click()
     count(page, "1 réglage")
+
+
+def test_typed_tickets_stay_when_the_user_reads_the_help(stage, visit):
+    app = stage()
+    app.add_history(draws=150)
+    page = visit(app)
+    count(page, "1 réglage")
+    page.get_by_role("radio", name=re.compile("Grille fixe")).check()
+    for number in (2, 5):
+        page.locator("#draft").get_by_role("checkbox", name=str(number), exact=True).check()
+    page.get_by_role("button", name="Ajouter cette grille").click()
+    page.get_by_text("1. 2 5", exact=True).wait_for()
+
+    page.get_by_role("link", name="Aide", exact=True).click()
+    page.get_by_role("heading", name="Aide et vocabulaire").wait_for()
+    page.get_by_role("link", name="Tester", exact=True).click()
+
+    page.get_by_text("1. 2 5", exact=True).wait_for()
+    page.get_by_role("button", name=re.compile("1 grille, complet")).wait_for()

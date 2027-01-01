@@ -80,7 +80,7 @@ class Reserve:
         if test == self.brief:
             self._halt("stopped")
         else:
-            self.store.update(test, state="stopped")
+            self._record(test, state="stopped")
 
     def close(self) -> None:
         self.cancel()

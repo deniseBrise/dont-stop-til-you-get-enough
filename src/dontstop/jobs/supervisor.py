@@ -5,6 +5,7 @@ import contextlib
 import logging
 import sqlite3
 import threading
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -66,6 +67,8 @@ SHOWN = ("state", "cause", "place", "lost")
 BRIEF = 10.0
 """Seconds under which the chance of a prediction is worked out without asking."""
 CHANCE_PASSES = 100
+SAVE_AGAIN = 1.0
+"""Seconds between two attempts to save what the disk has refused."""
 
 
 def game_file(game: Game) -> GameFile:
@@ -115,7 +118,8 @@ class Supervisor:
         )
         self._current: UUID | None = None
         self._unsaved: dict[UUID, dict] = {}
-        """States that the disk could not take yet. Nothing starts before they are saved."""
+        """States that the disk could not take yet. No test starts before they are saved."""
+        self._tried = 0.0
         self._after: str | None = None
         """State that the current test takes once its workers have stopped."""
         self._lock = threading.RLock()
@@ -167,8 +171,10 @@ class Supervisor:
                     lanes = self._lane, self._reserve.lane
                     for lane in lanes:
                         lane.tick()
+                    if self._unsaved and time.monotonic() - self._tried > SAVE_AGAIN:
+                        self._save_states()
                     self._move_on()
-                    self._reserve.move_on(self._quitting or bool(self._unsaved))
+                    self._reserve.move_on(self._quitting)
                     busy = any(lane.flow is not None for lane in lanes)
                     if self._quitting and not busy:
                         return
@@ -196,14 +202,17 @@ class Supervisor:
 
     def _record(self, test: UUID, **values) -> None:
         """Change a test, now or as soon as the disk allows it."""
+        # What was still waiting comes first: it must never undo what is newer.
+        values = self._unsaved.pop(test, {}) | values
         try:
             self.store.update(test, **values)
         except (sqlite3.Error, OSError):
             log.exception("the state of a test could not be saved")
-            self._unsaved[test] = self._unsaved.get(test, {}) | values
+            self._unsaved[test] = values
 
     def _save_states(self) -> bool:
         """Try again to save the states that are only in memory, and tell if all of them are."""
+        self._tried = time.monotonic()
         for test, values in list(self._unsaved.items()):
             try:
                 self.store.update(test, **values)
@@ -275,7 +284,8 @@ class Supervisor:
     def resume(self, test: UUID) -> None:
         """Go on with a paused test, or put a stopped one at the end of the queue."""
         with self._lock:
-            self._save_states()
+            if not self._save_states():
+                return  # the disk is still full, and the test already says so
             saved = self.store.get(test)
             if saved is None or not saved.can_resume or test == self._current:
                 return
@@ -296,7 +306,7 @@ class Supervisor:
             self._release_queue()
             for test in self.store.queue():
                 if test.state == "paused":
-                    self.store.update(test.id, state="waiting", cause=None)
+                    self._record(test.id, state="waiting", cause=None)
                     break
             self._look = True
         self._poke()
@@ -318,10 +328,7 @@ class Supervisor:
         known = PredictionStore(self.database).coming(wish, [draw.day for draw in draws])
         now = history.id, ENGINE_VERSION, wish.game.version
         missing = tuple(
-            draw
-            for draw in draws
-            if (found := known.get(draw.day)) is None
-            or (found.history, found.engine, found.game_version) != now
+            draw for draw in draws if (found := known.get(draw.day)) is None or found.latest != now
         )
         demand = Demand(wish, missing, history, count)
         with self._lock:
@@ -407,7 +414,7 @@ class Supervisor:
             if not self._lane.over:
                 return
             self._end_current()
-        if not self._save_states() or self._quitting or self.held or not self._look:
+        if self._unsaved or self._quitting or self.held or not self._look:
             return
         self._look = False
         queue = self.store.queue()

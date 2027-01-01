@@ -217,6 +217,16 @@ def _create(connection: sqlite3.Connection) -> None:
             UNIQUE (setting, day, digest)
         )""",
         "CREATE INDEX predictions_by_game ON predictions (game, day)",
+        # Each time a prediction was made, as the same tickets can come back after others.
+        """CREATE TABLE prediction_times (
+            id BLOB PRIMARY KEY,
+            prediction BLOB NOT NULL,
+            history BLOB NOT NULL,
+            engine INTEGER NOT NULL,
+            game_version TEXT NOT NULL,
+            created TEXT NOT NULL,
+            UNIQUE (prediction, history, engine, game_version)
+        )""",
         """CREATE TRIGGER predictions_never_change BEFORE UPDATE ON predictions
             BEGIN SELECT RAISE(ABORT, 'a prediction never changes'); END""",
         """CREATE TRIGGER predictions_stay BEFORE DELETE ON predictions

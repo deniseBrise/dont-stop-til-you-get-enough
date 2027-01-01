@@ -17,6 +17,13 @@ from dontstop.predictions.wish import Wish
 from dontstop.storage import ids
 from dontstop.storage.database import Database
 
+READ = (
+    "SELECT predictions.*, MAX(times.rowid) AS turn, times.history AS last_history,"
+    " times.engine AS last_engine, times.game_version AS last_version"
+    " FROM predictions JOIN prediction_times AS times ON times.prediction = predictions.id"
+)
+LATEST_LAST = "GROUP BY predictions.id ORDER BY turn"
+
 
 @dataclass(frozen=True)
 class Prediction:
@@ -38,6 +45,8 @@ class Prediction:
     """Shape: (tickets, numbers)."""
     deadline: datetime
     created: datetime
+    latest: tuple[UUID, int, str]
+    """History, engine and version of the game when these tickets were last given."""
 
 
 class PredictionStore:
@@ -54,7 +63,11 @@ class PredictionStore:
         passage: Passage,
         now: datetime,
     ) -> None:
-        """Save a prediction, unless the same tickets are already there for this draw."""
+        """Save a prediction, unless the same tickets are already there for this draw.
+
+        Either way, note that they were given now: if others came in between, these are the
+        latest again.
+        """
         play = wish.play
         content = tickets.astype("<u2").tobytes()
         row = {
@@ -88,15 +101,22 @@ class PredictionStore:
         connection.execute(
             f"INSERT OR IGNORE INTO predictions ({names}) VALUES ({marks})", [*row.values()]
         )
+        given = ("history", "engine", "game_version", "created")
+        same = ("setting", "day", "digest")
+        connection.execute(
+            "INSERT OR IGNORE INTO prediction_times SELECT ?, id, ?, ?, ?, ? FROM predictions"
+            " WHERE setting = ? AND day = ? AND digest = ?",
+            (ids.new().bytes, *(row[name] for name in (*given, *same))),
+        )
 
     def all(self, game: str) -> list[Prediction]:
-        """Every prediction of a game, in the order they were made."""
-        query = "SELECT * FROM predictions WHERE game = ? ORDER BY created, rowid"
+        """Every prediction of a game, from the oldest to the one that was made last."""
+        query = f"{READ} WHERE game = ? {LATEST_LAST}"
         return [_prediction(row) for row in self.database.read(query, (game,))]
 
     def coming(self, wish: Wish, days: list[date]) -> dict[date, Prediction]:
         """The latest prediction of a setting for each of these days."""
-        query = "SELECT * FROM predictions WHERE setting = ? AND day >= ? ORDER BY created, rowid"
+        query = f"{READ} WHERE setting = ? AND day >= ? {LATEST_LAST}"
         if not days:
             return {}
         rows = self.database.read(query, (wish.play.id.bytes, min(days).isoformat()))
@@ -124,6 +144,7 @@ def _prediction(row) -> Prediction:
         tickets=tickets,
         deadline=datetime.fromisoformat(row["deadline"]),
         created=datetime.fromisoformat(row["created"]),
+        latest=(UUID(bytes=row["last_history"]), row["last_engine"], row["last_version"]),
     )
 
 

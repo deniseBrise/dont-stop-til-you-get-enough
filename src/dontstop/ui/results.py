@@ -26,6 +26,11 @@ def known(half: float | None) -> bool:
     return half is not None and bool(np.isfinite(half))
 
 
+def jackpot_half(value: float, half: float | None) -> float | None:
+    """Turn the margin of a chance into a margin of N, for a chance written « 1 sur N »."""
+    return half / value**2 if value and known(half) else None
+
+
 def value_text(name: str, value: float, half: float | None, stake: float) -> str:
     """Write an indicator with its margin, in the unit that suits it. The stake is in cents."""
     if name == "return":
@@ -43,7 +48,9 @@ def value_text(name: str, value: float, half: float | None, stake: float) -> str
         margin = french.number(half * 100, size) if known(half) else None
         return f"{with_margin(french.number(value * 100, size), margin)} %"
     if name == "jackpot":
-        return parts.chance(value).replace("1 chance sur", "1 sur")
+        text = parts.chance(value).replace("1 chance sur", "1 sur")
+        half = jackpot_half(value, half)
+        return with_margin(text, None if half is None else french.number(half))
     size = digits(half)
     return with_margin(
         french.number(value, size), french.number(half, size) if known(half) else None

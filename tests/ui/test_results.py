@@ -54,6 +54,8 @@ def test_other_choices_that_play_the_same_are_counted(names):
         ("win", 0.0282, 0.0011, "2,82 ± 0,11 %"),
         ("big_win", 0.001216, None, "0,12 %"),
         ("jackpot", 1 / 172123, None, "1 sur 172 123"),
+        ("jackpot", 1 / 382060, 5.345e-9, "1 sur 382 060 ± 780"),
+        ("jackpot", 0.0, 0.0, "aucune"),
         ("own:fake", 12.345, 0.2, "12,35 ± 0,20"),
     ],
 )

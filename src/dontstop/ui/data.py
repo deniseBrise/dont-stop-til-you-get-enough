@@ -14,7 +14,13 @@ from dontstop.ranking.explorer import Explorer, Query, Range
 from dontstop.ranking.mentions import mentions
 from dontstop.ui import histogram, parts
 from dontstop.ui.compare import OBJECTIVE_NAMES, no_results, tabs, with_results
-from dontstop.ui.results import WEAKNESSES, digits, indicator_name, known
+from dontstop.ui.results import (
+    WEAKNESSES,
+    digits,
+    indicator_name,
+    jackpot_half,
+    known,
+)
 from dontstop.ui.session import Session
 
 PAGE = 100
@@ -142,6 +148,7 @@ def layout(session: Session, key: str | None, **_) -> list:
         ),
         dcc.Store(id="data-order"),
         dcc.Store(id="data-saved"),
+        dcc.Store(id="data-shown"),
     ]
 
 
@@ -168,8 +175,7 @@ def _columns(explorer: Explorer) -> list[dict]:
         label = indicator_name(name, next(t.names for t in explorer.tests if _has(t, name)))
         unit = f" ({units[name]})" if name in units else ""
         measured.append(parts.column(name, f"{label}{unit}", width=150))
-        if name != "jackpot":
-            measured.append(parts.column(f"margin:{name}", f"± {label}{unit}", width=140))
+        measured.append(parts.column(f"margin:{name}", f"± {label}{unit}", width=140))
         if name == "return":
             plain = {"filter": False, "sortable": False}
             measured.append(parts.column("loss", "Perte par euro joué (€)", width=150, **plain))
@@ -275,6 +281,12 @@ class Orders:
             return kept[1], kept[2]
 
 
+def _asked_for(request: dict, values: list, models: list) -> list:
+    """What the first lines answer, for the browser to know if it has asked for others since."""
+    sort = [[each["colId"], each["sort"]] for each in request.get("sortModel") or []]
+    return [sort, request.get("filterModel") or {}, values, models]
+
+
 def query_of(session: Session, explorer: Explorer, request: dict, ticked: dict) -> Query:
     """Turn what the table and the boxes ask for into a query."""
     lists = {tuple(test.indicators.names) for test in explorer.tests}
@@ -363,7 +375,9 @@ def _written(name: str, value, half, stake: float) -> tuple[str, str]:
     if value is None:
         return "", ""
     if name == "jackpot":
-        return french.number(1 / value) if value else "jamais", ""
+        half = jackpot_half(value, half)
+        margin = "" if half is None else french.number(half)
+        return french.number(1 / value) if value else "aucune", margin
     scale = UNITS.get(name, 1) * (stake if name == "median" else 1)
     size = digits(half, scale)
     margin = french.number(half * scale, size) if known(half) else ""
@@ -379,7 +393,7 @@ def register(app: Dash, session: Session) -> None:
         Output("data-table", "getRowsResponse"),
         Output("data-count", "children"),
         Output("data-clear", "className"),
-        Output("data-busy", "className"),
+        Output("data-shown", "data"),
         Input("data-table", "getRowsRequest"),
         State(BOXES, "value"),
         State(BOXES, "id"),
@@ -409,10 +423,18 @@ def register(app: Dash, session: Session) -> None:
             {"rowData": lines, "rowCount": len(order)},
             count,
             "second" if filtered else "second hidden",
-            # The browser shows that it is sorting until the first lines are there.
-            "busy" if start == 0 else no_update,
+            # The browser says that it is sorting until the lines it waits for are there.
+            _asked_for(request, values, models) if start == 0 else no_update,
         )
 
+    app.clientside_callback(
+        ClientsideFunction("frame", "settle"),
+        Output("data-busy", "className"),
+        Input("data-shown", "data"),
+        State(BOXES, "value"),
+        State(MODELS, "value"),
+        State("data-table", "id"),
+    )
     app.clientside_callback(
         ClientsideFunction("frame", "restart"),
         Output("data-order", "data"),

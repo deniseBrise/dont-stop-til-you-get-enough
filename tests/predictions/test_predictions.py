@@ -11,6 +11,7 @@ from dontstop.evaluation.model_data import DataView
 from dontstop.evaluation.passes import Passes
 from dontstop.evaluation.timeline import Timeline
 from dontstop.jobs.supervisor import ABANDONED, CHANCE_PASSES
+from dontstop.predictions.checks import Verifier
 from dontstop.predictions.known import known_return
 from dontstop.predictions.store import PredictionStore
 from dontstop.predictions.wish import NotPlayableError, read_wish
@@ -139,6 +140,46 @@ def test_an_update_only_adds_predictions_if_the_model_uses_the_history(office):
     others = [each for each in found if each.model == "fake-follower"]
     assert days(others) == [*FEBRUARY[:2], *FEBRUARY[:2]]
     assert others[2].tickets.tolist() != others[0].tickets.tolist()
+
+
+def ending_with(*balls):
+    """A fictional history whose last draw holds these numbers."""
+    draws = fake_history(30)
+    draws.columns["balls"][-1] = balls
+    return draws
+
+
+def test_tickets_that_come_back_are_the_latest_again(office):
+    """A model gives A, then B after an update, then A again: A is what counts."""
+    office.histories.save(GAME, ending_with(1, 2))
+    wish = play_one(office, "fake-follower")
+    predict(office, wish)
+    for last in ((5, 6), (1, 2)):
+        office.histories.save(
+            GAME,
+            ending_with(
+                *last,
+            ),
+        )
+        predict(office, wish)
+
+    shown = PredictionStore(office.database).coming(wish, FEBRUARY[:1])[FEBRUARY[0]]
+    assert shown.tickets.tolist() == [[1, 2]]
+    assert len(saved(office)) == 2  # the same tickets are not saved twice
+    assert saved(office)[-1].id == shown.id
+    counted = Verifier(office.database, wish.game, office.histories.current(GAME)).counted
+    assert counted[shown.setting, shown.day].id == shown.id
+
+
+def test_the_same_question_is_not_asked_again_after_an_update(office):
+    """The random model gives the same tickets: once asked for a history, it is over."""
+    wish = play_one(office)
+    predict(office, wish)
+    office.histories.save(GAME, ending_with(5, 6))
+    assert len(predict(office, wish).draws) == 1
+
+    assert predict(office, wish).draws == ()
+    assert len(saved(office)) == 1
 
 
 def test_a_draw_whose_deadline_is_past_is_left_out(office):

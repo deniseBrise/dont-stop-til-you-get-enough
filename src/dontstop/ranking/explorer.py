@@ -184,12 +184,13 @@ class Explorer:
             )
         indicator = name.removeprefix("margin:")
         letter = "m" if name.startswith("margin:") else "v"
-        places = {
-            key: f"{letter}{test.indicators.names.index(indicator)}"
-            if indicator in test.indicators.names
-            else "NULL"
-            for key, test in self._tests.items()
-        }
+        places = {}
+        for key, test in self._tests.items():
+            names = test.indicators.names
+            place = f"{letter}{names.index(indicator)}" if indicator in names else "NULL"
+            if name == "margin:jackpot":  # shown as « 1 sur N »: this is the margin of N
+                place += f" / (v{names.index(indicator)} * v{names.index(indicator)})"
+            places[key] = place
         return self._by_test(places)
 
     @staticmethod

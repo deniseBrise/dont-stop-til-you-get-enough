@@ -902,7 +902,7 @@ def register(app: Dash, session: Session) -> None:
         if game is None or session.history(key) is None:
             return no_update, no_update
         opened = opened or {"id": None, "page": 0}
-        count = session.database.one("SELECT count(*) FROM predictions")[0]
+        count = session.database.one("SELECT count(*) FROM prediction_times")[0]
         state = repr((key, str(session.history(key).id), count, opened))
         if state == seen:
             return no_update, no_update

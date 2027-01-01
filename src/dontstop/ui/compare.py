@@ -25,6 +25,7 @@ from dontstop import french
 from dontstop.evaluation.yardstick import yardstick
 from dontstop.jobs.store import SavedTest
 from dontstop.ranking.board import MOST_ROWS, Board, Standing, why_apart
+from dontstop.ranking.explorer import Explorer
 from dontstop.ranking.mentions import WITHOUT_RANK
 from dontstop.ranking.score import LEAST, Weights, change_weight
 from dontstop.storage.database import DatabaseError
@@ -97,7 +98,8 @@ def layout(session: Session, key: str | None, asked=None, **_) -> list:
         return [tabs("/comparer"), *no_results(title)]
     wanted = {int(each) for each in (asked or {}).get("tests", "").split(",") if each.isdigit()}
     shown = [test.number for test in tests if test.number in wanted] or [tests[0].number]
-    names = tests[0].names
+    first = next(test for test in tests if test.number in shown)
+    every = Explorer(session.database, tests)  # the filters hold for any test of the list
     return [
         tabs("/comparer"),
         html.Div(
@@ -114,7 +116,7 @@ def layout(session: Session, key: str | None, asked=None, **_) -> list:
                     className="boxes model",
                 ),
             ],
-            open=len(shown) > 1,
+            open=bool(wanted),
         ),
         html.P(id="apart", className="problem", role="alert"),
         html.Section(
@@ -166,7 +168,7 @@ def layout(session: Session, key: str | None, asked=None, **_) -> list:
                 html.Details(
                     [
                         html.Summary("Filtrer par option ou par paramètre"),
-                        *parts.filters("filter", names["options"], names["parameters"]),
+                        *parts.filters("filter", every.options.values(), every.parameters.values()),
                     ]
                 ),
             ],
@@ -176,11 +178,11 @@ def layout(session: Session, key: str | None, asked=None, **_) -> list:
         html.Div(
             [
                 html.Div(
-                    [_grid(tests[0]), html.Div(id="mentions", className="stack")], className="wide"
+                    [_grid(first), html.Div(id="mentions", className="stack")], className="wide"
                 ),
                 html.Aside(
                     [
-                        html.Section(_weights(session, tests[0]), className="stack"),
+                        html.Section(_weights(session, first), className="stack"),
                         html.Section(
                             html.P("Choisissez un réglage dans le tableau pour lire son détail."),
                             id="detail",
@@ -549,6 +551,17 @@ def register(app: Dash, session: Session) -> None:
         # The lines are asked for again if they were shown without this mention.
         return no_update if shown[1] else time.monotonic(), text
 
+    @app.callback(
+        Output("url", "search", allow_duplicate=True),
+        Input("tests", "value"),
+        State({"type": "weight", "name": ALL}, "id"),
+        State("game", "data"),
+        prevent_initial_call=True,
+    )
+    def choose_tests(numbers, ids, key):
+        """Build the page again if the chosen tests have other indicators."""
+        return other_page(session, key, numbers, tuple(each["name"] for each in ids)) or no_update
+
     app.clientside_callback(
         ClientsideFunction("frame", "refresh"),
         Output("ranking", "className"),
@@ -585,6 +598,17 @@ def _stamp(board: Board, filters: tuple, weights: Weights, hide) -> str:
     """Everything that the lines of the table depend on."""
     progress = [(test.number, test.computed, test.settled, test.state) for test in board.tests]
     return repr((progress, board.stake, filters, sorted(weights.items()), hide, board.installed))
+
+
+def other_page(session: Session, key: str, numbers: list[int], names: tuple) -> str | None:
+    """Return the address that shows these tests, if their indicators are not those shown.
+
+    A new version of a game can have one more: its column and its weight are then needed.
+    """
+    chosen = [test for test in with_results(session, key) if test.number in set(numbers or [])]
+    if not chosen or any(tuple(test.indicators.names) == tuple(names) for test in chosen):
+        return None
+    return f"?tests={','.join(str(test.number) for test in reversed(chosen))}"
 
 
 def _change_weights(session: Session, trigger, sliders, ids) -> None:

@@ -74,6 +74,8 @@ class Session:
         self.errand: Errand | None = None
         self.ranked: UUID | None = None
         """The latest test that was ranked before the user asked for it."""
+        self.typed: dict[str, dict] = {}
+        """Tickets typed for each game since its last test, kept while the app is open."""
         self._lists: OrderedDict[str, dict] = OrderedDict()
         self.quit_requested = threading.Event()
 

@@ -164,7 +164,7 @@ class TestLedger:
             ),
         )
         for table, key, values in rows:
-            if key.bytes not in self._described | self._describing:
+            if key.bytes not in self._described and key.bytes not in self._describing:
                 marks = ", ".join("?" * (len(values) + 1))
                 query = f"INSERT OR IGNORE INTO {table} VALUES ({marks})"
                 connection.execute(query, (key.bytes, *values))

@@ -255,9 +255,11 @@ def _passes() -> html.Fieldset:
 
 
 def _last_typed(session: Session, game: Game) -> dict:
-    """Tickets of the last test that had some, to start from them."""
+    """Tickets that were being typed, or those of the last test that had some."""
+    if game.key in session.typed:
+        return session.typed[game.key]
     for test in session.tests.all(game.key):
-        if test.definition.typed:
+        if test.kind == "test" and test.definition.typed:
             return {
                 form: [list(each) for each in some] for form, some in test.definition.typed.items()
             }
@@ -909,9 +911,11 @@ def register(app: Dash, session: Session) -> None:
             known = typed.setdefault(form_key, [])
             if draft_problem(_needed_form(key, form_key), draft, known) is None:
                 known.append(sorted_ticket(draft))
+            session.typed[key] = typed
             return typed
         if isinstance(ctx.triggered_id, dict) and any(dropped):
             typed[ctx.triggered_id["form"]].pop(ctx.triggered_id["place"])
+            session.typed[key] = typed
             return typed
         return no_update
 
@@ -945,6 +949,8 @@ def register(app: Dash, session: Session) -> None:
         if not found.can_start:
             return "Ce test ne peut pas être lancé.", no_update
         test = session.supervisor.launch(game, model, definition, passes, version, replay_of)
+        if definition.typed:
+            session.typed.pop(game.key, None)  # the next test starts from these ones
         number = session.tests.get(test).number
         return f"Le test n° {number} est dans la liste des calculs.", ""
 
