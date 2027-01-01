@@ -11,6 +11,7 @@ from dontstop.catalog.game import Cost, Game, Match, Plan
 from dontstop.catalog.laws import OutcomeLaw
 from dontstop.catalog.model import Model
 from dontstop.catalog.rules import Schedule
+from dontstop.evaluation.model_data import DataView, Kept
 
 BALLS = Pool("balls", "Boules", 1, 6)
 
@@ -41,6 +42,10 @@ class FakeGame(Game):
             ),
             Parameter("tickets", "Grilles", (Value(1, "1"), Value(2, "2")), (1,)),
         )
+
+    @property
+    def largest_form(self):
+        return Form((BALLS,), (2,))
 
     @property
     def price_dates(self):
@@ -156,3 +161,19 @@ class FakeModel(Model):
 
     def cost_hint(self):
         return 0.0001
+
+
+class MemoryData:
+    """Model data kept in memory, to call a model without a database."""
+
+    def __init__(self):
+        self.typed = {}
+        self.rows = []
+
+    def view(self, model, timeline, index):
+        return DataView(model, timeline, index, self._find)
+
+    def _find(self, model, element, name):
+        if (element, name) in self.typed:
+            return [Kept.typed(self.typed[element, name])]
+        return [row for row in self.rows if (row.element, row.name) == (element, name)]

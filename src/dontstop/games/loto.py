@@ -280,6 +280,11 @@ class Loto(Game):
             return True
         return setting["chances"] <= self.MULTIPLE_CHANCES[setting["numbers"]]
 
+    @property
+    def largest_form(self) -> Form:
+        most = self.MULTIPLE_CHANCES
+        return Form((self.NUMBERS, self.CHANCES), (max(most), max(most.values())))
+
     def form(self, setting: Setting) -> Plan:
         numbers, chances = self._counts(setting)
         return Plan(

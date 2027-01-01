@@ -151,6 +151,11 @@ class Game(ABC):
     def is_allowed(self, setting: Setting) -> bool:
         """Tell if the rules of the game allow this setting."""
 
+    @property
+    @abstractmethod
+    def largest_form(self) -> Form:
+        """The pools of numbers, with the most numbers a ticket can pick in each."""
+
     @abstractmethod
     def form(self, setting: Setting) -> Plan:
         """Tickets that the setting plays at each draw."""

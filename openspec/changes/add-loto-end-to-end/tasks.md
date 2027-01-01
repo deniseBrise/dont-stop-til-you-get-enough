@@ -30,11 +30,11 @@
 
 ## 4. Modèles
 
-- [ ] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier les scénarios de `prediction-models` correspondants, dont un modèle qui ne répond jamais, un fichier lent, un autre qui ne finit pas de se charger, et deux fichiers du même modèle dont un lent
-- [ ] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique, et avec un modèle qui modifie l'historique reçu, sans effet sur les autres essais
-- [ ] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées, dont les premières ne changent pas quand on en demande plus
-- [ ] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier que deux fichiers de même numéro donnent deux versions, et que les fins de ligne ne changent pas l'empreinte
-- [ ] 4.5 Implémenter la table où les modèles rangent leurs données ; vérifier les scénarios « Données d'un modèle » avec des modèles fictifs, dont un espion qui range tous les tirages qu'il voit et un modèle qui reprend son calcul du tirage précédent
+- [x] 4.1 Écrire le contrat de modèle, la découverte et la compatibilité avec un jeu ; vérifier les scénarios de `prediction-models` correspondants, dont un modèle qui ne répond jamais, un fichier lent, un autre qui ne finit pas de se charger, et deux fichiers du même modèle dont un lent
+- [x] 4.2 Fournir l'historique coupé avant le tirage joué ; vérifier avec un modèle espion qui essaie par ses grilles, par la description de leur loi et en déclarant à tort qu'elle ne dépend pas de l'historique, et avec un modèle qui modifie l'historique reçu, sans effet sur les autres essais
+- [x] 4.3 Implémenter le modèle aléatoire, ses plages de numéros et ses probabilités d'issue ; vérifier l'équité, les bornes et la concordance avec les grilles réellement générées, dont les premières ne changent pas quand on en demande plus
+- [x] 4.4 Implémenter la version d'un modèle, numéro et empreinte, et son chargement à partir du texte lu au démarrage ; vérifier que deux fichiers de même numéro donnent deux versions, et que les fins de ligne ne changent pas l'empreinte
+- [x] 4.5 Implémenter la table où les modèles rangent leurs données ; vérifier les scénarios « Données d'un modèle » avec des modèles fictifs, dont un espion qui range tous les tirages qu'il voit et un modèle qui reprend son calcul du tirage précédent
 - [ ] 4.6 Implémenter le modèle à grille fixe et ses grilles saisies ; vérifier ses scénarios, et qu'il s'ajoute en déposant son seul fichier
 
 ## 5. Moteur d'évaluation

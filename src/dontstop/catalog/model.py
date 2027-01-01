@@ -14,6 +14,13 @@ from dontstop.catalog.game import ContractError, Game, check_parameters
 from dontstop.catalog.laws import TicketLaw
 from dontstop.catalog.rules import Day
 
+TYPED = "typed"
+
+
+def typed_name(form: Form) -> str:
+    """Name under which a model finds the typed tickets of this form, kept with its test."""
+    return f"{TYPED} {form.key}"
+
 
 class ModelData(Protocol):
     """Table where a model keeps what it wants, without ever reading the future in it."""

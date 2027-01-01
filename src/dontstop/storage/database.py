@@ -62,6 +62,19 @@ def _create(connection: sqlite3.Connection) -> None:
             number INTEGER NOT NULL UNIQUE,
             seed BLOB NOT NULL
         )""",
+        # Only for models. `draw` and `past` tell when the value was kept: it is given back
+        # only for that draw or a later one of the same history. Typed tickets have none.
+        """CREATE TABLE model_data (
+            id BLOB PRIMARY KEY,
+            model TEXT NOT NULL,
+            version TEXT NOT NULL,
+            element BLOB NOT NULL,
+            name TEXT NOT NULL,
+            draw BLOB,
+            past BLOB NOT NULL,
+            value BLOB NOT NULL
+        )""",
+        "CREATE INDEX model_data_by_element ON model_data (element, name, model)",
         "CREATE TABLE preferences (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
     ):
         connection.execute(statement)
