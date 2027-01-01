@@ -14,6 +14,9 @@ dependencies = [
     "tzdata>=2026.6",
 ]
 
+[project.scripts]
+dontstop = "dontstop.cli:main"
+
 [build-system]
 requires = ["uv_build>=0.9,<1"]
 build-backend = "uv_build"
@@ -31,6 +34,9 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers"
+# Some tests write hundreds of megabytes.
+tmp_path_retention_count = 1
+tmp_path_retention_policy = "failed"
 filterwarnings = ["error"]
 markers = [
     "history: needs the real FDJ history, downloaded by the user",
