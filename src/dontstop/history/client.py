@@ -4,6 +4,7 @@ import http.client
 import time
 import urllib.error
 import urllib.request
+import zlib
 from collections.abc import Callable, Sequence
 from urllib.parse import urlsplit
 
@@ -29,6 +30,29 @@ class RefusedError(DownloadError):
 
 class _ForeignSiteError(DownloadError):
     pass
+
+
+def _unpacker(encoding: str | None) -> Callable[[bytes | None], bytes]:
+    """Return what decompresses an answer, piece by piece. None checks that it is whole.
+
+    A piece never grows beyond the largest size, whatever it was compressed from.
+    """
+    if (encoding or "").strip().lower() != "gzip":
+        return lambda packed: packed or b""
+    decoder = zlib.decompressobj(wbits=31)
+    damaged = "La réponse du site est incomplète ou abîmée."
+
+    def unpack(packed: bytes | None) -> bytes:
+        if packed is None:
+            if not decoder.eof:
+                raise DownloadError(damaged)
+            return b""
+        try:
+            return decoder.decompress(packed, LARGEST + 1)
+        except zlib.error as error:
+            raise DownloadError(damaged) from error
+
+    return unpack
 
 
 class Client:
@@ -87,18 +111,22 @@ class Client:
             raise _ForeignSiteError("La page officielle mène vers un autre site : rien n'a été lu.")
 
     def _read(self, url: str) -> bytes:
-        request = urllib.request.Request(url, headers={"User-Agent": AGENT})
+        headers = {"User-Agent": AGENT, "Accept-Encoding": "gzip"}
+        request = urllib.request.Request(url, headers=headers)
         deadline = time.monotonic() + self.timeout
         chunks, size = [], 0
         try:
             with self._opener.open(request, timeout=self.timeout) as answer:
-                while chunk := answer.read1(65536):
+                unpack = _unpacker(answer.headers.get("Content-Encoding"))
+                while packed := answer.read1(65536):
+                    chunk = unpack(packed)
                     chunks.append(chunk)
                     size += len(chunk)
                     if size > LARGEST:
                         raise DownloadError("Le fichier dépasse 20 Mo.")
                     if time.monotonic() > deadline:
                         raise DownloadError("Le site met trop de temps à répondre.")
+                unpack(None)
         except urllib.error.HTTPError as error:
             error.close()
             if error.code in REFUSALS:

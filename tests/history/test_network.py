@@ -1,5 +1,6 @@
 """Downloads, against a local test server. Nothing here reaches the FDJ."""
 
+import gzip
 import threading
 import time
 from datetime import date, datetime
@@ -10,7 +11,13 @@ import pytest
 
 from dontstop.catalog.rules import Schedule
 from dontstop.games.loto import Loto, Prices
-from dontstop.history.client import Client, ClientClosedError, DownloadError, RefusedError
+from dontstop.history.client import (
+    LARGEST,
+    Client,
+    ClientClosedError,
+    DownloadError,
+    RefusedError,
+)
 from dontstop.history.reading import HistoryError
 from dontstop.history.store import Histories
 from dontstop.history.update import Updater
@@ -29,11 +36,14 @@ class Site:
     def __init__(self):
         self.answers = {}
         self.requests = []
+        self.accepted = []
+        """What each request says it can decompress."""
         site = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
                 site.requests.append(self.path)
+                site.accepted.append(self.headers.get("Accept-Encoding"))
                 answer = site.answers.get(self.path, (404, b"missing"))
                 if callable(answer):
                     answer = answer()
@@ -291,6 +301,43 @@ def test_a_slow_site_does_not_hold_the_app_for_ever(site, game):
     site.answers["/page"] = slow
 
     with client(game, timeout=0.05) as network, pytest.raises(DownloadError):
+        network.get(f"{site.url}/page")
+
+
+GZIP = ("Content-Encoding", "gzip")
+
+
+def test_a_compressed_answer_is_read_as_it_was(site, game):
+    """The official page is large: compressed, it goes through a slow connection in time."""
+    page = b"<html>fictional page</html>" * 40_000
+    site.answers["/page"] = (200, gzip.compress(page), GZIP)
+    site.answers["/plain"] = (200, page)
+
+    with client(game) as network:
+        assert network.get(f"{site.url}/page") == page
+        assert network.get(f"{site.url}/plain") == page
+
+    assert site.accepted == ["gzip", "gzip"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [gzip.compress(b"fictional page" * 99)[:-20], b"not compressed"],
+    ids=["cut short", "not compressed"],
+)
+def test_a_damaged_compressed_answer_is_refused(site, game, body):
+    site.answers["/page"] = (200, body, GZIP)
+
+    with client(game) as network, pytest.raises(DownloadError, match="incomplète ou abîmée"):
+        network.get(f"{site.url}/page")
+
+
+def test_the_size_limit_holds_once_decompressed(site, game):
+    small = gzip.compress(bytes(LARGEST + 1))
+    assert len(small) < 100_000
+    site.answers["/page"] = (200, small, GZIP)
+
+    with client(game) as network, pytest.raises(DownloadError, match="dépasse 20 Mo"):
         network.get(f"{site.url}/page")
 
 
