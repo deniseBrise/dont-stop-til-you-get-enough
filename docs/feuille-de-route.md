@@ -37,11 +37,11 @@ résultat.
   jeu : celui du Loto contient toutes les colonnes utiles aux deux autres.
 - Ajouter au moteur le calcul sans le premier rang de gain, repère compris : le
   jalon 2 n'enregistre que des résultats qui le comprennent.
-- Écran « Comparer les jeux », ouvert depuis le volet des jeux : indicateurs communs,
-  mise égale, sans le premier rang de gain, sauf pour la chance de gros lot. Chaque
-  jeu y est représenté par des grilles simples, plusieurs par tirage si son
-  historique est trop court pour la mise, et par son meilleur réglage testé.
-  L'alerte « peu de tirages » du jalon 2 y figure aussi.
+- Ordre des jeux dans le volet : Loto, Super Loto, Grand Loto, Euromillions.
+- Écran « Comparer les jeux », ouvert depuis ce volet, à mise égale et selon les
+  règles « Entre deux jeux » du cadrage. Chaque jeu y est représenté par des grilles
+  simples, plusieurs par tirage si son historique est trop court pour la mise, et par
+  son meilleur réglage testé. L'alerte « peu de tirages » du jalon 2 y figure aussi.
 
 **Terminé quand :** l'ajout de ces jeux n'a demandé aucun changement hors de leurs
 propres fichiers, sauf le calcul sans le premier rang et le nouvel écran de
@@ -61,18 +61,19 @@ obtient un premier résultat avec le seul guide.
 
 Sans ordre arrêté :
 
-- modèle par fréquences des numéros ;
+- autres modèles, comme les fréquences des numéros ;
 - suppression d'un test, de ses résultats et des données que les modèles y ont
   rattachées, demandée par le propriétaire du projet. Les prédictions restent ;
 - choix du passage qui fait les prédictions, demandé par le propriétaire du projet.
   L'écran dira que le meilleur passage du passé n'a pas plus de chances ensuite : sur
   l'historique réel du Loto, le meilleur de 100 sur la première moitié des tirages
   finit en moyenne 51e sur la seconde ;
-- video poker ;
+- jeux à données générées, comme le video poker : le contrat d'un jeu les prévoit dès
+  le départ ;
 - section Paramètres de l'appli : nombre de cœurs et limite de mémoire, demandés par
   le propriétaire du projet, puis dossier de données et proposition de mise à jour ;
-- carte de chaleur en 3D des résultats ;
-- anglais ;
+- carte de chaleur en 3D des résultats selon plusieurs paramètres ;
+- anglais : les textes sont regroupés pour faciliter la traduction ;
 - export des résultats.
 
 ## À chaque jalon

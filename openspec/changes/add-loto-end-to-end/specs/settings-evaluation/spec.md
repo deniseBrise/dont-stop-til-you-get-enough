@@ -23,7 +23,7 @@ Un passage SHALL comporter un essai commençant à chaque tirage de l'historique
 - **AND** chaque tirage est joué exactement 11 000 fois
 
 ### Requirement: Graine d'un passage
-Chaque passage SHALL avoir sa graine, tirée au hasard la première fois qu'il sert, puis gardée sans jamais changer. Le passage n° 17 SHALL ainsi rester le même dans tous les tests, après une mise à jour de l'historique et pour les prédictions. Les grilles qu'un modèle lui donne pour un tirage MUST NOT dépendre de la mise, des options, ni de l'essai qui les joue.
+Chaque passage SHALL avoir sa graine, tirée au hasard la première fois qu'il sert, puis gardée sans jamais changer. Le passage n° 17 SHALL ainsi rester le même dans tous les tests, après une mise à jour de l'historique et pour les prédictions. À nombre de grilles égal, celles qu'un modèle lui donne pour un tirage MUST NOT dépendre de la mise, des options, ni de l'essai qui les joue.
 
 #### Scenario: Mises et options différentes
 - **WHEN** un modèle sans loi connue joue 1 grille simple par tirage à 110 et 330 €, sans et avec 2nd tirage
@@ -31,8 +31,8 @@ Chaque passage SHALL avoir sa graine, tirée au hasard la première fois qu'il s
 
 #### Scenario: Historique complété
 - **WHEN** des tirages s'ajoutent à l'historique et que le test est refait
-- **THEN** chaque passage garde ses grilles aux tirages déjà connus
-- **AND** si le modèle ne se sert pas de l'historique, il joue aux nouveaux tirages les grilles qu'il avait prédites
+- **THEN** le modèle donne à chaque passage les mêmes grilles aux tirages déjà connus
+- **AND** s'il ne se sert pas de l'historique, il lui donne aux nouveaux tirages les grilles qu'il avait prédites
 
 #### Scenario: Plus de passages
 - **WHEN** un réglage testé avec 10 passages l'est ensuite avec 100
@@ -123,8 +123,8 @@ Le système SHALL terminer le test de référence du Loto en moins de 60 seconde
 Le système SHALL enregistrer avec chaque test ses réglages, grilles saisies comprises, ses mises, son nombre de passages, la version de l'historique, celle de l'appli et la version de calcul, faite de celles du moteur, du jeu et du modèle.
 
 #### Scenario: Relance à l'identique
-- **WHEN** l'utilisateur rejoue un test enregistré avec la même version de calcul
-- **THEN** tous les indicateurs, marges et notes sont identiques
+- **WHEN** l'utilisateur rejoue un test enregistré, ou en lance un identique, avec les mêmes versions de l'historique et de calcul
+- **THEN** tous les indicateurs, marges et notes sont identiques, car les passages ont gardé leurs graines
 
 #### Scenario: Relance après une correction
 - **WHEN** la version de calcul a changé depuis le test

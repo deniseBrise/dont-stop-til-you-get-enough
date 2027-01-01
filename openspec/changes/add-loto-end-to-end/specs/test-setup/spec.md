@@ -29,6 +29,10 @@ L'écran SHALL présenter dans deux groupes distincts ce que le joueur choisit s
 - **THEN** ce paramètre se trouve sous le modèle aléatoire
 - **AND** l'écran précise que ce n'est pas une option de la FDJ
 
+#### Scenario: Changement de modèle
+- **WHEN** l'utilisateur passe du modèle aléatoire à la grille fixe
+- **THEN** seuls les paramètres du modèle changent, et les options du jeu cochées le restent
+
 ### Requirement: Grilles à saisir
 Quand un modèle joue des grilles saisies, comme la grille fixe, l'écran SHALL en demander, pour chaque forme de grille cochée, autant que le réglage jouable qui en joue le plus par tirage. Chacune se remplit comme sur un bulletin. Le lancement MUST NOT être possible tant qu'il en manque une, et l'écran SHALL dire combien il en reste à saisir.
 
@@ -54,10 +58,6 @@ Quand un modèle joue des grilles saisies, comme la grille fixe, l'écran SHALL 
 - **WHEN** il prépare un autre test avec ce modèle
 - **THEN** l'écran lui propose les grilles du dernier test lancé, qu'il peut garder, retirer ou compléter
 
-#### Scenario: Changement de modèle
-- **WHEN** l'utilisateur passe du modèle aléatoire à la grille fixe
-- **THEN** seuls les paramètres du modèle changent, et les options du jeu cochées le restent
-
 ### Requirement: Paramètres du Loto
 Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numéro7, les grilles multiples, les numéros cochés par grille multiple, ses numéros Chance et les grilles par tirage.
 
@@ -75,7 +75,7 @@ Pour le Loto, l'écran SHALL proposer comme options du jeu le 2nd tirage, Numér
 - **WHEN** seule la valeur « non » est cochée pour les grilles multiples
 - **THEN** les lignes des numéros cochés et des numéros Chance ne sont pas affichées, et n'empêchent pas le lancement
 
-#### Scenario: Grilles simples et multiples
+#### Scenario: « Non » et « oui » ensemble
 - **WHEN** l'utilisateur coche « non » et « oui », 7 numéros, 1 et 2 numéros Chance, et une seule valeur sur les autres lignes
 - **THEN** l'appli annonce 3 réglages : la grille simple et les deux grilles multiples
 

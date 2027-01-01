@@ -7,7 +7,7 @@ Donne accès à tous les résultats calculés, au-delà du classement, et montre
 ## ADDED Requirements
 
 ### Requirement: Tableau de toutes les données
-Le système SHALL présenter tous les résultats enregistrés du jeu choisi dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise demandée et la mise réelle, le nombre d'essais, le test, sa date, la version du modèle et celle de l'historique.
+L'écran Comparer SHALL donner accès à « Toutes les données » : tous les résultats enregistrés du jeu choisi dans un seul tableau, un résultat par ligne, avec une colonne par paramètre, par indicateur et par marge, ainsi que la note pour l'objectif courant, la mise demandée et la mise réelle, le nombre d'essais, le test, sa date, la version du modèle et celle de l'historique.
 
 #### Scenario: Résultats de plusieurs tests
 - **WHEN** l'utilisateur ouvre « Toutes les données » après plusieurs tests
@@ -47,7 +47,7 @@ Le tableau SHALL rester utilisable avec 1 500 000 résultats, le double du plus 
 - **AND** l'écran indique que le tri est en cours
 
 ### Requirement: Couverture des tests
-Pour un jeu, la version installée d'un modèle, une mise et un nombre de passages, le système SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées. Un modèle à grilles saisies n'y figure pas, car ses réglages dépendent des grilles de l'utilisateur.
+L'écran Comparer SHALL aussi donner accès aux « Réglages à compléter ». Pour un jeu, la version installée d'un modèle, une mise et un nombre de passages, cette vue SHALL montrer pour chaque valeur de chaque paramètre combien de réglages jouables ont été testés, en commençant par les valeurs les moins représentées. Un modèle à grilles saisies n'y figure pas, car ses réglages dépendent des grilles de l'utilisateur.
 
 #### Scenario: Valeur peu testée
 - **WHEN** 2 réglages sur 40 ont été testés avec 7 numéros cochés, et 30 sur 40 avec 5

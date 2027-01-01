@@ -129,14 +129,8 @@ un tirage, sans jamais pouvoir y lire l'avenir.
 
 ### Hors MVP
 
-- Autres modèles : fréquences des numéros, etc.
-- Choix du passage qui fait les prédictions.
-- Suppression d'un test et de ses résultats.
-- Jeux à données générées, comme le video poker. Le contrat d'un jeu les prévoit
-  dès le départ.
-- Anglais. Les textes sont regroupés pour faciliter la traduction.
-- Carte de chaleur en 3D des résultats selon plusieurs paramètres.
-- Section Paramètres de l'appli.
+- Tout ce que la feuille de route prévoit « Ensuite » : autres modèles, video poker,
+  anglais, section Paramètres, etc.
 - Site public hébergé, comptes, partage en ligne.
 - Achat de grilles ou connexion à un compte FDJ.
 - « Jeu en groupe » et « Packs MultiChances » : ce sont des façons de partager

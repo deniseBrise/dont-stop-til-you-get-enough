@@ -35,7 +35,7 @@ L'écran SHALL afficher par défaut tous les réglages, signaler les réglages b
 - **THEN** l'appli indique combien sont masqués et permet de les réafficher
 
 ### Requirement: Comparaison par mise
-Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en afficher une seule ou toutes, avec un classement par mise. Il SHALL suivre un réglage d'une mise à l'autre par les valeurs choisies, même si son complément change.
+Quand les résultats portent sur plusieurs mises, l'écran SHALL permettre d'en afficher une seule ou toutes. Il SHALL suivre un réglage d'une mise à l'autre par les valeurs choisies, même si son complément change.
 
 #### Scenario: Effet de la mise
 - **WHEN** l'utilisateur sélectionne un réglage de 100 grilles simples testé à 330 et 1 000 €, dont le complément est de 50 puis 54 grilles par essai

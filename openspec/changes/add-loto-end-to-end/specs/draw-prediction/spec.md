@@ -25,7 +25,7 @@ Le système SHALL produire les grilles des N prochains tirages du jeu, N allant 
 
 #### Scenario: Modèle lent, bloqué ou en échec
 - **WHEN** le modèle met du temps à produire les grilles
-- **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne dans le même délai qu'un test : 5 minutes par tirage, ou par centaine de grilles au-delà de 100
+- **THEN** l'appli reste utilisable, permet d'arrêter la demande, et l'abandonne dans le même délai qu'un test (table « Étendue d'un échec » de `evaluation-jobs`)
 - **AND** s'il échoue, rend une grille invalide ou répond après l'heure limite, la demande s'arrête et l'appli en donne la cause : rien n'est enregistré pour ce tirage, et les chiffres affichés portent sur les tirages déjà produits, qui sont gardés
 
 ### Requirement: Grilles lisibles

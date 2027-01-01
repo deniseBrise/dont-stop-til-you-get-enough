@@ -31,10 +31,6 @@ Le système SHALL proposer tout modèle valide présent dans le dossier des mod�
 ### Requirement: Contrat d'un modèle
 Un modèle SHALL rendre le nombre de grilles demandé, chacune de la forme demandée et autorisée par le jeu, tirer tout hasard de la graine qu'il reçoit et pouvoir jouer le premier tirage de l'historique, sans aucun tirage antérieur. Il peut déclarer la loi de ses grilles, seulement si elles sont choisies indépendamment les unes des autres.
 
-#### Scenario: Même test
-- **WHEN** deux tests identiques portent sur la même version de l'historique
-- **THEN** leurs résultats sont identiques, car leurs passages ont les mêmes graines
-
 #### Scenario: Grille invalide
 - **WHEN** un modèle rend une grille avec deux fois le même numéro, une grille de 7 numéros au lieu de 5, ou une grille de moins que demandé
 - **THEN** les réglages qui la jouent sont marqués « en échec » avec le nom du modèle et la cause

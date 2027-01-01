@@ -62,7 +62,7 @@ Le repère SHALL être une loterie étalon : un ticket fictif à 2 €, le même
 - **THEN** sa note est comprise entre 45 et 60 pour chacun des quatre objectifs
 
 ### Requirement: Objectifs
-Le système SHALL proposer quatre objectifs, qui fixent les poids des indicateurs selon le tableau « Objectifs » de `docs/cadrage.md`, et permettre de modifier ces poids puis d'y revenir. « Perdre le moins possible » est choisi au départ, puis le dernier choix est conservé.
+Le système SHALL proposer quatre objectifs, qui fixent les poids des indicateurs selon le tableau « Objectifs » de `docs/cadrage.md`. « Perdre le moins possible » est choisi au départ, puis le dernier choix est conservé, poids modifiés compris.
 
 #### Scenario: Changement d'objectif ou de poids
 - **WHEN** l'utilisateur change d'objectif ou modifie un poids
@@ -167,5 +167,5 @@ Le système SHALL signaler comme « battu » un réglage classé, même « incer
 
 #### Scenario: Constat sans conséquence
 - **WHEN** un réglage est signalé comme battu
-- **THEN** il reste affiché par défaut, testable et utilisable pour prédire
+- **THEN** il reste testable et utilisable pour prédire
 - **AND** une phrase explique ce que « battu » signifie, à côté du filtre qui permet de masquer ces réglages

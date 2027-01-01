@@ -36,7 +36,7 @@ L'interface SHALL donner accès aux écrans Tester, Comparer, Prédire et Aide d
 - **THEN** chaque page affiche son avancement et un accès à son suivi
 
 ### Requirement: Volet des jeux
-Les écrans Tester, Comparer et Prédire SHALL montrer à gauche la liste des jeux, chacun avec son logo et son nombre de tirages, dans l'ordre que déclarent leurs fichiers : Loto, Super Loto, Grand Loto, Euromillions. Le jeu choisi SHALL valoir pour ces trois écrans, et rester choisi à la prochaine ouverture.
+Les écrans Tester, Comparer et Prédire SHALL montrer à gauche la liste des jeux, chacun avec son logo et son nombre de tirages, dans l'ordre que déclarent leurs fichiers. Le jeu choisi SHALL valoir pour ces trois écrans, et rester choisi à la prochaine ouverture.
 
 #### Scenario: Changement de jeu
 - **WHEN** l'utilisateur choisit un autre jeu dans l'écran Comparer, puis ouvre Tester et Prédire
