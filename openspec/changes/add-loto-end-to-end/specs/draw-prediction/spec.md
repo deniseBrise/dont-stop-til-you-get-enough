@@ -122,7 +122,7 @@ Quand un tirage prédit est publié, le système SHALL signaler les bons numéro
 - **AND** l'appli le précise, et calcule sur la même base le retour attendu affiché à côté du total
 
 ### Requirement: Une prédiction comptée par réglage et par tirage
-Le total SHALL compter une seule prédiction par tirage et par réglage, complément compris : à options égales, seul compte le nombre total de grilles du tirage. Toutes les prédictions sont conservées.
+Le total SHALL compter une seule prédiction par tirage et par réglage, complément compris, quelle que soit la part du complément dans les grilles du tirage. Toutes les prédictions sont conservées.
 
 #### Scenario: Plusieurs prédictions pour un tirage
 - **WHEN** un tirage est prédit plusieurs fois
