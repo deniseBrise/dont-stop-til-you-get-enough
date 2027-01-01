@@ -15,48 +15,76 @@ Le système SHALL proposer tout jeu valide présent dans le dossier des jeux au 
 - **AND** ses options sont cochables dans l'écran Tester
 
 #### Scenario: Jeu invalide
-- **WHEN** un fichier de jeu ne respecte pas le contrat
+- **WHEN** un fichier de jeu ne respecte pas le contrat ou ne finit pas de se charger, ou que deux fichiers déclarent le même jeu
 - **THEN** l'appli démarre avec les autres jeux
-- **AND** un message nomme le fichier et l'élément manquant ou faux
+- **AND** un message nomme le ou les fichiers et l'élément manquant, faux ou en double
+
+#### Scenario: Jeu en échec après le démarrage
+- **WHEN** un jeu provoque une erreur hors d'un calcul, par exemple en lisant un fichier ou en vérifiant une prédiction
+- **THEN** l'appli nomme ce jeu et la cause, garde ce qui est déjà enregistré et laisse utiliser les autres jeux
+- **AND** pendant un test ou une prédiction, il est traité comme un modèle, selon la table « Étendue d'un échec » de `evaluation-jobs`
 
 ### Requirement: Contrat d'un jeu
-Chaque jeu SHALL déclarer son identité, ses options et paramètres, les combinaisons autorisées, le coût d'un tirage pour un réglage, le calcul des gains, sa source de données, la loi de ses tirages, son calendrier et ses indicateurs propres éventuels.
+Chaque jeu SHALL déclarer tous les éléments qui le concernent dans la table ci-dessous. Le système MUST NOT avoir besoin de code propre à un jeu hors de son fichier.
 
 #### Scenario: Contrôle du contrat
 - **WHEN** les contrôles de contrat sont exécutés sur un jeu du catalogue
-- **THEN** chaque élément obligatoire est présent
-- **AND** le coût et le gain sont calculables pour chaque combinaison autorisée
+- **THEN** ces éléments sont présents :
+
+| Élément | Jeux concernés |
+|---------|----------------|
+| Identité, place dans la liste des jeux et numéro de version | tous |
+| Options et paramètres, leurs valeurs cochées au départ et les cas où ils s'appliquent | tous |
+| Combinaisons et grilles autorisées, grilles que joue un réglage et son complément, bons numéros d'une grille | tous |
+| Coût d'un tirage, calcul des gains et de la chance de gros lot, loi des tirages | tous |
+| Source des données | tous |
+| Première date retenue, calendrier, adresse et taille approximative de la source, recherche et lecture de l'historique | ceux à historique réel |
+| Création des tirages | ceux à données générées |
+| Logo, indicateurs propres, mentions à afficher et limites d'une prise de jeu | ceux qui en ont |
+
+- **AND** le coût, le gain et la chance de gros lot sont calculables pour chaque combinaison autorisée et évaluable
+
+#### Scenario: Mentions d'un jeu
+- **WHEN** un jeu de test déclare un gain estimé et une façon de jouer qu'il ne propose pas, avec leur explication
+- **THEN** l'appli affiche ces mentions sans code propre à ce jeu hors de son fichier
+
+#### Scenario: Paramètre qui dépend d'une option
+- **WHEN** un jeu de test déclare un paramètre à 3 valeurs qui ne s'applique qu'avec la valeur « oui » d'une option, et que toutes les cases sont cochées
+- **THEN** l'appli annonce 4 réglages, un pour « non » et trois pour « oui », sans code propre à ce jeu hors de son fichier
 
 ### Requirement: Mise à jour des données portée par le jeu
-Chaque jeu SHALL fournir la mise à jour de son propre historique. Un jeu dérivé d'un autre SHALL pouvoir réutiliser le même code, en ne déclarant que ce qui le distingue. Chaque jeu garde son historique et se met à jour séparément.
+Chaque jeu garde son historique et SHALL se mettre à jour séparément. Un jeu dérivé d'un autre SHALL pouvoir réutiliser son code de mise à jour, en ne déclarant que ce qui le distingue.
 
 #### Scenario: Jeu dérivé
-- **WHEN** un jeu de test dérive du Loto et ne déclare que son prix, ses options et le nom de son historique
+- **WHEN** un jeu de test dérive du Loto et ne déclare que son identité, sa version, son prix, ses options, le nom de son historique et sa première date
 - **THEN** il se met à jour, se teste et se compare sans autre code
-
-#### Scenario: Jeux indépendants
-- **WHEN** l'utilisateur met à jour un jeu dérivé
-- **THEN** l'historique du jeu dont il dérive n'est pas modifié
+- **AND** sa mise à jour ne modifie pas l'historique du Loto
 
 #### Scenario: Mise à jour non demandée
 - **WHEN** le code d'un jeu tente de se mettre à jour sans action de l'utilisateur
 - **THEN** aucune requête n'est envoyée
 
 ### Requirement: Règles datées
-Un jeu SHALL associer ses prix et ses gains fixes à une période de validité, et le système MUST appliquer à chaque tirage les règles en vigueur à sa date.
+Un jeu SHALL associer ses prix et ses gains fixes à une période de validité, avec une date de fin si une nouvelle formule est annoncée. Le système MUST appliquer à chaque tirage les règles en vigueur à sa date, et MUST NOT jouer un tirage dont le jeu ne connaît pas les règles.
 
 #### Scenario: Changement de prix
 - **WHEN** un jeu déclare un nouveau prix à partir d'une date
 - **THEN** les tirages antérieurs sont joués à l'ancien prix
 - **AND** les tirages à partir de cette date sont joués au nouveau prix
 
+#### Scenario: Règles pas encore connues
+- **WHEN** un tirage a lieu après la fin des dernières règles déclarées par le jeu
+- **THEN** il est ignoré, au téléchargement comme à l'import, et l'appli invite à installer une version qui connaît les nouvelles règles
+- **AND** la mise à jour de l'historique n'est plus proposée pour ces tirages, et aucun n'est prédit
+
 ### Requirement: Source de données réelle ou générée
-Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés.
+Un jeu SHALL déclarer si ses données viennent d'un historique réel ou d'une génération, et le système SHALL afficher cette origine partout où des résultats du jeu sont montrés. Un jeu à données générées SHALL créer lui-même ses tirages, à partir d'une graine enregistrée avec l'historique. Leur rang y tient lieu de date.
 
 #### Scenario: Jeu à données générées
 - **WHEN** un jeu déclare des données générées
-- **THEN** ses résultats sont calculés comme ceux des autres jeux
-- **AND** la mention « données générées » accompagne ses résultats
+- **THEN** l'appli propose de créer ses tirages, comme elle propose un téléchargement pour un jeu à historique réel
+- **AND** ses résultats sont calculés comme ceux des autres jeux, avec la mention « données générées »
+- **AND** l'appli ne propose ni mise à jour de son historique, ni prédiction, car il n'a pas de tirage à venir
 
 ### Requirement: Option non évaluable expliquée
 Quand une option d'un jeu ne peut pas être évaluée, le système SHALL la garder visible avec la raison, et MUST NOT la masquer.

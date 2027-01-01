@@ -11,12 +11,22 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 
 #### Scenario: Démarrage
 - **WHEN** l'utilisateur lance la commande de l'appli
-- **THEN** l'interface s'ouvre dans le navigateur en moins de 10 secondes
+- **THEN** l'interface s'ouvre dans le navigateur en moins de 10 secondes, même si une nouvelle version doit d'abord convertir les données : elle affiche alors l'avancement
 - **AND** elle n'est pas joignable depuis une autre machine du réseau
 
+#### Scenario: Page d'un autre site
+- **WHEN** une page d'un autre site, ouverte sur la même machine, tente de joindre l'appli ou de l'afficher dans un cadre, même par un nom de domaine qui désigne cette machine
+- **THEN** la requête est refusée ou reste sans effet : rien n'est lu, calculé, téléchargé ni enregistré, et l'appli ne s'affiche pas dans ce cadre
+
 #### Scenario: Appli déjà lancée
-- **WHEN** la commande est lancée une seconde fois
+- **WHEN** la commande est lancée une seconde fois, même pendant que l'appli démarre encore
 - **THEN** l'interface existante s'ouvre et aucun second moteur de calcul ne démarre
+- **AND** si cette commande demande un autre nombre de cœurs, ou si des fichiers de l'appli ou d'un modèle ont changé depuis le démarrage, l'appli indique qu'il faut d'abord la fermer
+
+#### Scenario: Fermeture de l'appli
+- **WHEN** l'utilisateur choisit « Quitter »
+- **THEN** le calcul en cours se met en pause et l'appli s'arrête
+- **AND** fermer seulement l'onglet du navigateur ne l'arrête pas : ses calculs continuent
 
 ### Requirement: Navigation
 L'interface SHALL donner accès aux écrans Tester, Comparer, Prédire et Aide depuis chaque page, avec l'état du calcul en cours.
@@ -24,6 +34,30 @@ L'interface SHALL donner accès aux écrans Tester, Comparer, Prédire et Aide d
 #### Scenario: Calcul en cours
 - **WHEN** un test est en cours
 - **THEN** chaque page affiche son avancement et un accès à son suivi
+
+### Requirement: Volet des jeux
+Les écrans Tester, Comparer et Prédire SHALL montrer à gauche la liste des jeux, chacun avec son logo et son nombre de tirages, dans l'ordre que déclarent leurs fichiers. Le jeu choisi SHALL valoir pour ces trois écrans, et rester choisi à la prochaine ouverture.
+
+#### Scenario: Changement de jeu
+- **WHEN** l'utilisateur choisit un autre jeu dans l'écran Comparer, puis ouvre Tester et Prédire
+- **THEN** les trois écrans portent sur ce jeu : ses résultats, ses options et ses prochains tirages
+- **AND** ce choix ne lance aucun calcul ni téléchargement
+
+#### Scenario: Jeu sans historique
+- **WHEN** un jeu n'a pas encore d'historique
+- **THEN** le volet l'indique à la place du nombre de tirages
+
+#### Scenario: Logo manquant
+- **WHEN** le logo d'un jeu n'a pas encore été récupéré, ou n'existe pas
+- **THEN** le nom du jeu s'affiche à la place
+
+#### Scenario: Jeu retiré
+- **WHEN** le fichier d'un jeu déjà testé a été retiré, ou ne se charge plus
+- **THEN** le jeu reste dans le volet, avec une mention qui le dit, et ses résultats restent consultables
+
+#### Scenario: Petit écran
+- **WHEN** la page fait 390 pixels de large
+- **THEN** la liste des jeux passe au-dessus de l'écran, et la page ne défile pas de gauche à droite
 
 ### Requirement: Aide et vocabulaire
 L'interface SHALL proposer une aide qui définit en langage simple chaque terme de l'appli : vocabulaire du cadrage, indicateurs, note et mentions du classement, avec une recherche.
@@ -56,7 +90,12 @@ En cas d'erreur, l'interface SHALL dire en français ce qui s'est passé et quoi
 - **AND** l'appli reste utilisable
 
 ### Requirement: Données locales
-Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont l'emplacement est affiché. Il MUST NOT envoyer de données d'usage.
+Le système SHALL conserver l'historique, les tests et les prédictions dans un seul dossier local, dont l'aide indique l'emplacement. Le bas de chaque page SHALL afficher discrètement la taille de ces données et l'espace libre du disque, et rien d'autre. Il MUST NOT envoyer de données d'usage.
+
+#### Scenario: Place sur le disque
+- **WHEN** les données occupent 1,2 Go et que le disque a 35 Go libres
+- **THEN** le bas de chaque page affiche « Données : 1,2 Go sur 35 Go libres »
+- **AND** dès que la taille des données atteint l'espace libre, ce texte passe en rouge et ajoute « disque bientôt plein »
 
 #### Scenario: Échanges réseau
 - **WHEN** l'appli est utilisée, mises à jour comprises
@@ -74,8 +113,8 @@ L'interface SHALL être utilisable au clavier, avec un contraste de texte d'au m
 - **THEN** il peut cocher des réglages, lancer un test et lire son résultat
 
 ### Requirement: Jeu responsable
-L'interface SHALL afficher la perte moyenne à côté de tout retour par euro joué, et donner sur chaque page un accès à Joueurs Info Service.
+L'interface SHALL afficher la perte moyenne à côté de tout retour inférieur à 1 € par euro joué, et donner dans l'aide un accès à Joueurs Info Service.
 
 #### Scenario: Aide
-- **WHEN** l'utilisateur consulte n'importe quelle page
+- **WHEN** l'utilisateur ouvre l'aide
 - **THEN** il y trouve l'adresse joueurs-info-service.fr et le numéro 09 74 75 13 13
