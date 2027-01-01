@@ -14,11 +14,12 @@ from dontstop.jobs.estimate import Estimate
 from dontstop.predictions.checks import Checked
 from dontstop.ranking.score import default_weights
 from dontstop.storage.database import Database
-from dontstop.ui import compare, predict
+from dontstop.ui import compare, predict, tester
 from dontstop.ui.tester import summary
 from tests.jobs.office import model_of
 from tests.ranking.results import NAMES, add_results, add_test
 from tests.ranking.test_board import HISTORY, board_of
+from tests.ui.stage import Stage
 from tests.ui.test_preparation import USUAL, ask, world  # noqa: F401
 
 
@@ -94,6 +95,42 @@ def test_settings_that_will_never_have_a_rank_are_counted_by_cause(tmp_path):
     assert "provisoire" not in text
     assert "2 réglages sans rang : Le modèle fictif a échoué." in text
     assert "1 réglage sans rang : Marge impossible à calculer." in text
+
+
+@pytest.mark.parametrize(
+    ("weakness", "said", "never"),
+    [
+        ("variety", "Les grilles manquent de variété", "passages sont trop peu"),
+        ("passes", "Les passages sont trop peu nombreux", "variété"),
+    ],
+)
+def test_an_unreliable_margin_says_what_is_missing(tmp_path, weakness, said, never):
+    stage = Stage(tmp_path)
+    version = stage.add_history(draws=150)
+    with stage.session.database.write() as connection:
+        test = add_test(connection, 1, version.id, game="fake-quick", game_version="1")
+        add_results(connection, test, 2, game="fake-quick", weakness=weakness)
+    try:
+        board, _ = compare.board_of(stage.session, "fake-quick", [1], None, ())
+        standing, weights = compare.standing_of(stage.session, board)
+        detail = words(compare._detail(stage.session, board, standing, weights, 0))
+    finally:
+        stage.close()
+
+    assert said in detail
+    assert never not in detail
+
+
+def test_a_test_behind_a_paused_prediction_says_so():
+    names = {"game": "Jeu fictif", "model": "Modèle"}
+    common = {"names": names, "cause": None, "note": None, "can_resume": False, "results": 1}
+    common |= {"computed": 0, "settled": 0, "failed": 0, "lost": False, "id": uuid4()}
+    waiting = SimpleNamespace(**common, number=4, kind="test", state="waiting")
+    ahead = SimpleNamespace(**common, number=-3, kind="chance", state="paused")
+
+    text = words(tester._job(SimpleNamespace(supervisor=None), waiting, ahead))
+
+    assert "Attend que la chance d'une prédiction, en pause, soit reprise ou arrêtée." in text
 
 
 # Predictions

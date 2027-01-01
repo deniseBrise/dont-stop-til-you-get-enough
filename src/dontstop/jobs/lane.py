@@ -1,6 +1,7 @@
 """Workers that go through one flow at a time."""
 
 import contextlib
+import errno
 import logging
 import sqlite3
 import time
@@ -272,8 +273,7 @@ class Lane:
                 flow.save(connection)
         except (sqlite3.Error, OSError) as error:
             log.exception("nothing could be saved")
-            full = "full" in str(error) or getattr(error, "errno", None) == 28
-            self.problem = DISK_FULL if full else CANNOT_SAVE
+            self.problem = why_not_saved(error)
             return
         flow.saved()
 
@@ -309,6 +309,12 @@ class Lane:
         seat.number, seat.step = self._numbers, ""
         with contextlib.suppress(OSError):  # a dead process is noticed when listening to it
             seat.worker.send(seat.number, message)
+
+
+def why_not_saved(error: Exception) -> str:
+    """Say what the user can do when the disk refuses to save."""
+    full = "full" in str(error) or getattr(error, "errno", None) == errno.ENOSPC
+    return DISK_FULL if full else CANNOT_SAVE
 
 
 def _stage(scene: Scene) -> tuple:

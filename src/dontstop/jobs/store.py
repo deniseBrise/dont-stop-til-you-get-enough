@@ -157,11 +157,13 @@ class TestStore:
         history: UUID,
         counts: tuple[int, int],
         lost: int,
+        failed: int = 0,
     ) -> None:
         """Bring a test that has not begun to the current versions.
 
         `lost` counts the results that were planned but cannot be played any more: they
-        fail without being tried.
+        fail without being tried. `failed` counts those that are in the plan, and whose
+        failure is already saved.
         """
         note = None
         if lost:
@@ -173,11 +175,24 @@ class TestStore:
             **self._versions(game, model, history),
             settings=counts[0],
             results=counts[1] + lost,
-            settled=lost,
-            failed=lost,
+            settled=lost + failed,
+            failed=lost + failed,
             note=note,
             app=app_version(),
         )
+
+    def failures(self, test: UUID) -> int:
+        """Count the results of a test that has not begun: they can only be failures."""
+        query = "SELECT COUNT(*) FROM results WHERE test = ?"
+        return self.database.one(query, (test.bytes,))[0]
+
+    def forget_failures(self, test: UUID) -> int:
+        """Start from nothing with a test that has not begun, and return 0 failures."""
+        with self.database.write() as connection:
+            query = "DELETE FROM result_details WHERE id IN (SELECT id FROM results WHERE test = ?)"
+            connection.execute(query, (test.bytes,))
+            connection.execute("DELETE FROM results WHERE test = ?", (test.bytes,))
+        return 0
 
     def update(self, test: UUID, **values) -> None:
         with self.database.write() as connection:

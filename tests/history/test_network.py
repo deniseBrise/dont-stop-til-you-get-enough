@@ -51,7 +51,8 @@ class Site:
                 self.send_response(status)
                 for name, value in headers:
                     self.send_header(name, value)
-                self.send_header("Content-Length", str(len(body)))
+                if "Content-Length" not in dict(headers):
+                    self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
 
@@ -330,6 +331,17 @@ def test_a_damaged_compressed_answer_is_refused(site, game, body):
 
     with client(game) as network, pytest.raises(DownloadError, match="incomplète ou abîmée"):
         network.get(f"{site.url}/page")
+
+
+@pytest.mark.parametrize("body", [bytes(20_000), gzip.compress(bytes(20_000))])
+def test_an_answer_cut_halfway_is_asked_again(site, game, body):
+    headers = [("Content-Length", "50000"), *([GZIP] if body[:2] == b"\x1f\x8b" else [])]
+    site.answers["/file"] = (200, body, *headers)
+
+    with client(game) as network, pytest.raises(DownloadError, match="incomplète ou abîmée"):
+        network.get(f"{site.url}/file")
+
+    assert site.requests == ["/file"] * 4
 
 
 def test_the_size_limit_holds_once_decompressed(site, game):

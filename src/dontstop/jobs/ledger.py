@@ -52,6 +52,8 @@ class TestLedger:
         self._partials = {row["key"] for row in database.read(query, (test.id.bytes,))}
         self._described: set[bytes] = set()
         """Settings, choices and variants that are already saved."""
+        self._describing: set[bytes] = set()
+        """Those of the current transaction, which can still be undone."""
 
     # What is left
 
@@ -133,7 +135,17 @@ class TestLedger:
         key = self._key(play, margins)
         if key in self._partials:
             connection.execute("DELETE FROM work_units WHERE kind = 'part' AND key = ?", (key,))
-            self._partials.discard(key)
+
+    # Transactions
+
+    def begin(self) -> None:
+        """Forget what the last transaction has written, if it was undone."""
+        self._describing.clear()
+
+    def committed(self) -> None:
+        """Remember what the transaction has written."""
+        self._described |= self._describing
+        self._describing.clear()
 
     # Finished results
 
@@ -152,11 +164,11 @@ class TestLedger:
             ),
         )
         for table, key, values in rows:
-            if key.bytes not in self._described:
+            if key.bytes not in self._described | self._describing:
                 marks = ", ".join("?" * (len(values) + 1))
                 query = f"INSERT OR IGNORE INTO {table} VALUES ({marks})"
                 connection.execute(query, (key.bytes, *values))
-                self._described.add(key.bytes)
+                self._describing.add(key.bytes)
         return {
             "id": ids.new().bytes,
             "test": test.id.bytes,

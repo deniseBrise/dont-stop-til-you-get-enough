@@ -11,6 +11,8 @@ import numpy as np
 import pytest
 
 from dontstop.catalog.draws import Draws
+from dontstop.jobs.ledger import TestLedger
+from tests.fakes import fake_history
 from tests.jobs.office import Office, Stopwatch, catalog_of, model_of
 
 SIX = {"bonus": ["no", "yes"], "level": [1, 2], "tickets": [1, 2]}
@@ -284,6 +286,48 @@ def test_a_setting_that_is_not_playable_any_more_fails_without_being_tried(offic
     done = office.finish(waiting)
     assert (done.results, done.failed, done.settled) == (2, 1, 2)
     assert "plus jouable" in done.note
+
+
+def refused(office, test):
+    """Save a failure before the first trial, as when the check has refused a model."""
+    saved = office.test(test)
+    game, model = office.catalog.game(saved.game), office.catalog.model(saved.model)
+    history = office.histories.get(saved.history)
+    planners = saved.definition.planners(game, model, history.draws)
+    ledger = TestLedger(office.database, saved, planners)
+    play = next(ledger.plays())
+    with office.database.write() as connection:
+        ledger.save_failure(play, False, "Le modèle fictif est refusé.")(connection)
+    office.supervisor.store.update(test, state="paused")
+
+
+def test_a_failure_before_the_first_trial_is_counted_once(offices):
+    office = offices()
+    office.supervisor.held = True
+    test = office.launch(tickets=[1, 2])
+    refused(office, test)
+
+    office.supervisor.relaunch_queue()
+
+    done = office.finish(test)
+    assert (done.results, done.failed, done.settled, done.computed) == (2, 1, 2, 1)
+    assert done.note is None
+    assert len(office.rows(test, "id")) == 2
+
+
+def test_a_failure_on_an_old_history_is_tried_on_the_latest_one(offices):
+    """The test has played nothing: it takes the latest history, and starts from nothing."""
+    office = offices()
+    office.supervisor.held = True
+    test = office.launch(tickets=[1, 2])
+    refused(office, test)
+    office.histories.save("fake-quick", fake_history(13))
+
+    office.supervisor.relaunch_queue()
+
+    done = office.finish(test)
+    assert (done.results, done.failed, done.settled, done.computed) == (2, 0, 2, 2)
+    assert len(office.rows(test, "id")) == 2
 
 
 def test_quitting_pauses_the_test(offices):

@@ -30,6 +30,7 @@ from dontstop.ranking.score import LEAST, Weights, change_weight
 from dontstop.storage.database import DatabaseError
 from dontstop.ui import parts
 from dontstop.ui.results import (
+    WEAKNESSES,
     indicator_name,
     known,
     loss_text,
@@ -749,6 +750,8 @@ def _detail(session: Session, board: Board, standing: Standing, weights: Weights
     else:
         reasons = [each for each in board.mentions(row) if each in WITHOUT_RANK]
         lines.append(html.P(f"Il n'a pas de rang : {', '.join(reasons)}."))
+    if board.weaknesses[row]:
+        lines.append(html.P(WEAKNESSES[board.weaknesses[row]]))
     bounds = ""
     if known(half):
         least, most = max(0.0, value - half), value + half

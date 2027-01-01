@@ -4,17 +4,21 @@ It asks for the tickets first, then works out the short chances. A new demand in
 a chance, which goes on afterwards from what is saved.
 """
 
+import logging
+import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
 from uuid import UUID
 
 from dontstop.evaluation.passes import Passes
 from dontstop.jobs.demand import Demand, DemandFlow
-from dontstop.jobs.lane import Lane
+from dontstop.jobs.lane import Lane, why_not_saved
 from dontstop.jobs.speeds import Speeds
 from dontstop.jobs.store import SavedTest, TestStore
 from dontstop.jobs.units import Scene
 from dontstop.storage.database import Database
+
+log = logging.getLogger(__name__)
 
 CLOSED = "L'appli a été fermée avant la fin de ce calcul."
 
@@ -27,9 +31,11 @@ class Reserve:
         clock: Callable[[], datetime],
         start: Callable[[Lane, SavedTest], bool],
         scene: Callable[[Demand], Scene],
+        record: Callable[..., None],
     ):
         """`start` gives a saved test to a lane, or says that it cannot be done any more.
-        `scene` sets up the workers for a demand."""
+        `scene` sets up the workers for a demand. `record` changes the state of a test, even
+        if the disk cannot take it yet."""
         self.store = TestStore(database)
         self.database = database
         self.clock = clock
@@ -40,6 +46,7 @@ class Reserve:
         """The chance that is being worked out."""
         self._start = start
         self._scene = scene
+        self._record = record
         self._after = "waiting"
         """State of the current chance once it is interrupted."""
         self._look = True
@@ -50,7 +57,7 @@ class Reserve:
         """Look at what the last session has left. Nothing goes on by itself."""
         for test in self.store.brief():
             if test.state != "stopped":
-                self.store.update(test.id, state="stopped", cause=CLOSED)
+                self._record(test.id, state="stopped", cause=CLOSED)
 
     def ask(self, demand: Demand) -> None:
         """Ask for tickets. A demand that was still running is given up."""
@@ -95,13 +102,28 @@ class Reserve:
         if closing:
             return
         if self.demand is not None and self.demand.state == "waiting":
-            self._begin_demand(self.demand)
+            try:
+                self._begin_demand(self.demand)
+            except (sqlite3.Error, OSError) as error:
+                log.exception("a demand could not start")
+                self.demand.state, self.demand.cause = "failed", why_not_saved(error)
         elif self._look:
             self._look = False
-            for test in self.store.brief():
-                if test.state == "waiting" and self._start(self.lane, test):
+            self._begin_chance()
+
+    def _begin_chance(self) -> None:
+        for test in self.store.brief():
+            if test.state != "waiting":
+                continue
+            try:
+                if self._start(self.lane, test):
                     self.brief, self._after = test.id, "waiting"
-                    break
+                    return
+            except (sqlite3.Error, OSError) as error:
+                log.exception("a chance could not start")
+                self.lane.flow = None
+                self._record(test.id, state="stopped", cause=why_not_saved(error))
+                return
 
     def _begin_demand(self, demand: Demand) -> None:
         demand.state = "running"
@@ -125,13 +147,13 @@ class Reserve:
             return
         test, self.brief = self.brief, None
         if problem is not None:
-            self.store.update(test, state="stopped", cause=problem)
+            self._record(test, state="stopped", cause=problem)
         elif finished:
             ended = datetime.now(UTC).isoformat()
-            self.store.update(test, state="finished", cause=None, ended=ended)
+            self._record(test, state="finished", cause=None, ended=ended)
         else:
             cause = CLOSED if self._after == "stopped" else None
-            self.store.update(test, state=self._after, cause=cause)
+            self._record(test, state=self._after, cause=cause)
 
     def interrupt(self, cause: str) -> None:
         """Give everything up after an unexpected error."""
@@ -140,5 +162,5 @@ class Reserve:
         if self.demand is not None and not self.demand.over:
             self.demand.state, self.demand.cause = "failed", cause
         if self.brief is not None:
-            self.store.update(self.brief, state="stopped", cause=cause)
+            self._record(self.brief, state="stopped", cause=cause)
             self.brief = None

@@ -13,6 +13,7 @@ DELAYS = (1, 2, 4)
 TIMEOUT = 30.0
 LARGEST = 20 * 1024 * 1024
 REFUSALS = (401, 403, 429)
+DAMAGED = "La réponse du site est incomplète ou abîmée."
 AGENT = "Mozilla/5.0 (compatible; lottery-history)"
 
 
@@ -40,17 +41,16 @@ def _unpacker(encoding: str | None) -> Callable[[bytes | None], bytes]:
     if (encoding or "").strip().lower() != "gzip":
         return lambda packed: packed or b""
     decoder = zlib.decompressobj(wbits=31)
-    damaged = "La réponse du site est incomplète ou abîmée."
 
     def unpack(packed: bytes | None) -> bytes:
         if packed is None:
             if not decoder.eof:
-                raise DownloadError(damaged)
+                raise DownloadError(DAMAGED)
             return b""
         try:
             return decoder.decompress(packed, LARGEST + 1)
         except zlib.error as error:
-            raise DownloadError(damaged) from error
+            raise DownloadError(DAMAGED) from error
 
     return unpack
 
@@ -118,7 +118,9 @@ class Client:
         try:
             with self._opener.open(request, timeout=self.timeout) as answer:
                 unpack = _unpacker(answer.headers.get("Content-Encoding"))
+                expected, received = answer.headers.get("Content-Length"), 0
                 while packed := answer.read1(65536):
+                    received += len(packed)
                     chunk = unpack(packed)
                     chunks.append(chunk)
                     size += len(chunk)
@@ -127,6 +129,9 @@ class Client:
                     if time.monotonic() > deadline:
                         raise DownloadError("Le site met trop de temps à répondre.")
                 unpack(None)
+                # A connection that drops looks like the end of the answer.
+                if expected is not None and expected.isdigit() and received < int(expected):
+                    raise DownloadError(DAMAGED)
         except urllib.error.HTTPError as error:
             error.close()
             if error.code in REFUSALS:

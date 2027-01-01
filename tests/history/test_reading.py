@@ -142,3 +142,12 @@ def test_a_game_without_a_second_draw_does_not_need_its_columns():
     ]
 
     assert "second" not in Single().read_history(fake_file(rows)).draws.columns
+
+
+def test_a_damaged_zip_is_said_to_be_damaged_wherever_the_damage_is():
+    content = zip_bytes(csv_bytes(fake_rows()))
+    for place in range(40, len(content) - 120, 37):
+        damaged = bytearray(content)
+        damaged[place] ^= 0xFF
+        with pytest.raises(HistoryError, match="abîmé ou illisible"):
+            Loto().read_history(HistoryFile("fake.zip", bytes(damaged)))

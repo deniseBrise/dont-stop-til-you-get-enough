@@ -148,7 +148,7 @@ def coverage(
         ]
         state = _state(results, fresh, coming)
         states.append(state)
-        if state == MISSING:
+        if state in LEFT:
             for test, result in fresh:
                 if result == "computed" and test.can_resume and test.state == "stopped":
                     resumable[test.id] = test

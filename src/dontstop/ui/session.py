@@ -1,6 +1,7 @@
 """The state of the app while it runs, shared by every screen."""
 
 import logging
+import sqlite3
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
@@ -17,7 +18,7 @@ from dontstop.history.client import Client, DownloadError
 from dontstop.history.reading import HistoryError
 from dontstop.history.store import Histories, HistoryVersion
 from dontstop.history.update import Report, Updater
-from dontstop.jobs.store import TestStore
+from dontstop.jobs.store import SavedTest, TestStore
 from dontstop.jobs.supervisor import Supervisor
 from dontstop.ranking.board import Installed
 from dontstop.ranking.score import Weights, default_weights
@@ -28,6 +29,11 @@ from dontstop.storage.folder import DataFolder
 log = logging.getLogger(__name__)
 
 KEPT_LISTS = 5
+UNREADABLE = (
+    "Vos données ne peuvent pas être ouvertes : leur fichier est abîmé, ou leur dossier est "
+    "protégé ou plein. Elles sont dans {folder.path}. Vérifiez ce dossier, puis relancez l'appli. "
+    "Le détail est dans le journal : {folder.log}"
+)
 
 
 class Errand:
@@ -75,10 +81,10 @@ class Session:
         """Open the data, then load the games and the models."""
         try:
             self.database = Database(self.folder.database, progress=self._converted)
-        except (DatabaseError, OSError) as error:
+        except (DatabaseError, OSError, sqlite3.Error) as error:
             log.exception("the data cannot be opened")
             known = isinstance(error, DatabaseError)
-            self.problem = str(error) if known else "Le dossier de données ne peut pas être ouvert."
+            self.problem = str(error) if known else UNREADABLE.format(folder=self.folder)
             return
         self.histories = Histories(self.database)
         self.updater = Updater(self.database, self.folder)
@@ -149,6 +155,11 @@ class Session:
     def table(self, game: Game, history: HistoryVersion) -> GameTable:
         """Prices and tickets of every setting, worked out once for each history."""
         return _table(game, history.id, self)
+
+    def every_test(self) -> list[SavedTest]:
+        """Every test, latest first, as it really is even if the disk is full."""
+        tests = self.tests.all()
+        return tests if self.supervisor is None else list(map(self.supervisor.seen, tests))
 
     def installed(self, game: str) -> Installed:
         """What is up to date now for a game."""

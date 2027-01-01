@@ -502,6 +502,8 @@ def _job(session: Session, test: SavedTest, ahead: SavedTest | None) -> html.Div
     reason = test.cause
     if test.state == "waiting" and ahead is not None:
         reason = f"Attend que le test n° {ahead.number}, en pause, soit repris ou arrêté."
+        if ahead.kind != "test":
+            reason = "Attend que la chance d'une prédiction, en pause, soit reprise ou arrêtée."
     names = f"{test.names['game']}, {test.names['model'].lower()}"
     return html.Div(
         [
@@ -524,7 +526,7 @@ def _job(session: Session, test: SavedTest, ahead: SavedTest | None) -> html.Div
 
 def _jobs(session: Session) -> list:
     # A short calculation is only shown with its prediction.
-    tests = [test for test in session.tests.all() if test.kind != "brief"]
+    tests = [test for test in session.every_test() if test.kind != "brief"]
     if not tests:
         return [html.P("Aucun test pour l'instant.", className="small")]
     queue = sorted((test for test in tests if test.place is not None), key=lambda test: test.place)
@@ -991,7 +993,7 @@ def register(app: Dash, session: Session) -> None:
         """Show the tests again when one of them has moved."""
         supervisor = session.supervisor
         moving = []
-        for test in session.tests.all()[:200]:
+        for test in session.every_test()[:200]:
             progress = supervisor.progress(test) if supervisor and test.place else 0
             moving.append((test.number, test.state, round(progress, 3), test.settled, test.cause))
         state = repr((moving, supervisor is not None and supervisor.held))

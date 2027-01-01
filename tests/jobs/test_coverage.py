@@ -198,7 +198,10 @@ def test_an_old_result_is_out_of_date_even_if_a_new_test_stopped_too_early(world
             connection, test, 1, game=world.game.key, stakes=(STAKE,), state="computed", **keys
         )
 
-    assert states(look(world))["no", None, 1] == OUTDATED
+    found = look(world)
+
+    assert states(found)["no", None, 1] == OUTDATED
+    assert [test.number for test in found.resumable] == [2]  # what it has played is kept
 
 
 def test_a_model_that_was_refused_is_not_tried_again(world):

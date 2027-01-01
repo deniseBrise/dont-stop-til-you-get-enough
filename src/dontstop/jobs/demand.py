@@ -29,6 +29,10 @@ class Demand:
     draws: tuple[NextDraw, ...]
     """Draws without these tickets yet."""
     history: HistoryVersion
+    count: int = 1
+    """Draws that the user has asked for, those already predicted included."""
+    chance_settled: bool = False
+    """Whether the chance of winning that comes with this demand was started, or left aside."""
     state: Literal["waiting", "running", "done", "stopped", "failed"] = "waiting"
     cause: str | None = None
 

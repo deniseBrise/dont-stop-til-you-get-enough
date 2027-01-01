@@ -50,6 +50,15 @@ def value_text(name: str, value: float, half: float | None, stake: float) -> str
     )
 
 
+WEAKNESSES = {
+    "variety": "Les grilles manquent de variété : les mêmes reviennent trop souvent pour que le "
+    "retour et les gros gains, qui tiennent à de rares tirages, puissent être mesurés.",
+    "passes": "Les passages sont trop peu nombreux pour mesurer le retour et les gros gains. Un "
+    "test avec plus de passages peut y suffire.",
+}
+"""Why a margin is not reliable, for the user to know what to do about it."""
+
+
 def loss_text(value: float) -> str:
     """Write the average loss that comes with a return, or nothing if it loses nothing."""
     return f"{french.number(1 - value, 2)} € perdu" if value < 1 else ""

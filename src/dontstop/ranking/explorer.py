@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC
 from functools import cached_property
 
 import numpy as np
@@ -24,7 +25,6 @@ PLAIN = {
     "stake": "stake",
     "real_stake": "real_stake",
     "trials": "trials",
-    "created": "created",
 }
 """Columns that are read or worked out in the same way for every test."""
 
@@ -114,8 +114,12 @@ class Explorer:
             conditions.append("variant IN (SELECT id FROM temp.kept_variants)")
         for name, bounds in query.ranges.items():
             expression = self._expression(name, query)
-            if name == "created":
-                expression = "substr(created, 1, 10)"
+            if name == "created":  # the day that is shown, on this computer
+                days = {
+                    key: f"'{test.created.astimezone().date().isoformat()}'"
+                    for key, test in self._tests.items()
+                }
+                expression = self._by_test(days)
             for sign, bound in ((">=", bounds.low), ("<=", bounds.high)):
                 if bound is not None:
                     conditions.append(f"{expression} {sign} ?")
@@ -168,6 +172,12 @@ class Explorer:
         if name == "test":
             numbers = {test: str(self._tests[test].number) for test in self._tests}
             return self._by_test(numbers)
+        if name == "created":
+            moments = {
+                key: f"'{test.created.astimezone(UTC).isoformat()}'"
+                for key, test in self._tests.items()
+            }
+            return self._by_test(moments)
         if name == "score":
             return self._by_test(
                 {key: self._score(test, query) for key, test in self._tests.items()}

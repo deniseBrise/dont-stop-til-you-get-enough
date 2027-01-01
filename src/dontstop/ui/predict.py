@@ -13,6 +13,7 @@ from dontstop.catalog.choices import Form
 from dontstop.catalog.game import Game, Match, NextDraw
 from dontstop.evaluation.calls import CallError
 from dontstop.history.calendar import PARIS
+from dontstop.jobs.demand import Demand
 from dontstop.jobs.ledger import check_name, checked_grains
 from dontstop.jobs.names import describe_parameter
 from dontstop.jobs.store import SavedTest
@@ -59,7 +60,7 @@ def layout(session: Session, key: str | None, asked=None, **_) -> list:
         return [title, parts.empty("Aucun réglage testé pour l'instant", text, link)]
     options = _offered(session, key, tests)
     chosen = (asked or {}).get("resultat") or session.database.preference(f"prediction {key}")
-    if not chosen or not _exists(session, chosen):
+    if not chosen or not _exists(session, key, chosen):
         chosen = options[0]["value"]
     if chosen not in [option["value"] for option in options]:
         options.insert(0, _option(session, chosen))
@@ -124,12 +125,14 @@ def layout(session: Session, key: str | None, asked=None, **_) -> list:
     ]
 
 
-def _exists(session: Session, result: str) -> bool:
+def _exists(session: Session, game: str, result: str) -> bool:
+    """Tell if this is a result of this game: the address can name one of another game."""
     try:
         key = bytes.fromhex(result)
     except ValueError:
         return False
-    return session.database.one("SELECT 1 FROM results WHERE id = ?", (key,)) is not None
+    query = "SELECT 1 FROM results WHERE id = ? AND game = ? AND stake > 0"
+    return session.database.one(query, (key, game)) is not None
 
 
 def _option(session: Session, result: str) -> dict:
@@ -653,6 +656,20 @@ def _checked_section(session: Session, game: Game, opened: str | None, page: int
 # The screen
 
 
+def _agreed(session: Session, demand: Demand, count: int) -> bool:
+    """Tell if the user has just agreed to the chance of winning that is shown.
+
+    Asking for some draws is an agreement for these draws and this history, and only once:
+    looking at other draws, or updating the history, starts nothing.
+    """
+    now = session.history(demand.wish.game.key).id
+    asked_for = demand.count, demand.history.id
+    if not demand.over or demand.chance_settled or asked_for != (count, now):
+        return False
+    demand.chance_settled = True
+    return True
+
+
 def _predicted(session: Session, wish: Wish, count: int, shown: str | None, page: int) -> tuple:
     """Everything about the tickets to play, and the days that can be shown."""
     demand = session.supervisor.demand
@@ -708,7 +725,7 @@ def _predicted(session: Session, wish: Wish, count: int, shown: str | None, page
                 **{"aria-label": "Tirage affiché"},
             )
         )
-    asked = mine and demand.over
+    asked = mine and _agreed(session, demand, count)
     lines.append(
         html.Div(
             [

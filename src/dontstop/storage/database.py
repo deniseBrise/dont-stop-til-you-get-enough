@@ -277,8 +277,12 @@ class Database:
                 self.path, timeout=WAIT, isolation_level=None, check_same_thread=False
             )
             connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA journal_mode = WAL")
-            connection.execute("PRAGMA synchronous = FULL")
+            try:
+                connection.execute("PRAGMA journal_mode = WAL")
+                connection.execute("PRAGMA synchronous = FULL")
+            except sqlite3.Error:  # not a database, or a folder that is protected
+                connection.close()
+                raise
             self._local.handle = handle = _Handle(connection)
             self._local.generation = self._generation
         return handle.connection

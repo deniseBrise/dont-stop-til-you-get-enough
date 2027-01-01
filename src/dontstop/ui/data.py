@@ -14,7 +14,7 @@ from dontstop.ranking.explorer import Explorer, Query, Range
 from dontstop.ranking.mentions import mentions
 from dontstop.ui import histogram, parts
 from dontstop.ui.compare import OBJECTIVE_NAMES, no_results, tabs, with_results
-from dontstop.ui.results import digits, indicator_name, known
+from dontstop.ui.results import WEAKNESSES, digits, indicator_name, known
 from dontstop.ui.session import Session
 
 PAGE = 100
@@ -473,7 +473,10 @@ def register(app: Dash, session: Session) -> None:
         if not selected:
             return no_update
         result = bytes.fromhex(selected[0]["id"])
-        row = session.database.one("SELECT tally FROM result_details WHERE id = ?", (result,))
+        query = "SELECT tally, weakness FROM results JOIN result_details USING (id) WHERE id = ?"
+        row = session.database.one(query, (result,))
         if row is None or row["tally"] is None:
             return html.P("La répartition de ce résultat n'est pas enregistrée.")
-        return [html.H3("Répartition des essais"), histogram.draw(Tally.from_bytes(row["tally"]))]
+        drawn = histogram.draw(Tally.from_bytes(row["tally"]))
+        why = html.P(WEAKNESSES[row["weakness"]]) if row["weakness"] else None
+        return [html.H3("Répartition des essais"), drawn, why]

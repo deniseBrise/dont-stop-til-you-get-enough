@@ -3,6 +3,7 @@
 import csv
 import io
 import zipfile
+import zlib
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
@@ -54,6 +55,17 @@ def official_rows(file: HistoryFile) -> list[dict[str, str]]:
     return [{name: value or "" for name, value in row.items() if name} for row in rows]
 
 
+DAMAGED = (
+    zipfile.BadZipFile,
+    zlib.error,
+    NotImplementedError,
+    RuntimeError,
+    OSError,
+    EOFError,
+)
+"""Everything that reading a damaged ZIP can raise."""
+
+
 def _unzip(content: bytes) -> bytes:
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
@@ -62,7 +74,7 @@ def _unzip(content: bytes) -> bytes:
                 raise HistoryError("Ce fichier ZIP ne contient aucun fichier CSV.")
             with archive.open(names[0]) as member:
                 return member.read(LARGEST + 1)
-    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, OSError, EOFError) as error:
+    except DAMAGED as error:
         raise HistoryError("Ce fichier ZIP est abîmé ou illisible.") from error
 
 

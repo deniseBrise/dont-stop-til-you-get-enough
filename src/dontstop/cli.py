@@ -13,7 +13,7 @@ from collections.abc import Sequence
 
 from dontstop.catalog.discovery import app_folders, read_source
 from dontstop.jobs.process import app_fingerprint
-from dontstop.storage.folder import DataFolder
+from dontstop.storage.folder import VARIABLE, DataFolder
 from dontstop.storage.lock import AppLock
 from dontstop.ui.app import create_app, serve
 from dontstop.ui.session import Session
@@ -64,9 +64,15 @@ def files_fingerprint() -> str:
 def main(arguments: Sequence[str] | None = None) -> int:
     """Start the app, or open the one that is already running."""
     options = parse(sys.argv[1:] if arguments is None else arguments)
-    folder = DataFolder.default()
-    lock = AppLock(folder)
-    if not lock.take():
+    try:
+        folder = DataFolder.default()
+        lock = AppLock(folder)
+        alone = lock.take()
+    except OSError as error:
+        print(f"Le dossier de données ne peut pas être utilisé : {error.filename}")
+        print(f"Vérifiez vos droits sur ce dossier, ou choisissez-en un autre avec {VARIABLE}.")
+        return 1
+    if not alone:
         return _open_the_other(lock, options)
     try:
         return _run(folder, lock, options)

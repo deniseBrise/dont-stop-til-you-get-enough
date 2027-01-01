@@ -3,8 +3,10 @@
 import atexit
 import contextlib
 import logging
+import sqlite3
 import threading
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime
 from functools import cache
 from multiprocessing.connection import wait
@@ -27,7 +29,7 @@ from dontstop.jobs.definition import Definition
 from dontstop.jobs.demand import Demand
 from dontstop.jobs.estimate import Estimate, estimate
 from dontstop.jobs.flow import Flow
-from dontstop.jobs.lane import Lane
+from dontstop.jobs.lane import Lane, why_not_saved
 from dontstop.jobs.ledger import TestLedger, check_key, check_name, checked_grains
 from dontstop.jobs.process import CONTEXT
 from dontstop.jobs.reserve import Reserve
@@ -59,6 +61,8 @@ ABANDONED = (
     "Le moteur de calcul, le jeu ou le modèle a changé, ou n'est plus proposé : ce calcul est "
     "abandonné."
 )
+SHOWN = ("state", "cause", "place", "lost")
+"""What a state that is not saved yet can change in a test."""
 BRIEF = 10.0
 """Seconds under which the chance of a prediction is worked out without asking."""
 CHANCE_PASSES = 100
@@ -106,8 +110,12 @@ class Supervisor:
         self._held: set[UUID] = set()
         self.clock = clock
         self._lane = Lane(database, cores, fingerprint)
-        self._reserve = Reserve(database, fingerprint, clock, self._start, self._scene_of)
+        self._reserve = Reserve(
+            database, fingerprint, clock, self._start, self._scene_of, self._record
+        )
         self._current: UUID | None = None
+        self._unsaved: dict[UUID, dict] = {}
+        """States that the disk could not take yet. Nothing starts before they are saved."""
         self._after: str | None = None
         """State that the current test takes once its workers have stopped."""
         self._lock = threading.RLock()
@@ -123,7 +131,7 @@ class Supervisor:
         with self._lock:
             for test in self.store.queue():
                 if test.state == "running":
-                    self.store.update(test.id, state="paused")
+                    self._record(test.id, state="paused")
             self._reserve.begin()
             self._give_up_lost_tests()
             self._held = {test.id for test in self.store.queue()}
@@ -160,7 +168,7 @@ class Supervisor:
                     for lane in lanes:
                         lane.tick()
                     self._move_on()
-                    self._reserve.move_on(self._quitting)
+                    self._reserve.move_on(self._quitting or bool(self._unsaved))
                     busy = any(lane.flow is not None for lane in lanes)
                     if self._quitting and not busy:
                         return
@@ -181,8 +189,35 @@ class Supervisor:
         self._lane.flow = None
         self._reserve.interrupt(cause)
         if self._current is not None:
-            self.store.update(self._current, state="paused", cause=cause)
+            self._record(self._current, state="paused", cause=cause)
             self._current = None
+
+    # States, even when the disk is full
+
+    def _record(self, test: UUID, **values) -> None:
+        """Change a test, now or as soon as the disk allows it."""
+        try:
+            self.store.update(test, **values)
+        except (sqlite3.Error, OSError):
+            log.exception("the state of a test could not be saved")
+            self._unsaved[test] = self._unsaved.get(test, {}) | values
+
+    def _save_states(self) -> bool:
+        """Try again to save the states that are only in memory, and tell if all of them are."""
+        for test, values in list(self._unsaved.items()):
+            try:
+                self.store.update(test, **values)
+            except (sqlite3.Error, OSError):
+                return False
+            del self._unsaved[test]
+            self._look = True
+            self._reserve.wake()
+        return True
+
+    def seen(self, test: SavedTest) -> SavedTest:
+        """A test as it really is, even if the disk could not take its state yet."""
+        values = self._unsaved.get(test.id, {})
+        return replace(test, **{name: values[name] for name in SHOWN if name in values})
 
     # What the interface shows
 
@@ -240,6 +275,7 @@ class Supervisor:
     def resume(self, test: UUID) -> None:
         """Go on with a paused test, or put a stopped one at the end of the queue."""
         with self._lock:
+            self._save_states()
             saved = self.store.get(test)
             if saved is None or not saved.can_resume or test == self._current:
                 return
@@ -287,7 +323,7 @@ class Supervisor:
             if (found := known.get(draw.day)) is None
             or (found.history, found.engine, found.game_version) != now
         )
-        demand = Demand(wish, missing, history)
+        demand = Demand(wish, missing, history, count)
         with self._lock:
             if missing:
                 self._reserve.ask(demand)
@@ -308,7 +344,7 @@ class Supervisor:
         found = self.store.chance(chance_of(wish, draws), history.id)
         if found is None or not self._same_versions(found, wish.game, wish.model):
             return None
-        return None if found.lost else found
+        return None if found.lost else self.seen(found)
 
     def estimate_chance(self, wish: Wish, draws: int, table: GameTable) -> Estimate | None:
         """How long this chance would take, or None if the history is too short for it."""
@@ -321,9 +357,15 @@ class Supervisor:
         return estimate(planners, (0,), CHANCE_PASSES, speeds, 1, checks)
 
     def compute_chance(self, wish: Wish, draws: int, brief: bool) -> UUID:
-        """Work out this chance, apart if it is brief, otherwise after the tests."""
+        """Work out this chance, apart if it is brief, otherwise after the tests.
+
+        Two windows can ask for it at once: it is only worked out once.
+        """
         history = self.histories.current(wish.game.key)
         with self._lock:
+            found = self.find_chance(wish, draws)
+            if found is not None:
+                return found.id
             test = self.store.create(
                 wish.game,
                 wish.model,
@@ -347,9 +389,8 @@ class Supervisor:
         self._lane.halt()
 
     def _leave_queue(self, test: UUID, state: str, **values) -> None:
-        self.store.update(
-            test, state=state, place=None, ended=datetime.now(UTC).isoformat(), **values
-        )
+        ended = datetime.now(UTC).isoformat()
+        self._record(test, state=state, place=None, ended=ended, **values)
         self._held.discard(test)
         self.held = self.held and bool(self._held)
         self._look = True
@@ -366,7 +407,7 @@ class Supervisor:
             if not self._lane.over:
                 return
             self._end_current()
-        if self._quitting or self.held or not self._look:
+        if not self._save_states() or self._quitting or self.held or not self._look:
             return
         self._look = False
         queue = self.store.queue()
@@ -381,16 +422,22 @@ class Supervisor:
         if finished and lane.problem is None:
             self._leave_queue(test, "finished", cause=None)
         elif lane.problem is not None and after != "stopped":
-            self.store.update(test, state="paused", cause=lane.problem)
+            self._record(test, state="paused", cause=lane.problem)
         elif after == "stopped":
             self._leave_queue(test, "stopped")
         else:
-            self.store.update(test, state=after or "paused")
+            self._record(test, state=after or "paused")
 
     def _begin(self, test: SavedTest) -> bool:
         """Start a test, and return False if it cannot be: the next one is then looked at."""
-        if not self._start(self._lane, test):
-            return False
+        try:
+            if not self._start(self._lane, test):
+                return False
+        except (sqlite3.Error, OSError) as error:
+            log.exception("a test could not start")
+            self._lane.flow = None
+            self._record(test.id, state="paused", cause=why_not_saved(error))
+            return True
         self._current = test.id
         return True
 
@@ -465,9 +512,11 @@ class Supervisor:
         planners = test.definition.planners(game, model, version.draws)
         if not test.begun:
             counts = count_plays(planners, test.definition.stakes)
-            planned = test.results - test.failed
-            lost = test.failed + max(0, planned - counts[1])
-            self.store.refresh(test.id, game, model, version.id, counts, lost)
+            same = test.history == version.id and self._same_versions(test, game, model)
+            # What has failed before the first trial is only worth something if nothing changed.
+            failed = self.store.failures(test.id) if same else self.store.forget_failures(test.id)
+            lost = max(0, test.results - counts[1])
+            self.store.refresh(test.id, game, model, version.id, counts, lost, failed)
             test = self.store.get(test.id)
         return test, planners
 
@@ -544,7 +593,7 @@ class Supervisor:
                 cause = CHANGED
             if cause is not None:
                 cause = cause if test.kind == "test" else ABANDONED
-                self.store.update(test.id, state="stopped", place=None, lost=1, cause=cause)
+                self._record(test.id, state="stopped", place=None, lost=1, cause=cause)
 
 
 def next_draws(game: Game, now: datetime, count: int) -> tuple[NextDraw, ...]:

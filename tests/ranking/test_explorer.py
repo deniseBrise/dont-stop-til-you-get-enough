@@ -1,5 +1,7 @@
 """Every saved result of a game: sorted, filtered, and read a page at a time."""
 
+import time
+
 import numpy as np
 import pytest
 
@@ -67,7 +69,6 @@ def test_failed_settings_have_no_line(database, explorer):
         ("stake", "stake"),
         ("real_stake", "real_stake"),
         ("trials", "trials"),
-        ("created", "created"),
     ],
 )
 @pytest.mark.parametrize("down", [False, True])
@@ -157,7 +158,7 @@ def test_tests_models_and_dates_are_filtered(explorer):
     assert len(ask(explorer, models=["fake-model"])) == 40
     assert len(ask(explorer, models=["another"])) == 0
     assert len(ask(explorer, ranges={"stake": Range(high=11_000)})) == 20
-    day = first.created.date().isoformat()
+    day = first.created.astimezone().date().isoformat()
     assert len(ask(explorer, ranges={"created": Range(low=day)})) == 40
     assert len(ask(explorer, ranges={"created": Range(high="2000-01-01")})) == 0
 
@@ -187,3 +188,26 @@ def test_a_page_at_the_end_of_the_table(explorer):
     every = column(explorer, order, "v0")
 
     assert [row["v0"] for row in explorer.rows(order, 30, 50)] == every[30:]
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="the time zone cannot be changed here")
+def test_dates_are_those_of_the_test_as_they_are_shown(database, monkeypatch):
+    """At 0:30 in Paris on 2 January, it is still 1 January in universal time."""
+    monkeypatch.setenv("TZ", "Europe/Paris")
+    time.tzset()
+    with database.write() as connection:
+        for number, moment in ((1, "2027-01-01T12:00:00"), (2, "2027-01-01T23:30:00")):
+            test = add_test(connection, number, HISTORY, created=f"{moment}+00:00")
+            add_results(connection, test, 1, seed=number, created=f"{moment}+00:00")
+    explorer = Explorer(database, TestStore(database).all("fake"))
+
+    def numbers(**options):
+        order = ask(explorer, **options)
+        return [explorer.test_of(row).number for row in explorer.rows(order, 0, 9)]
+
+    assert numbers(ranges={"created": Range(low="2027-01-02")}) == [2]
+    assert numbers(ranges={"created": Range(high="2027-01-01")}) == [1]
+    assert numbers(sort="created") == [1, 2]
+    assert numbers(sort="created", down=True) == [2, 1]
+    monkeypatch.undo()
+    time.tzset()

@@ -88,6 +88,12 @@ class Ledger(Protocol):
 
     def save_check(self, unit: CheckUnit, grain: int, problem: str | None) -> Write: ...
 
+    def begin(self) -> None:
+        """Called at the start of each transaction."""
+
+    def committed(self) -> None:
+        """Called once a transaction has succeeded."""
+
 
 @dataclass(eq=False)
 class _ChainWork:
@@ -438,6 +444,7 @@ class Flow:
 
     def save(self, connection) -> None:
         """Save everything that came back, in the transaction of the caller."""
+        self.ledger.begin()
         for write in self._writes:
             write(connection)
         for work in self._works.values():
@@ -455,6 +462,7 @@ class Flow:
 
     def saved(self) -> None:
         """Go on with what was waiting for the transaction, once it has succeeded."""
+        self.ledger.committed()
         self._writes.clear()
         self.urgent = False
         for work in self._works.values():
