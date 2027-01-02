@@ -94,6 +94,7 @@ window.dash_clientside.frame.settle = function (shown, boxes, models, id) {
   const api = document.getElementById(id) && window.dash_ag_grid.getApi(id);
   if (!shown || !api) return window.dash_clientside.no_update;
   const sort = api.getColumnState().filter((column) => column.sort);
+  sort.sort((one, other) => one.sortIndex - other.sortIndex);
   const now = [sort.map((column) => [column.colId, column.sort]), api.getFilterModel()];
   const same = JSON.stringify([...now, boxes, models]) === JSON.stringify(shown);
   return same ? "busy" : window.dash_clientside.no_update;

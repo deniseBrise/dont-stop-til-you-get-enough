@@ -265,7 +265,8 @@ class Bench:
         timeline = self.timeline(made_up)
 
         def tickets(count: int) -> np.ndarray:
-            return np.stack(self._answers(ticket_chain(play, count, passage), timeline))
+            chain = ticket_chain(self.model, play, count, passage, self.scene.test)
+            return np.stack(self._answers(chain, timeline))
 
         more = tickets(play.count + 1) if play.extra else None
         return source.run(tickets(play.count), more, rng)
@@ -384,8 +385,11 @@ def law_chain(model: Model, play: Play, test: UUID) -> Chain:
     )
 
 
-def ticket_chain(play: Play, count: int, passage: Passage) -> Chain:
-    """Chain of the tickets that a pass plays, for a model without a law."""
+def ticket_chain(model: Model, play: Play, count: int, passage: Passage, test: UUID) -> Chain:
+    """Chain of the tickets that a pass plays, for a model without a law.
+
+    Tickets typed by the user belong to their test: another one asks for its own.
+    """
     return Chain(
         play.game,
         play.model,
@@ -394,6 +398,7 @@ def ticket_chain(play: Play, count: int, passage: Passage) -> Chain:
         parameters_key(play.parameters),
         count,
         passage.id,
+        test=test if model.typed_tickets else None,
     )
 
 

@@ -243,6 +243,7 @@ def _grid(test: SavedTest) -> dag.AgGrid:
             "theme": {"function": parts.TABLE_THEME},
             "rowHeight": 84,
             "cacheBlockSize": PAGE,
+            "suppressMultiSort": True,
             "maxBlocksInCache": 10,
             "rowSelection": {
                 "mode": "singleRow",
@@ -389,6 +390,12 @@ def standing_of(session: Session, board: Board) -> tuple[Standing, Weights]:
     """Rank a board for the objective of the user."""
     weights = session.weights(board.names)
     return _standing(board, tuple(weights.items())), weights
+
+
+def count_beaten(board: Board, weights: Weights, filters: tuple) -> int:
+    """Count the beaten settings, among those that the filters keep."""
+    found = board.beaten(weights)
+    return int((found & board.matching(*_wanted(filters))).sum() if filters else found.sum())
 
 
 def _kept(filters_ids, filters_values) -> tuple:
@@ -541,10 +548,10 @@ def register(app: Dash, session: Session) -> None:
     )
     def find_beaten(shown, hide, numbers, stake, values, ids, key):
         """Look for beaten settings once the table is shown, as it takes longer."""
-        board, _, _ = current(key, numbers, stake, ids, values)
+        board, _, filters = current(key, numbers, stake, ids, values)
         if shown is None or board is None or board.too_many:
             return no_update, ""
-        count = int(board.beaten(session.weights(board.names)).sum())
+        count = count_beaten(board, session.weights(board.names), filters)
         text = french.count(count, "réglage battu", "réglages battus")
         if hide and count:
             text = french.count(count, "réglage masqué", "réglages masqués")

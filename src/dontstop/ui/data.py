@@ -241,6 +241,7 @@ def _grid(columns: list[dict], saved: dict) -> dag.AgGrid:
             "theme": {"function": parts.TABLE_THEME},
             "rowHeight": 56,
             "cacheBlockSize": PAGE,
+            "suppressMultiSort": True,
             "maxBlocksInCache": 10,
             "rowSelection": {
                 "mode": "singleRow",

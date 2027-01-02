@@ -89,6 +89,23 @@ def grow(office, count, change=None):
     office.histories.save("fake-quick", draws)
 
 
+@pytest.mark.parametrize("model", ["fixed", "fake-copied"])
+def test_typed_tickets_are_never_those_of_another_test(offices, model):
+    """A model that plays them may not describe its law: its answers hold for one test only."""
+    office = offices(draws=12, catalog=catalog_of(models=("fixed", "copied")))
+    drawn = {tuple(sorted(each)) for each in fake_history(12)["balls"].tolist()}
+    every = [(one, other) for one in range(1, 7) for other in range(one + 1, 7)]
+    never = next(pair for pair in every if pair not in drawn)
+    returns = []
+    for ticket in (min(drawn), never):
+        test = office.launch(model, passes=1, typed={"2": [list(ticket)]})
+        office.finish(test)
+        returns.append(office.rows(test, "v0")[0][0])
+
+    assert returns[0] > 0
+    assert returns[1] == 0
+
+
 @pytest.mark.parametrize(("change", "asked"), [(None, 3), (4, 3 + 7)])
 def test_only_new_situations_are_asked_again(offices, change, asked):
     office = offices(draws=12)
@@ -120,10 +137,12 @@ if __name__ == "__main__":
         if moment == "play":
             return test.begun and test.computed < test.results
         return test.settled > 0 and test.settled < test.results
+    end = time.monotonic() + 90
     while not reached():
-        if office.test(first).state == "finished":
+        # Too fast to be caught, and the test asks for a longer one. Or stopped by an error.
+        if office.test(first).state not in ("waiting", "running") or time.monotonic() > end:
             office.close()
-            sys.exit()  # too fast to be caught: the test asks for a longer one
+            sys.exit()
         time.sleep(0.005)
     pids = [seat.worker.process.pid for seat in office.supervisor._lane.seats]
     print(*pids, flush=True)

@@ -1,7 +1,9 @@
 """Opening the data, when something is wrong with them."""
 
 import os
+import sqlite3
 import sys
+import time
 
 import pytest
 
@@ -55,3 +57,21 @@ def test_the_command_explains_a_folder_it_cannot_use(tmp_path, monkeypatch, caps
     said = capsys.readouterr().out
     assert str(tmp_path / "fake") in said
     assert "DONTSTOP_DATA_DIR" in said
+
+
+def test_a_full_disk_is_not_the_fault_of_the_game(tmp_path, monkeypatch):
+    session = open_session(tmp_path)
+    game = session.games()[0]
+
+    def full():
+        raise sqlite3.OperationalError("database or disk is full")
+
+    try:
+        session.run_errand(game, "Lecture fictive…", full)
+        while session.errand.running:
+            time.sleep(0.01)
+
+        assert "disque est plein" in session.errand.problem
+        assert game.name not in session.errand.problem
+    finally:
+        session.close()

@@ -96,11 +96,15 @@ def test_an_estimate_is_quick_even_with_everything_ticked():
     database = Database(":memory:")
     speeds = Speeds(database, RandomModel(), 1_119)
     stakes = [20_000 * (number + 1) for number in range(50)]
-    began = time.monotonic()
+    spent = []
+    for _ in range(3):  # the best of a few tries: this is about the code, not the computer
+        began = time.perf_counter()
+        planner = Planner(
+            loto, RandomModel(), history, loto.every_setting(), parameters, None, table
+        )
+        counts, found = planner.count(stakes), estimate([planner], stakes, 100, speeds, 1)
+        spent.append(time.perf_counter() - began)
 
-    planner = Planner(loto, RandomModel(), history, loto.every_setting(), parameters, None, table)
-    counts, found = planner.count(stakes), estimate([planner], stakes, 100, speeds, 1)
-
-    assert time.monotonic() - began < 1
+    assert min(spent) < 1, spent
     assert counts[1] > 700_000
     assert found.total > 3600

@@ -1,3 +1,4 @@
+import hashlib
 import sqlite3
 import subprocess
 import sys
@@ -5,6 +6,7 @@ import threading
 
 import pytest
 
+from dontstop.predictions.store import PredictionStore
 from dontstop.storage.database import MIGRATIONS, Database, DatabaseError
 from dontstop.storage.folder import DataFolder
 
@@ -62,6 +64,65 @@ def test_the_real_database_is_created_with_uuid_keys(path):
             assert [(key["name"], key["type"]) for key in keys] == [("id", "BLOB")], table
     assert {"history_versions", "draws", "draw_answers", "passes", "preferences"} <= set(tables)
     database.close()
+
+
+RELEASED = {
+    1: "5e398176943dbece",
+    2: "a89abcada23b5d27",
+}
+"""Fingerprint of the tables after each migration. Data of the users exist with them: a
+migration of this list never changes. To change the tables, add another one, and its line."""
+
+
+@pytest.mark.parametrize("version", RELEASED)
+def test_a_released_migration_never_changes(path, version):
+    database = Database(path, MIGRATIONS[:version])
+    query = "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY rowid"
+    schema = "\n".join(row["sql"] for row in database.read(query))
+    database.close()
+
+    assert hashlib.sha256(schema.encode()).hexdigest()[:16] == RELEASED[version]
+    assert len(MIGRATIONS) == len(RELEASED)
+
+
+def test_predictions_of_the_first_version_are_still_there(path):
+    """Before, nothing told when the same tickets had been given again."""
+    old = Database(path, MIGRATIONS[:1])
+    with old.write() as connection:
+        for number, moment in enumerate(("2027-01-02T10:00", "2027-01-01T10:00"), start=1):
+            row = {
+                "id": bytes([number]) * 16,
+                "setting": b"s" * 16,
+                "day": f"2027-01-0{number + 2}",
+                "digest": bytes([number]) * 16,
+                "game": "fake",
+                "game_version": "1",
+                "model": "fake-model",
+                "version": "fictional",
+                "engine": 1,
+                "history": b"h" * 16,
+                "last_day": "2026-12-30",
+                "passage": b"p" * 16,
+                "result": b"r" * 16,
+                "play": '{"form": [2], "setting": {}, "parameters": {}, "typed": null}',
+                "extra": 0,
+                "tickets": bytes([number, 0, 5, 0]),
+                "deadline": "2027-01-09T19:15:00+00:00",
+                "created": f"{moment}:00+00:00",
+            }
+            names, marks = ", ".join(row), ", ".join("?" * len(row))
+            connection.execute(
+                f"INSERT INTO predictions ({names}) VALUES ({marks})", [*row.values()]
+            )
+    old.close()
+
+    database = Database(path)
+    found = PredictionStore(database).all("fake")
+    database.close()
+
+    assert [each.tickets.tolist() for each in found] == [[[2, 5]], [[1, 5]]]  # oldest first
+    assert found[0].latest == (found[0].history, 1, "1")
+    assert path.with_name("fake.backup.sqlite3").exists()
 
 
 def test_a_second_opening_changes_nothing(path):

@@ -311,10 +311,14 @@ class Lane:
             seat.worker.send(seat.number, message)
 
 
+def is_full(error: Exception) -> bool:
+    """Tell if an error comes from a disk without any room left."""
+    return "full" in str(error) or getattr(error, "errno", None) == errno.ENOSPC
+
+
 def why_not_saved(error: Exception) -> str:
     """Say what the user can do when the disk refuses to save."""
-    full = "full" in str(error) or getattr(error, "errno", None) == errno.ENOSPC
-    return DISK_FULL if full else CANNOT_SAVE
+    return DISK_FULL if is_full(error) else CANNOT_SAVE
 
 
 def _stage(scene: Scene) -> tuple:

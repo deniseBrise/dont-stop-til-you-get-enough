@@ -18,6 +18,7 @@ from dontstop.history.client import Client, DownloadError
 from dontstop.history.reading import HistoryError
 from dontstop.history.store import Histories, HistoryVersion
 from dontstop.history.update import Report, Updater
+from dontstop.jobs.lane import is_full
 from dontstop.jobs.store import SavedTest, TestStore
 from dontstop.jobs.supervisor import Supervisor
 from dontstop.ranking.board import Installed
@@ -29,6 +30,12 @@ from dontstop.storage.folder import DataFolder
 log = logging.getLogger(__name__)
 
 KEPT_LISTS = 5
+UNSAVED = {
+    True: "Le disque est plein : rien n'a été enregistré. Libérez de la place, puis recommencez.",
+    False: "L'historique n'a pas pu être enregistré. Vérifiez le disque et le dossier de données, "
+    "puis recommencez.",
+}
+"""What to say when an update cannot be saved, whether the disk is full or not."""
 UNREADABLE = (
     "Vos données ne peuvent pas être ouvertes : leur fichier est abîmé, ou leur dossier est "
     "protégé ou plein. Elles sont dans {folder.path}. Vérifiez ce dossier, puis relancez l'appli. "
@@ -214,6 +221,9 @@ class Session:
                 errand.report = action()
             except (DownloadError, HistoryError) as error:
                 errand.problem = str(error)
+            except (sqlite3.Error, OSError) as error:
+                log.exception("the history could not be saved")
+                errand.problem = UNSAVED[is_full(error)]
             except Exception:
                 log.exception("an errand failed")
                 errand.problem = (

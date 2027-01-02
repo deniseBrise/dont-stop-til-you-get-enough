@@ -322,7 +322,11 @@ class Flow:
             numbers = range(1, margin_passes(False) + 1) if margins else [grain]
             counts = [play.count, play.count + 1] if play.extra else [play.count]
             wanted = [
-                (ticket_chain(play, count, self.passes[number]), self.passes[number], made_up)
+                (
+                    ticket_chain(self.model, play, count, self.passes[number], self.test),
+                    self.passes[number],
+                    made_up,
+                )
                 for number in numbers
                 for count in counts
             ]

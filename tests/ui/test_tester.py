@@ -229,3 +229,33 @@ def test_typed_tickets_stay_when_the_user_reads_the_help(stage, visit):
 
     page.get_by_text("1. 2 5", exact=True).wait_for()
     page.get_by_role("button", name=re.compile("1 grille, complet")).wait_for()
+
+
+def test_replaying_an_old_test_keeps_the_tickets_being_typed(stage, visit):
+    app = stage()
+    app.add_history(draws=150)
+    page = visit(app)
+    count(page, "1 réglage")
+    page.get_by_role("radio", name=re.compile("Grille fixe")).check()
+
+    def add(*numbers):
+        for number in numbers:
+            page.locator("#draft").get_by_role("checkbox", name=str(number), exact=True).check()
+        page.get_by_role("button", name="Ajouter cette grille").click()
+
+    add(1, 3)
+    page.get_by_text("1. 1 3", exact=True).wait_for()
+    press(page, "Nombre de passages", "Home")
+    page.get_by_role("button", name="Lancer le test").click()
+    page.locator(".job", has_text="Test n° 1 ").filter(has_text="Terminé").wait_for(timeout=40_000)
+    add(2, 5)
+    page.get_by_text("2. 2 5", exact=True).wait_for()
+
+    page.get_by_role("button", name="Rejouer : test n° 1").click()
+    page.locator("#replay").get_by_role("button", name="Lancer le calcul").click()
+    page.locator(".job", has_text="Test n° 2 ").wait_for()
+    page.get_by_role("link", name="Aide", exact=True).click()
+    page.get_by_role("heading", name="Aide et vocabulaire").wait_for()
+    page.get_by_role("link", name="Tester", exact=True).click()
+
+    page.get_by_text("2. 2 5", exact=True).wait_for()

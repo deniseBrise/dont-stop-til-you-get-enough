@@ -949,7 +949,7 @@ def register(app: Dash, session: Session) -> None:
         if not found.can_start:
             return "Ce test ne peut pas être lancé.", no_update
         test = session.supervisor.launch(game, model, definition, passes, version, replay_of)
-        if definition.typed:
+        if definition.typed and replay_of is None:
             session.typed.pop(game.key, None)  # the next test starts from these ones
         number = session.tests.get(test).number
         return f"Le test n° {number} est dans la liste des calculs.", ""

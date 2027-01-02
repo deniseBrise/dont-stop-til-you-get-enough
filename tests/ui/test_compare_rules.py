@@ -82,3 +82,22 @@ def test_the_margin_of_the_jackpot_has_its_column(app):
 
     grid = next(each for each in shown if getattr(each, "id", None) == "data-table")
     assert "margin:jackpot" in [column["field"] for column in grid.columnDefs]
+
+
+def test_only_the_beaten_settings_that_the_filters_keep_are_counted(app):
+    board, _ = compare.board_of(app.session, "fake-quick", [1], None, ())
+    beaten = board.beaten(app.session.weights(board.names))
+    beaten[:] = True  # as if every setting was beaten by another
+    filters = (("game", "bonus", ("yes",)),)
+
+    assert compare.count_beaten(board, app.session.weights(board.names), ()) == 3
+    assert compare.count_beaten(board, app.session.weights(board.names), filters) == 1
+
+
+@pytest.mark.parametrize("name", ["ranking", "data-table"])
+def test_a_table_is_sorted_by_one_column_at_a_time(app, name):
+    screen = compare if name == "ranking" else data
+    shown = every(screen.layout(app.session, "fake-quick", asked={"tests": "1"}))
+
+    grid = next(each for each in shown if getattr(each, "id", None) == name)
+    assert grid.dashGridOptions["suppressMultiSort"] is True

@@ -9,6 +9,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from dontstop.storage import ids
+
 type Migration = Callable[[sqlite3.Connection], None]
 
 WAIT = 30.0
@@ -217,16 +219,6 @@ def _create(connection: sqlite3.Connection) -> None:
             UNIQUE (setting, day, digest)
         )""",
         "CREATE INDEX predictions_by_game ON predictions (game, day)",
-        # Each time a prediction was made, as the same tickets can come back after others.
-        """CREATE TABLE prediction_times (
-            id BLOB PRIMARY KEY,
-            prediction BLOB NOT NULL,
-            history BLOB NOT NULL,
-            engine INTEGER NOT NULL,
-            game_version TEXT NOT NULL,
-            created TEXT NOT NULL,
-            UNIQUE (prediction, history, engine, game_version)
-        )""",
         """CREATE TRIGGER predictions_never_change BEFORE UPDATE ON predictions
             BEGIN SELECT RAISE(ABORT, 'a prediction never changes'); END""",
         """CREATE TRIGGER predictions_stay BEFORE DELETE ON predictions
@@ -244,7 +236,30 @@ def _create(connection: sqlite3.Connection) -> None:
         connection.execute(statement)
 
 
-MIGRATIONS: list[Migration] = [_create]
+def _add_prediction_times(connection: sqlite3.Connection) -> None:
+    """Note each time a prediction was made: the same tickets can come back after others."""
+    connection.execute(
+        """CREATE TABLE prediction_times (
+            id BLOB PRIMARY KEY,
+            prediction BLOB NOT NULL,
+            history BLOB NOT NULL,
+            engine INTEGER NOT NULL,
+            game_version TEXT NOT NULL,
+            created TEXT NOT NULL,
+            UNIQUE (prediction, history, engine, game_version)
+        )"""
+    )
+    # The predictions that are already there were made once.
+    made = connection.execute(
+        "SELECT id, history, engine, game_version, created FROM predictions ORDER BY created, rowid"
+    ).fetchall()
+    connection.executemany(
+        "INSERT INTO prediction_times VALUES (?, ?, ?, ?, ?, ?)",
+        [(ids.new().bytes, *tuple(row)) for row in made],
+    )
+
+
+MIGRATIONS: list[Migration] = [_create, _add_prediction_times]
 """Each one brings the database from the previous version to the next. Never edit a
 migration that has been released: add another one."""
 
