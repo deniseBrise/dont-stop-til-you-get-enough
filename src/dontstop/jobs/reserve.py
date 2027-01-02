@@ -60,10 +60,12 @@ class Reserve:
                 self._record(test.id, state="stopped", cause=CLOSED)
 
     def ask(self, demand: Demand) -> None:
-        """Ask for tickets. A demand that was still running is given up."""
+        """Ask for tickets. A demand that was still running is given up, even if all the
+        tickets of the new one are there already."""
         self.cancel()
         self.demand = demand
-        self._halt("waiting")
+        if not demand.over:
+            self._halt("waiting")
 
     def cancel(self) -> None:
         """Give up the current demand. What is already saved stays."""

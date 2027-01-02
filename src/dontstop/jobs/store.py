@@ -5,7 +5,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from typing import Literal
 from uuid import UUID
 
@@ -48,7 +48,7 @@ class SavedTest:
     engine: int
     app: str
     history: UUID
-    definition: Definition
+    definition_text: str
     names: dict
     indicators: IndicatorList
     passes: int
@@ -71,6 +71,12 @@ class SavedTest:
     failed: int
     created: datetime
     ended: datetime | None
+
+    @cached_property
+    def definition(self) -> Definition:
+        """What it plays. It can be a list of thousands of settings, and the screens list every
+        test each second: it is only decoded for those that need it."""
+        return Definition.from_json(json.loads(self.definition_text))
 
     @property
     def can_resume(self) -> bool:
@@ -258,7 +264,7 @@ def _test(row) -> SavedTest:
         engine=row["engine"],
         app=row["app"],
         history=UUID(bytes=row["history"]),
-        definition=Definition.from_json(json.loads(row["definition"])),
+        definition_text=row["definition"],
         names=json.loads(row["names"]),
         indicators=IndicatorList(tuple(json.loads(row["indicators"]))),
         passes=row["passes"],

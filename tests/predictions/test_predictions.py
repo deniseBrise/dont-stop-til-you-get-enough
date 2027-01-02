@@ -239,6 +239,21 @@ def test_a_slow_demand_can_be_stopped(office):
     assert predict(office, wish).state == "done"
 
 
+def test_a_demand_with_nothing_to_prepare_gives_up_the_one_before_too(office):
+    """It would otherwise go on and save its tickets, with no way left to stop it."""
+    ready, slow = play_one(office), play_one(office, "fake-asked")
+    predict(office, ready)
+    office.order(delay=30)
+    demand = office.supervisor.predict(slow, 2)
+    office.until(lambda: demand.state == "running")
+
+    assert office.supervisor.predict(ready, 1).state == "done"
+
+    office.until(lambda: office.supervisor._reserve.lane.flow is None, 10)
+    assert demand.state == "stopped"
+    assert len(saved(office)) == 1
+
+
 def test_a_prediction_never_waits_behind_a_test(office):
     wish = play_one(office)
     office.order(delay=20)

@@ -200,8 +200,8 @@ def test_a_killed_app_goes_on_where_it_was(tmp_path, offices, model, delay, pass
     office = offices(path, cores=2)
     office.order()
     tests = [test.id for test in reversed(office.supervisor.store.all())]
-    time.sleep(0.3)
-    assert not any(alive(pid) for pid in pids)
+    # A process that was still starting finishes to load before it sees that the app is gone.
+    office.until(lambda: not any(alive(pid) for pid in pids))
     assert [office.test(test).state for test in tests] == ["paused", "waiting", "waiting"]
     assert office.supervisor.held
     assert office.test(tests[0]).settled < 12

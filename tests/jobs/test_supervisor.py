@@ -6,6 +6,7 @@ import pytest
 
 from dontstop.evaluation.passes import Passes
 from dontstop.jobs import flow
+from dontstop.jobs.definition import Definition
 from tests.jobs.office import Office
 
 SIX = {"bonus": ["no", "yes"], "level": [1, 2], "tickets": [1, 2]}
@@ -123,3 +124,23 @@ def test_processes_that_cannot_even_start_do_not_go_on_for_ever(office, monkeypa
     paused = office.until(lambda: office.in_state(test, "paused"), 20)
 
     assert "démarrage" in paused.cause
+
+
+def test_listing_the_tests_never_reads_all_that_they_play(office, monkeypatch):
+    """The screens list every test each second, and some hold thousands of settings."""
+    test = office.launch(stakes=(15, 30), **SIX)
+    office.finish(test)
+    read = []
+    monkeypatch.setattr(
+        Definition,
+        "from_json",
+        lambda content, own=Definition.from_json: read.append(1) or own(content),
+    )
+
+    (listed,) = office.supervisor.store.all()
+    assert office.supervisor.seen(listed).state == "finished"
+    assert read == []
+
+    assert listed.definition.stakes == (1_500, 3_000)
+    assert dict(listed.definition.choices) == SIX
+    assert read == [1]  # once for all its uses

@@ -331,12 +331,10 @@ class Supervisor:
             draw for draw in draws if (found := known.get(draw.day)) is None or found.latest != now
         )
         demand = Demand(wish, missing, history, count)
+        if not missing:
+            demand.state = "done"
         with self._lock:
-            if missing:
-                self._reserve.ask(demand)
-            else:
-                demand.state = "done"
-                self._reserve.demand = demand
+            self._reserve.ask(demand)
         self._poke()
         return demand
 
