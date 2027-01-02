@@ -33,6 +33,14 @@ def test_an_impossible_number_of_cores_is_explained(capsys, cores):
     assert f"un nombre de 1 à {os.cpu_count()} est attendu" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("port", ["-1", "65536", "abc", "²"])
+def test_an_impossible_port_is_explained(capsys, port):
+    with pytest.raises(SystemExit):
+        parse([f"--port={port}"])
+
+    assert "un nombre de 0 à 65535 est attendu" in capsys.readouterr().err
+
+
 @pytest.fixture
 def start(tmp_path):
     """Run the command on an empty data folder and a free port, without opening a browser."""

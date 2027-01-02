@@ -30,10 +30,13 @@ def default_cores() -> int:
 def parse(arguments: Sequence[str]) -> argparse.Namespace:
     most = os.cpu_count() or 1
 
-    def cores(text: str) -> int:
-        if not text.isdigit() or not 1 <= int(text) <= most:
-            raise argparse.ArgumentTypeError(f"un nombre de 1 à {most} est attendu")
-        return int(text)
+    def number(lowest: int, highest: int):
+        def read(text: str) -> int:
+            if not text.isdecimal() or not lowest <= int(text) <= highest:
+                raise argparse.ArgumentTypeError(f"un nombre de {lowest} à {highest} est attendu")
+            return int(text)
+
+        return read
 
     parser = argparse.ArgumentParser(
         prog="dontstop",
@@ -41,14 +44,14 @@ def parse(arguments: Sequence[str]) -> argparse.Namespace:
     )
     parser.add_argument(
         "--cores",
-        type=cores,
+        type=number(1, most),
         default=None,
         metavar="N",
         help=f"nombre de cœurs pour les calculs, de 1 à {most} (par défaut : {default_cores()})",
     )
     parser.add_argument(
         "--port",
-        type=int,
+        type=number(0, 65_535),
         default=DEFAULT_PORT,
         metavar="N",
         help=f"port local (par défaut : {DEFAULT_PORT} ; 0 : un port libre)",

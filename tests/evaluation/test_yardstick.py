@@ -39,6 +39,24 @@ def by_fourier(tickets, cost):
     return 1 - total[: cost + 1].sum(), int(np.searchsorted(np.cumsum(total), 0.5))
 
 
+def by_long_fourier(tickets, cost):
+    """The same for a large cost, where a single prize is not always a win.
+
+    The transform is long enough for a total never to reach its end.
+    """
+    size = 2**21
+    law = np.zeros(size)
+    large = 0
+    for prize, one_in in TABLE.items():
+        if prize > cost:
+            large += 1 / one_in
+        else:
+            law[prize] = 1 / one_in
+    law[0] = 1 - large - law.sum()
+    total = np.cumsum(np.fft.irfft(np.fft.rfft(law) ** tickets, size)[: cost + 1])
+    return 1 - total[-1], int(np.searchsorted(total, 0.5))
+
+
 def test_the_prizes_are_those_of_the_specs():
     assert {prize // 100: one_in for prize, one_in in PRIZES} == TABLE
 
@@ -60,6 +78,18 @@ def test_wins_and_median_agree_with_another_method(euros):
     win, median = by_fourier(euros // 2, euros)
     assert found["win"] == pytest.approx(win, rel=1e-6)
     assert found["median"] == pytest.approx(median / euros)
+
+
+@pytest.mark.parametrize("euros", [9_998, 10_000, 10_002, 10_560, 33_334, 100_000])
+def test_ten_draws_can_cost_more_than_the_highest_stake(euros):
+    """The chance to win over some draws goes up to 10 draws at 10,000 € each."""
+    found = yardstick(euros * 100)
+
+    win, median = by_long_fourier(euros // 2, euros)
+    assert found["win"] == pytest.approx(win, rel=1e-6)
+    assert found["median"] == pytest.approx(median / euros)
+    assert found["return"] == pytest.approx(0.5075)
+    assert 0 < found["jackpot"] < found["big_win"] < 1
 
 
 @pytest.mark.parametrize(

@@ -3,6 +3,7 @@
 import json
 import threading
 from collections import OrderedDict
+from math import inf
 
 import dash_ag_grid as dag
 import numpy as np
@@ -315,16 +316,16 @@ def _range(name: str, asked: dict) -> Range:
     else:
         low, high = asked.get("filter"), asked.get("filterTo")
         unit = UNITS.get(name.removeprefix("margin:"), 1)
-        if name == "jackpot":
-            low, high = (bound and 1 / bound for bound in (low, high))
-        else:
-            low, high = (None if bound is None else bound / unit for bound in (low, high))
+        low, high = (None if bound is None else bound / unit for bound in (low, high))
     if asked["type"] in ("lessThanOrEqual", "lessThan"):
         low, high = None, low
     elif asked["type"] != "inRange":
         high = None
     if name == "jackpot":
-        low, high = high, low
+        # Shown as « 1 sur N », which is always above 0: a small N is a large chance.
+        most = 1 / low if low is not None and low > 0 else None
+        least = None if high is None else 1 / high if high > 0 else inf
+        low, high = least, most
     return Range(low, high)
 
 

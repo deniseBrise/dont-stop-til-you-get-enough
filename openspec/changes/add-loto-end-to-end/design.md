@@ -272,7 +272,7 @@ Les poids ne changent ces mentions que par là : elles sont donc calculées une 
 
 **Loterie étalon.** Comme elle ne dépend d'aucun jeu ni d'aucun historique, les notes de deux jeux ont la même échelle, et un nouveau tirage ne déplace pas le repère. Avec moins de 4 tickets, plus d'un essai sur deux ne gagnerait rien et la médiane serait nulle.
 
-Ses tickets sont indépendants. Ses cinq indicateurs se calculent donc exactement, en ajoutant les tickets un par un à la répartition des gains, sans simulation. Mesuré : 1,3 seconde pour toutes les mises de 8 à 10 000 €. Sa table ne change qu'avec le numéro de version du moteur. La valeur du repère, pour chaque indicateur, est enregistrée avec chaque résultat : après une mise à jour, un ancien résultat garde ainsi sa note.
+Ses tickets sont indépendants. Ses cinq indicateurs se calculent donc exactement, en ajoutant les tickets un par un à la répartition des gains, sans simulation. Mesuré : 1,3 seconde pour toutes les mises de 8 à 10 000 €. La chance sur N tirages peut porter sur une somme plus élevée, jusqu'à 10 fois : le nombre de tickets est alors doublé à chaque étape au lieu d'avancer d'un en un, en 0,6 seconde au plus. Sa table ne change qu'avec le numéro de version du moteur. La valeur du repère, pour chaque indicateur, est enregistrée avec chaque résultat : après une mise à jour, un ancien résultat garde ainsi sa note.
 
 Ses lots sont inventés, mais choisis pour qu'une grille simple de Loto reste proche de 50. Vérifié sur l'historique réel, hors codes, à neuf mises de 10 à 10 000 € et pour les quatre objectifs : la note va de 47 à 57.
 
