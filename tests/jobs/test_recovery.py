@@ -30,7 +30,8 @@ def offices(tmp_path):
         return opened[-1]
 
     yield open_office
-    opened[-1].close()
+    if opened:
+        opened[-1].close()
 
 
 def busy_workers(office):
@@ -123,8 +124,11 @@ def test_only_new_situations_are_asked_again(offices, change, asked):
 
 KILLED = """
 import sys, time
+from dontstop.jobs import lane
 from tests.jobs.office import Office
 if __name__ == "__main__":
+    # A fast computer can play the whole test between two saves of the app.
+    lane.SAVE_EVERY = 0.02
     office = Office(sys.argv[1], cores=2)
     office.order(delay=float(sys.argv[2]))
     first = office.launch(sys.argv[3], stakes=(15, 30), bonus=["no", "yes"], level=[1, 2],
@@ -154,7 +158,7 @@ def kill_halfway(tmp_path, model, delay, passes, moment):
     """Run an app, and kill it in the middle of its first test. Return its folder, the passes
     of this test, and its processes.
 
-    A fast computer can end the test between two looks at it: it is then made longer.
+    A fast computer can still end the test between two looks at it: it is then made longer.
     """
     for attempt in range(6):
         path = tmp_path / str(attempt)
@@ -169,7 +173,7 @@ def kill_halfway(tmp_path, model, delay, passes, moment):
         app.stdout.close()
         if pids:
             return path, passes, pids
-        passes *= 4
+        passes *= 8
     raise AssertionError("the app always ends its test before it can be killed")
 
 
