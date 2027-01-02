@@ -41,6 +41,9 @@ LAW = COMPARED
 """Grain of the check of a model that compares its tickets with their law."""
 SEND_EVERY = 0.2
 """Seconds between two messages: quick grains are sent together."""
+MOST_LAWS = 16
+"""Outcome laws that a worker keeps. The settings that share one follow each other, and a law
+takes a few milliseconds to work out, but 1 MB or more: a test can ask for thousands of them."""
 
 
 @dataclass(frozen=True)
@@ -190,7 +193,7 @@ class Bench:
         self.passes = {passage.number: passage for passage in scene.passes}
         self._made_up: dict[int, Timeline] = {}
         self._known: dict = {}
-        """Outcome laws of the real history, to use them again at other stakes."""
+        """Latest outcome laws of the real history, to use them again at the next settings."""
         self._recent: list[Kept] = []
 
     # Histories
@@ -247,7 +250,10 @@ class Bench:
             return RealTickets(self.game, play, timeline.draws)
         laws = self._laws(play, timeline)
         known = self._known if made_up is None else None
-        return KnownLaw(self.game, play, laws, timeline.draws, known=known)
+        source = KnownLaw(self.game, play, laws, timeline.draws, known=known)
+        while len(self._known) > MOST_LAWS:
+            del self._known[next(iter(self._known))]  # the oldest one
+        return source
 
     def _laws(self, play: Play, timeline: Timeline) -> Laws | list[Laws]:
         answers = self._answers(law_chain(self.model, play, self.scene.test), timeline)
