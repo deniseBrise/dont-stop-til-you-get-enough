@@ -50,7 +50,8 @@ def work(office):
 
 @pytest.mark.parametrize("model", ["random", "fake-asked"])
 def test_after_a_first_test_the_estimate_is_within_a_factor_of_two(office, model):
-    office.finish(office.launch(model, tickets=[1], passes=20))
+    # As many passes as a real first test: a few milliseconds of work would teach nothing.
+    office.finish(office.launch(model, tickets=[1, 2], passes=100))
     # Another size, and other questions for the model.
     options = {"tastes": [1, 2]} if model == "fake-asked" else MANY
     passes = 40 if model == "fake-asked" else 400

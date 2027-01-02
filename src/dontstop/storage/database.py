@@ -237,9 +237,12 @@ def _create(connection: sqlite3.Connection) -> None:
 
 
 def _add_prediction_times(connection: sqlite3.Connection) -> None:
-    """Note each time a prediction was made: the same tickets can come back after others."""
+    """Note each time a prediction was made: the same tickets can come back after others.
+
+    Some data of the first version already have this table, as it was there for a few hours.
+    """
     connection.execute(
-        """CREATE TABLE prediction_times (
+        """CREATE TABLE IF NOT EXISTS prediction_times (
             id BLOB PRIMARY KEY,
             prediction BLOB NOT NULL,
             history BLOB NOT NULL,
@@ -254,7 +257,7 @@ def _add_prediction_times(connection: sqlite3.Connection) -> None:
         "SELECT id, history, engine, game_version, created FROM predictions ORDER BY created, rowid"
     ).fetchall()
     connection.executemany(
-        "INSERT INTO prediction_times VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO prediction_times VALUES (?, ?, ?, ?, ?, ?)",
         [(ids.new().bytes, *tuple(row)) for row in made],
     )
 

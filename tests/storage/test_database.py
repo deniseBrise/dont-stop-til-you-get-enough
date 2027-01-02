@@ -125,6 +125,24 @@ def test_predictions_of_the_first_version_are_still_there(path):
     assert path.with_name("fake.backup.sqlite3").exists()
 
 
+def test_data_that_already_have_the_times_of_the_predictions_still_open(path):
+    """Two commits of 1 January 2027 had this table in the first version."""
+    old = Database(path, MIGRATIONS)
+    with old.write() as connection:
+        times = (b"t" * 16, b"p" * 16, b"h" * 16, 1, "1", "2027-01-01T22:30:00+00:00")
+        connection.execute("INSERT INTO prediction_times VALUES (?, ?, ?, ?, ?, ?)", times)
+        connection.execute("PRAGMA user_version = 1")
+    old.close()
+
+    database = Database(path)
+    kept = [tuple(row) for row in database.read("SELECT * FROM prediction_times")]
+    version = database.one("PRAGMA user_version")[0]
+    database.close()
+
+    assert kept == [times]
+    assert version == len(MIGRATIONS)
+
+
 def test_a_second_opening_changes_nothing(path):
     create(path)
 
