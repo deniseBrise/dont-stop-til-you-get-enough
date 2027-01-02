@@ -28,6 +28,8 @@ class Installed:
     """Version of the game, or None if its file is gone."""
     models: Mapping[str, str]
     """Fingerprint of each model."""
+    loading: bool = False
+    """Whether the files are still loading: nothing can be said of a game or a model yet."""
 
 
 def mentions(
@@ -35,15 +37,17 @@ def mentions(
 ) -> list[str]:
     """List the mentions of a result, whether it is ranked or not."""
     found = []
-    if installed.game is None:
+    game, version = installed.game, installed.models.get(variant["model"])
+    if installed.loading:
+        game, version = test.game_version, variant["version"]
+    if game is None:
         found.append(GAME_GONE)
     elif (test.history, test.engine, test.game_version) != (
         installed.history,
         installed.engine,
-        installed.game,
+        game,
     ):
         found.append(OUTDATED)
-    version = installed.models.get(variant["model"])
     if version is None:
         found.append(MODEL_GONE)
     elif version != variant["version"]:

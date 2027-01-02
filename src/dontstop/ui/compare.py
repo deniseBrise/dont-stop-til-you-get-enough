@@ -322,10 +322,11 @@ def board_of(
     now = session.installed(key)
     stamp = tuple((test.id, test.computed, test.settled, test.state, test.lost) for test in tests)
     models = tuple(sorted(now.models.items()))
-    found = _board(session, stamp, (now.history, now.engine, now.game, models), stake, None)
+    versions = now.history, now.engine, now.game, models, now.loading
+    found = _board(session, stamp, versions, stake, None)
     if found.too_many and filters:
         # The ranking then only bears on what is kept.
-        found = _board(session, stamp, (now.history, now.engine, now.game, models), stake, filters)
+        found = _board(session, stamp, versions, stake, filters)
     return found, None
 
 

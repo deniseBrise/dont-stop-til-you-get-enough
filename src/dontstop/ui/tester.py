@@ -31,6 +31,9 @@ PRECISION = {
 LONG = 600
 """Seconds beyond which a test is said to be long."""
 SHOWN_TESTS = 25
+"""Tests that are over, in the list « Calculs ». The user can ask for as many older ones."""
+FOLLOWED_TESTS = 200
+"""Latest tests that are watched each second. An older one only moves from the queue."""
 FIRST_STAKES = (110, 330, 110)
 
 
@@ -44,6 +47,7 @@ def layout(session: Session, key: str | None, prepared=None, **_) -> list:
             html.H3("Calculs"),
             html.Div(id="jobs", className="stack"),
             dcc.Store(id="replayed"),
+            dcc.Store(id="jobs-shown", data=SHOWN_TESTS),
         ],
         id=parts.JOBS_LIST,
         className="stack",
@@ -526,7 +530,17 @@ def _job(session: Session, test: SavedTest, ahead: SavedTest | None) -> html.Div
     )
 
 
-def _jobs(session: Session) -> list:
+def _moving(session: Session) -> list[tuple]:
+    """What can change in the list. The browser keeps it: it must stay short."""
+    supervisor, found = session.supervisor, []
+    for rank, test in enumerate(session.every_test()):
+        if rank < FOLLOWED_TESTS or test.place is not None:
+            progress = supervisor.progress(test) if supervisor and test.place else 0
+            found.append((test.number, test.state, round(progress, 3), test.settled, test.cause))
+    return found
+
+
+def _jobs(session: Session, most: int = SHOWN_TESTS) -> list:
     # A short calculation is only shown with its prediction.
     tests = [test for test in session.every_test() if test.kind != "brief"]
     if not tests:
@@ -536,7 +550,10 @@ def _jobs(session: Session) -> list:
     others.sort(key=lambda test: test.created, reverse=True)
     ahead = queue[0] if queue and queue[0].state == "paused" else None
     shown = [_job(session, test, ahead if test is not ahead else None) for test in queue]
-    shown += [_job(session, test, None) for test in others[:SHOWN_TESTS]]
+    shown += [_job(session, test, None) for test in others[:most]]
+    if left := len(others[most:]):
+        text = f"Afficher les calculs plus anciens ({french.number(left)})"
+        shown.append(html.Button(text, id="more-jobs", className="second"))
     if session.supervisor is not None and session.supervisor.held:
         shown.insert(
             0,
@@ -993,19 +1010,25 @@ def register(app: Dash, session: Session) -> None:
         Output("jobs", "data-seen"),
         Input("tick", "n_intervals"),
         Input("jobs", "id"),
+        Input("jobs-shown", "data"),
         State("jobs", "data-seen"),
     )
-    def follow(_, __, seen):
+    def follow(_, __, most, seen):
         """Show the tests again when one of them has moved."""
         supervisor = session.supervisor
-        moving = []
-        for test in session.every_test()[:200]:
-            progress = supervisor.progress(test) if supervisor and test.place else 0
-            moving.append((test.number, test.state, round(progress, 3), test.settled, test.cause))
-        state = repr((moving, supervisor is not None and supervisor.held))
+        state = repr((_moving(session), most, supervisor is not None and supervisor.held))
         if state == seen:
             return no_update, no_update
-        return _jobs(session), state
+        return _jobs(session, most), state
+
+    @app.callback(
+        Output("jobs-shown", "data"),
+        Input("more-jobs", "n_clicks"),
+        State("jobs-shown", "data"),
+        prevent_initial_call=True,
+    )
+    def show_older_tests(clicks, most):
+        return most + SHOWN_TESTS if clicks else no_update
 
     @app.callback(
         Output("jobs", "data-seen", allow_duplicate=True),

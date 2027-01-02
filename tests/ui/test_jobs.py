@@ -6,6 +6,7 @@ import time
 import pytest
 
 from dontstop.evaluation import version as engine
+from tests.ranking.results import add_test
 from tests.ui.stage import Stage
 from tests.ui.test_tester import count, press
 
@@ -139,3 +140,22 @@ def test_nothing_resumes_by_itself_after_a_restart(stage, visit, tmp_path):
         page.goto("about:blank")
     finally:
         second.close()
+
+
+def test_older_tests_are_shown_when_asked_for(stage, visit):
+    app = stage()
+    version = app.add_history()
+    with app.session.database.write() as connection:
+        for number in range(1, 31):
+            add_test(connection, number, version.id, game="fake-quick", computed=1)
+    page = visit(app)
+    job(page, 30).wait_for()
+    assert page.locator(".job").count() == 25
+
+    page.get_by_role("button", name="Afficher les calculs plus anciens (5)").click()
+
+    page.get_by_role("button", name="Rejouer : test n° 1", exact=True).wait_for()
+    assert page.locator(".job").count() == 30
+    act(page, 1, "Rejouer")
+    page.get_by_role("heading", name="Rejouer le test n° 1").wait_for()
+    assert page.locator(".job").count() == 30

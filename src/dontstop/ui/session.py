@@ -145,7 +145,11 @@ class Session:
         known = [game.key for game in self.games()]
         if chosen in known or (chosen and chosen in self.gone_games()):
             return chosen
-        return known[0] if known else chosen
+        if known:
+            return known[0]
+        # While the files are loading, the results that are saved can already be read.
+        latest = next(iter(self.tests.all()), None) if chosen is None else None
+        return latest.game if latest else chosen
 
     def choose_game(self, key: str) -> None:
         self.database.set_preference("game", key)
@@ -178,6 +182,7 @@ class Session:
             ENGINE_VERSION,
             found.version if found else None,
             {model.key: model.fingerprint for model in self.models()},
+            self.loading,
         )
 
     def objective(self) -> tuple[str, dict]:

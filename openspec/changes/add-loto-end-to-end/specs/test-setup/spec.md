@@ -145,6 +145,10 @@ L'écran SHALL lister les tests en attente, en cours, en pause, arrêtés et ter
 - **WHEN** un test se termine
 - **THEN** il apparaît comme terminé avec un lien vers la comparaison de ses réglages
 
+#### Scenario: Nombreux tests
+- **WHEN** plus de 25 tests sont arrêtés ou terminés
+- **THEN** l'écran montre les 25 plus récents, et une action affiche les plus anciens
+
 #### Scenario: Rejouer un test
 - **WHEN** l'utilisateur choisit de rejouer un test enregistré
 - **THEN** l'écran affiche ses réglages, ses mises, ses passages, sa version de l'historique et la durée estimée

@@ -64,7 +64,7 @@ def layout(session: Session, key: str | None, **_) -> list:
     saved = session.database.preference(f"columns {key}", {"order": [], "hidden": []})
     hidden = [each["field"] for each in columns if each["field"] in saved["hidden"]]
     title = f"Toutes les données : {explorer.tests[0].names['game']}"
-    gone = session.catalog.game(key) is None
+    gone = not session.loading and session.catalog.game(key) is None
     return [
         here,
         html.Div(
