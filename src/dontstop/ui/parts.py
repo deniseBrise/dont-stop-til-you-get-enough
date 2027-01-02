@@ -18,6 +18,9 @@ INDICATORS = {
     "jackpot": "Gros lot",
 }
 
+JOBS_LIST = "jobs-list"
+"""Place of the list of tests in the Tester screen, for the links that lead to it."""
+
 
 TABLE_THEME = (
     "themeQuartz.withParams({fontFamily: 'Schibsted Grotesk, Arial, sans-serif', fontSize: 15,"

@@ -14,6 +14,15 @@ Le système SHALL se lancer avec une seule commande, ouvrir l'interface dans le 
 - **THEN** l'interface s'ouvre dans le navigateur en moins de 10 secondes, même si une nouvelle version doit d'abord convertir les données : elle affiche alors l'avancement
 - **AND** elle n'est pas joignable depuis une autre machine du réseau
 
+#### Scenario: Adresse stable
+- **WHEN** l'utilisateur lance la commande sans choisir de port
+- **THEN** l'appli s'ouvre toujours à la même adresse, sur le port 7777
+
+#### Scenario: Port déjà pris
+- **WHEN** un autre programme utilise déjà le port par défaut, ou celui que l'utilisateur a choisi
+- **THEN** l'appli ne démarre pas, et un message donne le numéro de ce port et la façon d'en choisir un autre
+- **AND** elle ne change pas de port d'elle-même
+
 #### Scenario: Page d'un autre site
 - **WHEN** une page d'un autre site, ouverte sur la même machine, tente de joindre l'appli ou de l'afficher dans un cadre, même par un nom de domaine qui désigne cette machine
 - **THEN** la requête est refusée ou reste sans effet : rien n'est lu, calculé, téléchargé ni enregistré, et l'appli ne s'affiche pas dans ce cadre

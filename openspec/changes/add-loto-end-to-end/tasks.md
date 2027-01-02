@@ -97,6 +97,11 @@ Parcours déroulé le 1er janvier 2027 dans un clone neuf, avec le vrai site : 1
 
 Un délai dépend de la machine : classer 35 000 réglages en moins d'une seconde suppose que l'appli ait eu environ une seconde pour les préparer après la fin du test.
 
+## 11. Commande de lancement
+
+- [x] 11.1 Ouvrir l'appli sur le port 7777 par défaut, et expliquer en français un port déjà pris ; vérifier les scénarios « Adresse stable » et « Port déjà pris » de `app-shell`
+- [x] 11.2 Nommer les options en anglais (`--cores`, `--no-browser`) avec une aide en français, renommer le repère `calculs` de l'écran Tester, et mettre le README à jour ; vérifier dans un navigateur que le suivi du calcul en cours mène à la liste des calculs, et que les autres liens emploient le même repère
+
 ## Workflow follow-up
 
 - Suivre la section « À chaque jalon » de `docs/feuille-de-route.md`, et y mettre à jour l'état du jalon.

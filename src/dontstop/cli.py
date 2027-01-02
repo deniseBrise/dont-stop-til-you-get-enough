@@ -18,6 +18,9 @@ from dontstop.storage.lock import AppLock
 from dontstop.ui.app import create_app, serve
 from dontstop.ui.session import Session
 
+DEFAULT_PORT = 7777
+"""Always the same, so that the address can be kept or forwarded."""
+
 
 def default_cores() -> int:
     """Every core but one, so that the computer stays pleasant to use."""
@@ -37,18 +40,20 @@ def parse(arguments: Sequence[str]) -> argparse.Namespace:
         description="Compare les réglages d'un jeu de hasard sur ses vrais tirages.",
     )
     parser.add_argument(
-        "--coeurs",
+        "--cores",
         type=cores,
         default=None,
         metavar="N",
         help=f"nombre de cœurs pour les calculs, de 1 à {most} (par défaut : {default_cores()})",
     )
     parser.add_argument(
-        "--port", type=int, default=0, help="port local (par défaut : un port libre)"
+        "--port",
+        type=int,
+        default=DEFAULT_PORT,
+        metavar="N",
+        help=f"port local (par défaut : {DEFAULT_PORT} ; 0 : un port libre)",
     )
-    parser.add_argument(
-        "--sans-navigateur", action="store_true", help="ne pas ouvrir le navigateur"
-    )
+    parser.add_argument("--no-browser", action="store_true", help="ne pas ouvrir le navigateur")
     return parser.parse_args(arguments)
 
 
@@ -87,13 +92,13 @@ def _open_the_other(lock: AppLock, options: argparse.Namespace) -> int:
         print("L'appli est déjà lancée, mais elle ne répond pas encore. Réessayez.")
         return 1
     print(f"L'appli est déjà lancée : {other['url']}")
-    other_cores = options.coeurs is not None and options.coeurs != other["cores"]
+    other_cores = options.cores is not None and options.cores != other["cores"]
     if other_cores or other["files"] != files_fingerprint():
         what = "prendre en compte les fichiers modifiés"
         if other_cores:
             what = "changer le nombre de cœurs"
         print(f"Pour {what}, quittez-la d'abord, puis relancez cette commande.")
-    if not options.sans_navigateur:
+    if not options.no_browser:
         webbrowser.open(other["url"])
     return 0
 
@@ -104,19 +109,25 @@ def _run(folder: DataFolder, lock: AppLock, options: argparse.Namespace) -> int:
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    cores = options.coeurs or default_cores()
+    cores = options.cores or default_cores()
     session = Session(folder, cores=cores, fingerprint=app_fingerprint())
     # Ctrl+C, or a request of the system to stop, pauses the current test as « Quitter » does.
     for asked in (signal.SIGINT, signal.SIGTERM):
         signal.signal(asked, lambda *_: session.quit_requested.set())
-    server = serve(create_app(session), options.port)
-    url = f"http://127.0.0.1:{server.server_port}"
+    app, port = create_app(session), options.port
+    try:
+        server = serve(app, port)
+    except OSError:
+        print(f"Le port {port} n'est pas disponible : un autre programme l'utilise sans doute.")
+        print("Fermez ce programme, ou choisissez un autre port avec --port.")
+        return 1
+    url = f"http://127.0.0.1:{server.port}"
     threading.Thread(target=server.serve_forever, daemon=True, name="web server").start()
     session.open_in_background()
     lock.publish(url=url, cores=cores, files=files_fingerprint())
     print(f"L'appli est ouverte : {url}", flush=True)
     print("Fermez-la avec le bouton « Quitter », ou ici avec Ctrl+C.", flush=True)
-    if not options.sans_navigateur:
+    if not options.no_browser:
         webbrowser.open(url)
     try:
         # Not a single long wait, which Ctrl+C could not interrupt on Windows.

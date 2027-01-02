@@ -98,6 +98,8 @@ def test_a_test_is_paused_resumed_and_stopped(stage, visit):
 
     page.get_by_role("link", name="Aide", exact=True).click()
     status.get_by_role("link").click()
+    page.locator("#jobs-list").filter(has=job(page, 1)).wait_for()
+    assert page.url.endswith("/tester#jobs-list")
     act(page, 1, "Mettre en pause")
     job(page, 1).filter(has_text="En pause").wait_for(timeout=20_000)
     job(page, 2).filter(

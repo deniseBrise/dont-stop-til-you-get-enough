@@ -50,7 +50,7 @@ def test_the_command_explains_a_folder_it_cannot_use(tmp_path, monkeypatch, caps
     tmp_path.chmod(0o500)
     monkeypatch.setenv("DONTSTOP_DATA_DIR", str(tmp_path / "fake"))
     try:
-        assert main(["--sans-navigateur"]) == 1
+        assert main(["--no-browser"]) == 1
     finally:
         tmp_path.chmod(0o700)
 

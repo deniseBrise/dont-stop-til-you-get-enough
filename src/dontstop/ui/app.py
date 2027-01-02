@@ -1,6 +1,7 @@
 """The local web app: its frame, and what it accepts to answer."""
 
 import logging
+import socket
 from functools import wraps
 from urllib.parse import parse_qs
 
@@ -146,9 +147,14 @@ def protect(server) -> None:
 
 
 def serve(app: Dash, port: int = 0):
-    """Listen on this computer only, on a free port by default."""
+    """Listen on this computer only, on a free port by default.
+
+    The port is taken here because Werkzeug ends the program when it cannot have it, and
+    could share it with another program on Windows. Raises OSError instead.
+    """
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
-    return make_server("127.0.0.1", port, app.server, threaded=True)
+    with socket.create_server(("127.0.0.1", port)) as place:
+        return make_server("127.0.0.1", port, app.server, threaded=True, fd=place.fileno())
 
 
 # The frame around every screen
@@ -326,7 +332,7 @@ def _frame_callbacks(app: Dash, session: Session) -> None:
         text = tester.running_text(session)
         if text == seen:
             return no_update, no_update
-        return dcc.Link(text, href="/tester#calculs") if text else "", text
+        return dcc.Link(text, href=f"/tester#{parts.JOBS_LIST}") if text else "", text
 
     @app.callback(
         Output("footer", "children"),

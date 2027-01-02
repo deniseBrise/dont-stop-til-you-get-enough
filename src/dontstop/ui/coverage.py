@@ -381,4 +381,4 @@ def register(app: Dash, session: Session) -> None:
         if not any(clicks):
             return no_update, no_update
         session.supervisor.resume(UUID(ctx.triggered_id["test"]))
-        return "/tester", "#calculs"
+        return "/tester", f"#{parts.JOBS_LIST}"

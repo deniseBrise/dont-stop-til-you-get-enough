@@ -45,7 +45,7 @@ def layout(session: Session, key: str | None, prepared=None, **_) -> list:
             html.Div(id="jobs", className="stack"),
             dcc.Store(id="replayed"),
         ],
-        id="calculs",
+        id=parts.JOBS_LIST,
         className="stack",
     )
     if session.loading:

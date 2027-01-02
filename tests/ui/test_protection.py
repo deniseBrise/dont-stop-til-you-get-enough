@@ -16,7 +16,7 @@ def site(tmp_path_factory):
 def ask(site, path="/", method="GET", **headers):
     """Send a request as a browser would, with these headers in addition."""
     client = site.app.server.test_client()
-    port = site.server.server_port
+    port = site.server.port
     sent = {"Host": f"127.0.0.1:{port}"}
     sent |= {name.replace("_", "-"): value.format(port=port) for name, value in headers.items()}
     return client.open(

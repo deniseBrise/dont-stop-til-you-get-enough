@@ -282,7 +282,11 @@ Ses lots sont inventés, mais choisis pour qu'une grille simple de Loto reste pr
 
 Un superviseur unique, dans le processus de l'appli, distribue des unités de travail à des processus qu'il crée et surveille lui-même avec `multiprocessing` (démarrage `spawn`, identique sur les trois systèmes). Leur nombre se choisit par une option de la commande de lancement, en attendant la section Paramètres, qui réglera aussi la mémoire (voir la feuille de route). Chacun surveille aussi l'appli et s'arrête dès qu'elle disparaît : essayé, un processus bloqué dans un calcul continuait sinon d'occuper un cœur après que l'appli a été tuée.
 
-**Une seule appli à la fois.** L'appli verrouille un fichier de son dossier de données, et le système libère ce verrou si elle plante. Elle écrit son adresse dans un second fichier, vidé dès que le verrou est pris : une seconde commande attend de l'y lire, puis ouvre l'interface. Un seul fichier ne suffirait pas, car Windows interdit de lire ce qui est verrouillé. Le port est choisi parmi ceux qui sont libres.
+**Une seule appli à la fois.** L'appli verrouille un fichier de son dossier de données, et le système libère ce verrou si elle plante. Elle écrit son adresse dans un second fichier, vidé dès que le verrou est pris : une seconde commande attend de l'y lire, puis ouvre l'interface. Un seul fichier ne suffirait pas, car Windows interdit de lire ce qui est verrouillé.
+
+**Port et options de la commande.** Le port par défaut est 7777 : l'adresse reste la même d'un lancement à l'autre, ce qui permet de la garder en favori ou de la rediriger depuis une autre machine par un tunnel SSH. `--port 0` demande un port libre, comme le font les tests. L'appli réserve le port elle-même avant de le confier au serveur web : Werkzeug quitterait sinon le programme avec un message en anglais et, sous Windows, pourrait partager le port avec un autre programme. Un port connu d'avance n'affaiblit pas la protection, qui repose sur le contrôle des en-têtes (voir « Requêtes acceptées »). Les noms des options sont en anglais (`--cores`, `--port`, `--no-browser`), comme le code ; leur aide est en français, comme l'interface.
+
+*Écarté :* passer à un port libre quand 7777 est pris, car un favori ou un tunnel mènerait alors à un autre programme sans que rien ne le dise.
 
 **Grains.** Le grain est le plus petit travail indivisible, avec sa propre graine. Il ne dépend jamais de la vitesse de la machine, sinon les résultats en dépendraient :
 

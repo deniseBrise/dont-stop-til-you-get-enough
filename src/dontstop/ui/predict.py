@@ -469,7 +469,10 @@ def _unfinished(session: Session, test: SavedTest, label: str, row) -> list:
         return [*lines, html.P([f"Chance {label} : {cause} ", again])]
     if test.state == "waiting" and test.kind == "chance":
         text = f"Le calcul de la chance {label} attend son tour dans la liste des calculs."
-        return [*lines, html.P([text, " ", dcc.Link("Voir la liste", href="/tester#calculs")])]
+        return [
+            *lines,
+            html.P([text, " ", dcc.Link("Voir la liste", href=f"/tester#{parts.JOBS_LIST}")]),
+        ]
     progress = french.percent(session.supervisor.progress(test), 0)
     return [*lines, html.P(f"Calcul de la chance {label} : {progress}.")]
 

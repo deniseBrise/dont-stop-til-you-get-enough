@@ -27,7 +27,7 @@ class Stage:
         self.session.catalog.found.games.extend(self._load(game) for game in games)
         self.app = create_app(self.session)
         self.server = serve(self.app)
-        self.url = f"http://127.0.0.1:{self.server.server_port}"
+        self.url = f"http://127.0.0.1:{self.server.port}"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         if opened:
             self.open()

@@ -48,9 +48,9 @@ Ctrl+C : un test en cours se met en pause, et reprendra où il en était.
 
 | Option | Effet |
 |--------|-------|
-| `--coeurs N` | Nombre de cœurs pour les calculs. Par défaut : tous sauf un. |
-| `--port N` | Port local. Par défaut : un port libre. |
-| `--sans-navigateur` | Affiche l'adresse sans ouvrir le navigateur. |
+| `--cores N` | Nombre de cœurs pour les calculs. Par défaut : tous sauf un. |
+| `--port N` | Port local. Par défaut : 7777. Avec `0`, un port libre. |
+| `--no-browser` | Affiche l'adresse sans ouvrir le navigateur. |
 
 Vos données sont dans un seul dossier, dont l'aide donne l'emplacement. La variable
 `DONTSTOP_DATA_DIR` permet d'en choisir un autre.
